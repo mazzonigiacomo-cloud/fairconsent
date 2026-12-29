@@ -7,8 +7,8 @@ Non garantisce da solo la conformità di un sito e non è un CMP certificato Goo
 ## Installazione
 1. Scarica `fairconsent.zip` dall'ultima release e caricalo in Plugin > Aggiungi.
 2. In Impostazioni > FairConsent completa i dati del titolare, crea cookie policy e privacy policy e controlla l'aspetto del banner.
-3. Visita da amministratore le pagine principali, così i servizi vengono rilevati, poi svuota la cache.
-4. Controlla gli avvisi nel pannello e togli eventuali altri banner.
+3. Visita da amministratore le pagine principali, così i servizi vengono rilevati. La cache dei plugin più diffusi si svuota da sola; quella di hosting o CDN va svuotata a mano.
+4. Controlla gli avvisi nel pannello, valuta i domini esterni segnalati e togli eventuali altri banner.
 
 Shortcode: `[fairconsent_cookie_policy]`, `[fairconsent_privacy_policy]` e `[fairconsent_preferences]` (link per rivedere le scelte).
 
@@ -23,6 +23,13 @@ Serve Node.js. Il risultato è in `tests/result-8.txt`; aggiungi `--php=7.4 --wp
 
 ```
 npx @wp-playground/cli@3.1.73 run-blueprint --mount-dir ./fairconsent /wordpress/wp-content/plugins/fairconsent --mount-dir ./tests /tests --blueprint=tests/run.json
+```
+
+Banner e blocco si provano in Chrome, che deve essere installato:
+
+```
+npm install
+npm run test:browser
 ```
 
 Licenza GPL-2.0-or-later.

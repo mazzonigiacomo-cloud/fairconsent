@@ -147,6 +147,34 @@ update_option( 'fairconsent_settings', fairconsent_sanitize( array( 'show' => 'x
 update_option( 'fairconsent_detected', array( 'recaptcha', 'youtube' ) );
 check( 'servizio da autorizzare: banner non nascosto', 'auto' === fairconsent_settings()['show'] && ! fairconsent_banner_hidden() );
 
+function wp_cache_clear_cache() {
+	$GLOBALS['purged'] = ( $GLOBALS['purged'] ?? 0 ) + 1;
+}
+function purge_due(): bool {
+	$due = 20 === has_action( 'shutdown', 'fairconsent_purge_caches' );
+	remove_action( 'shutdown', 'fairconsent_purge_caches', 20 );
+	return $due;
+}
+purge_due();
+update_option( 'fairconsent_settings', fairconsent_sanitize( array( 'owner_name' => 'Cache' ) ) );
+check( 'impostazioni salvate: cache da svuotare', purge_due() );
+fairconsent_filter_html( '<html><head></head><body></body></html>' );
+purge_due();
+fairconsent_filter_html( '<html><head></head><body></body></html>' );
+check( 'pagina normale: cache intatta', ! purge_due() );
+fairconsent_filter_html( '<html><head></head><body><iframe src="https://open.spotify.com/embed/x"></iframe></body></html>' );
+check( 'servizio nuovo: cache da svuotare', purge_due() );
+update_option( 'fairconsent_version', '0.0.1' );
+fairconsent_setup();
+check( 'nuova versione: cache da svuotare', purge_due() && FAIRCONSENT_VERSION === get_option( 'fairconsent_version' ) );
+fairconsent_purge_caches();
+check( 'cache svuotata', 1 === $GLOBALS['purged'] );
+update_option( 'fairconsent_hosts', array( 'js.y.it', 'fonts.googleapis.com' ) );
+$titles = implode( '|', array_column( fairconsent_warnings(), 1 ) );
+check( 'avvisi: dominio e Google Fonts', false !== strpos( $titles, 'Un dominio da valutare' ) && false !== strpos( $titles, 'Google Fonts' ) );
+update_option( 'fairconsent_settings', fairconsent_sanitize( array( 'hosts' => array( 'js.y.it' => 'necessary' ) ) ) );
+check( 'dominio valutato: nessun avviso', false === strpos( implode( '|', array_column( fairconsent_warnings(), 1 ) ), 'js.y.it' ) && array() === fairconsent_pending_hosts() );
+
 $auto = fairconsent_sanitize( array() );
 update_option( 'fairconsent_site_colors', array( 'accent' => '#aa0000', 'bg' => '#ffffff', 'fg' => '#222222', 'corners' => '0px 20px 0px 20px' ) );
 check( 'angoli del sito', '0px 20px 0px 20px' === fairconsent_style( $auto )['corners'] );

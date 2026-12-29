@@ -1,0 +1,185 @@
+// Prova banner e blocco in Chrome, su un WordPress temporaneo con i servizi finti di demo.php.
+// Uso: npm install, poi npm run test:browser
+import { execFileSync, spawn } from 'node:child_process';
+import { chromium } from 'playwright-core';
+
+const PORT = 9402;
+const URL_HOME = `http://127.0.0.1:${PORT}/?p=1`;
+const SERVICES = ['googletagmanager.com', 'youtube.com', 'player.vimeo.com', 'google.com/maps', 'static.hotjar.com', 'stile.example'];
+let fails = 0;
+const check = (name, ok, detail = '') => {
+	if (!ok) fails++;
+	console.log(`${ok ? 'ok   ' : 'FAIL '}${name}${ok ? '' : ' ' + JSON.stringify(detail)}`);
+};
+
+const args = ['-y', '@wp-playground/cli@3.1.73', 'server', `--port=${PORT}`, '--mount-dir', './fairconsent', '/wordpress/wp-content/plugins/fairconsent', '--mount-dir', './tests', '/tests', '--blueprint=tests/demo.json'];
+const win = process.platform === 'win32';
+const server = spawn(`npx ${args.join(' ')}`, { shell: true, stdio: 'ignore', detached: !win });
+const stop = () => {
+	try {
+		if (win) execFileSync('taskkill', ['/PID', String(server.pid), '/T', '/F'], { stdio: 'ignore' });
+		else process.kill(-server.pid);
+	} catch { /* già chiuso */ }
+};
+
+async function ready() {
+	for (let i = 0; i < 120; i++) {
+		const html = await fetch(URL_HOME).then((r) => r.text()).catch(() => '');
+		if (html.includes('window.fairconsent=') && html.includes('stile.example')) return;
+		await new Promise((r) => setTimeout(r, 1000));
+	}
+	throw new Error('Il WordPress di prova non è partito.');
+}
+
+/** Un visitatore nuovo. ajax( route, corpo ) può sostituire la risposta agli invii del consenso. */
+async function visitor(browser) {
+	const context = await browser.newContext();
+	const v = { requests: [], ajax: null };
+	await context.route((url) => url.hostname !== '127.0.0.1', (route) => {
+		v.requests.push(route.request().url());
+		return route.fulfill({ status: 200, contentType: route.request().resourceType() === 'document' ? 'text/html' : 'text/javascript', body: '' });
+	});
+	await context.route('**/admin-ajax.php', (route) => {
+		const body = new URLSearchParams(route.request().postData() || '');
+		return v.ajax && body.get('action') === 'fairconsent_consent' ? v.ajax(route, body) : route.continue();
+	});
+	const page = v.page = await context.newPage();
+	v.asked = (part) => v.requests.some((u) => u.includes(part));
+	v.open = async () => { v.requests.length = 0; await page.goto(URL_HOME); await page.waitForTimeout(500); };
+	v.click = (name) => page.getByRole('button', { name, exact: true }).first().click();
+	v.banner = () => page.locator('#fairconsent .banner').count();
+	v.pending = () => page.evaluate(() => localStorage.getItem('fairconsent_pending'));
+	v.choice = async () => {
+		const c = (await context.cookies()).find((x) => x.name === 'fairconsent_consent');
+		return c ? JSON.parse(decodeURIComponent(c.value)).c : null;
+	};
+	await v.open();
+	return v;
+}
+/** Attende una condizione al massimo 10 secondi. */
+async function until(test) {
+	for (let i = 0; i < 100; i++) {
+		if (await Promise.resolve().then(test).catch(() => false)) return true;
+		await new Promise((r) => setTimeout(r, 100));
+	}
+	return false;
+}
+
+const scenarios = {
+	async prima(b) {
+		const v = await visitor(b);
+		check('prima: banner visibile', await v.banner() === 1);
+		check('prima: servizi fermi', !SERVICES.some(v.asked), v.requests);
+		check('prima: dominio da valutare caricato', v.asked('ignoto.example'), v.requests);
+	},
+	async accetta(b) {
+		const v = await visitor(b);
+		await v.click('Accetta');
+		check('accetta: servizi caricati', await until(() => SERVICES.every(v.asked)), v.requests);
+		check('accetta: cookie con tre categorie', (await v.choice())?.length === 3);
+		check('accetta: foglio di stile ripristinato', await v.page.locator('#stile').getAttribute('href') === 'https://stile.example/a.css');
+		check('accetta: registrato', await until(async () => await v.pending() === null));
+	},
+	async rifiuta(b) {
+		const v = await visitor(b);
+		await v.click('Rifiuta');
+		await v.open();
+		check('rifiuta: servizi fermi', !SERVICES.some(v.asked), v.requests);
+		check('rifiuta: banner non riproposto', await v.banner() === 0);
+	},
+	async contenuto(b) {
+		const v = await visitor(b);
+		await v.click('Consenti e mostra');
+		check('contenuto: YouTube caricato', await until(() => v.asked('youtube.com')), v.requests);
+		check('contenuto: Analytics fermo', !v.asked('googletagmanager.com') && !v.asked('stile.example'), v.requests);
+	},
+	async revoca(b) {
+		const v = await visitor(b);
+		await v.click('Accetta');
+		await until(() => SERVICES.every(v.asked));
+		await v.page.getByRole('button', { name: 'Rivedi le tue scelte sui cookie' }).click();
+		v.requests.length = 0;
+		await Promise.all([v.page.waitForEvent('load'), v.click('Rifiuta tutto')]);
+		await v.page.waitForTimeout(500);
+		const names = await v.page.evaluate(() => document.cookie);
+		check('revoca: cookie del servizio eliminato', !names.includes('_ga=') && names.includes('mio='), names);
+		check('revoca: servizi fermi', !SERVICES.some(v.asked), v.requests);
+	},
+	async registro(b) {
+		const v = await visitor(b);
+		v.ajax = (route) => route.fulfill({ status: 500, body: '' });
+		await v.click('Accetta');
+		await v.page.waitForTimeout(500);
+		check('registro: scelta da ritentare', (await v.pending())?.includes('accept_all'));
+		v.ajax = null;
+		await v.open();
+		check('registro: ritentata con successo', await until(async () => await v.pending() === null));
+		check('registro: consenso conservato', (await v.choice())?.length === 3);
+	},
+	async nonValida(b) {
+		const v = await visitor(b);
+		v.ajax = (route) => route.fulfill({ status: 400, body: '' });
+		await v.click('Accetta');
+		check('non valida: non si ritenta', await until(async () => await v.pending() === null));
+	},
+	async invioVecchio(b) {
+		const v = await visitor(b);
+		v.ajax = (route) => route.fulfill({ status: 500, body: '' });
+		await v.click('Accetta');
+		await v.page.waitForTimeout(500);
+		// Il nuovo tentativo arriva al server solo dopo la revoca.
+		let late, sent = false;
+		v.ajax = async (route, body) => {
+			if (!body.has('retry') || late) return route.continue();
+			late = new Promise((r) => setTimeout(r, 4000)).then(async () => {
+				const r = await v.page.context().request.post(route.request().url(), { form: Object.fromEntries(body) });
+				sent = r.ok();
+				await route.abort().catch(() => {});
+			});
+			return late;
+		};
+		await v.open();
+		await v.page.getByRole('button', { name: 'Rivedi le tue scelte sui cookie' }).click();
+		await Promise.all([v.page.waitForEvent('load'), v.click('Rifiuta tutto')]);
+		await until(() => sent);
+		check('invio vecchio: arrivato dopo la revoca', sent);
+		check('invio vecchio: vale la revoca', (await v.choice())?.length === 0, await v.choice());
+	},
+	async amministratore(b) {
+		const v = await visitor(b);
+		const base = `http://127.0.0.1:${PORT}/`;
+		await v.page.goto(base + 'wp-login.php');
+		await v.page.fill('#user_login', 'admin');
+		await v.page.fill('#user_pass', 'password');
+		await v.page.click('#wp-submit');
+		await v.page.waitForURL('**/wp-admin/**');
+		const seen = v.page.waitForResponse((r) => r.url().includes('admin-ajax') && (r.request().postData() || '').includes('fairconsent_seen'));
+		await v.page.goto(URL_HOME);
+		await seen;
+		await v.page.goto(base + 'wp-admin/options-general.php?page=fairconsent#fc-servizi');
+		const select = v.page.locator('select[name="fairconsent_settings[hosts][ignoto.example]"]');
+		check('amministratore: dominio nel pannello', await select.isVisible());
+		await select.selectOption('marketing');
+		await v.click('Salva modifiche');
+		await v.page.waitForLoadState();
+		const w = await visitor(b);
+		check('amministratore: dominio bloccato ai visitatori', !w.asked('ignoto.example'), w.requests);
+	},
+};
+
+let browser;
+try {
+	[browser] = await Promise.all([chromium.launch({ channel: 'chrome' }), ready()]);
+	// L'amministratore cambia le impostazioni: per ultimo, da solo.
+	const { amministratore, ...rest } = scenarios;
+	const run = ([name, fn]) => fn(browser).catch((e) => check(name, false, e.message));
+	await Promise.all(Object.entries(rest).map(run));
+	await run(['amministratore', amministratore]);
+} catch (e) {
+	check('avvio', false, e.message);
+} finally {
+	await browser?.close();
+	stop();
+}
+console.log(fails ? `\n${fails} test falliti` : '\nTutti i test nel browser superati');
+process.exit(fails ? 1 : 0);
