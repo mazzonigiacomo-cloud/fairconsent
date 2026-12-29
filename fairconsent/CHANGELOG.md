@@ -1,5 +1,12 @@
 # Storico delle versioni
 
+## 2.2.0 - 2026-12-29
+- Chat e newsletter di Tawk.to, Tidio, Crisp, HubSpot, Brevo e Mailchimp partono solo con il consenso. Sui siti che le usano il banner ricompare a tutti.
+- La Panoramica segnala i domini esterni che il plugin non riconosce. Nella scheda Servizi si sceglie per ciascuno se bloccarlo o se è necessario.
+- Avviso quando il sito usa Google Fonts dai server di Google.
+- La cache si svuota da sola dopo un cambiamento con WP Rocket, LiteSpeed, W3 Total Cache, WP Super Cache e WP Fastest Cache.
+- Se una scelta non arriva al registro dei consensi, viene inviata di nuovo alla pagina successiva.
+
 ## 2.1.1 - 2026-12-29
 - Lo storico delle versioni si legge bene anche nella finestra dei dettagli di WordPress.
 

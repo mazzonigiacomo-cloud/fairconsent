@@ -99,6 +99,7 @@ function fairconsent_tab_overview( array $warnings, int $todo ): void {
 		'Cookie policy'           => $link( fairconsent_policy_url() ),
 		'Privacy policy'          => $link( get_privacy_policy_url() ),
 		'Revisione del consenso'  => (string) fairconsent_sync_revision(),
+		'Cache'                   => 'Si svuota da sola con WP Rocket, LiteSpeed, W3 Total Cache, WP Super Cache e WP Fastest Cache. Quella di hosting o CDN va svuotata a mano.',
 		'Norme verificate il'     => esc_html( $date ),
 		'Versione del plugin'     => esc_html( FAIRCONSENT_VERSION ),
 	);

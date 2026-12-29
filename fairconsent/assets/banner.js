@@ -165,6 +165,29 @@
 		return Array.from(crypto.getRandomValues(new Uint8Array(16)), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
 	}
 
+	/* L'ultima scelta non ancora confermata dal server: è una prova, si ritenta alla pagina dopo. */
+	var PENDING = 'fairconsent_pending';
+	function pending(value) {
+		try {
+			if (value === undefined) return localStorage.getItem(PENDING);
+			if (value === null) localStorage.removeItem(PENDING);
+			else localStorage.setItem(PENDING, value);
+		} catch (e) {}
+		return null;
+	}
+	function writeCookie() {
+		d.cookie = C.cookie + '=' + encodeURIComponent(JSON.stringify(C.choice)) + ';path=/;max-age=' + C.days * 86400 + ';SameSite=Lax' + (location.protocol === 'https:' ? ';Secure' : '');
+	}
+	function send(body, retry) {
+		var choice = C.choice;
+		return fetch(C.ajax, { method: 'POST', body: new URLSearchParams(body + (retry ? '&retry=1' : '')), credentials: 'same-origin', keepalive: true }).then(function (r) {
+			/* 400: scelta non valida, ritentare non serve. */
+			if ((r.ok || r.status === 400) && pending() === body) pending(null);
+			/* Nel frattempo la scelta è cambiata: la risposta ha rimesso il cookie vecchio. */
+			if (!retry && C.choice !== choice) writeCookie();
+		}).catch(function () {});
+	}
+
 	function save(categories, action) {
 		if (C.preview) {
 			banner();
@@ -173,10 +196,11 @@
 		var before = C.choice ? C.choice.c : [];
 		var id = C.choice ? C.choice.id : newId();
 		C.choice = { id: id, rev: C.rev, c: categories };
-		d.cookie = C.cookie + '=' + encodeURIComponent(JSON.stringify(C.choice)) + ';path=/;max-age=' + C.days * 86400 + ';SameSite=Lax' + (location.protocol === 'https:' ? ';Secure' : '');
+		writeCookie();
 
-		var body = new URLSearchParams({ action: 'fairconsent_consent', id: id, rev: C.rev, choice: action, categories: categories.join(','), lang: C.lang, version: C.version });
-		var sent = fetch(C.ajax, { method: 'POST', body: body, credentials: 'same-origin', keepalive: true }).catch(function () {});
+		var body = new URLSearchParams({ action: 'fairconsent_consent', id: id, rev: C.rev, choice: action, categories: categories.join(','), lang: C.lang, version: C.version }).toString();
+		pending(body);
+		var sent = send(body);
 
 		C.signal('update');
 		if (before.some(function (c) { return categories.indexOf(c) < 0; })) {
@@ -296,6 +320,7 @@
 		if (found.length || hosts.length) fetch(C.ajax, { method: 'POST', credentials: 'same-origin', body: new URLSearchParams({ action: 'fairconsent_seen', _wpnonce: C.nonce, found: found.join(','), hosts: hosts.join(',') }) }).catch(function () {});
 	}, 4000);
 
+	if (!C.preview && pending()) send(pending(), true);
 	release();
 	idle();
 })(window, document);

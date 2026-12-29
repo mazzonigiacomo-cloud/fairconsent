@@ -38,6 +38,10 @@ function fairconsent_setup(): void {
 		);
 		update_option( 'fairconsent_db', '1' );
 	}
+	if ( FAIRCONSENT_VERSION !== get_option( 'fairconsent_version' ) ) {
+		update_option( 'fairconsent_version', FAIRCONSENT_VERSION );
+		fairconsent_purge_later();
+	}
 	if ( ! wp_next_scheduled( 'fairconsent_cleanup' ) ) {
 		wp_schedule_event( time(), 'daily', 'fairconsent_cleanup' );
 	}
@@ -88,6 +92,10 @@ function fairconsent_receive(): void {
 
 	if ( ! $wpdb->insert( fairconsent_table(), $row ) ) {
 		wp_send_json_error( null, 500 );
+	}
+	// Un nuovo tentativo arriva in ritardo: il suo cookie potrebbe coprire una scelta più recente.
+	if ( isset( $_POST['retry'] ) ) {
+		wp_send_json_success();
 	}
 	// Safari limita a 7 giorni i cookie scritti da JavaScript: quello del server dura 6 mesi.
 	$value = array(

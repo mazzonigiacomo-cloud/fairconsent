@@ -2,7 +2,7 @@
 /**
  * Plugin Name: FairConsent
  * Description: Banner cookie, blocco preventivo, registro dei consensi, cookie policy e privacy policy automatiche secondo GDPR e Linee guida del Garante.
- * Version: 2.1.1
+ * Version: 2.2.0
  * Author: Giacomo Mazzoni
  * Author URI: https://www.giacomomazzoni.it/
  * Requires at least: 6.2
@@ -14,14 +14,14 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const FAIRCONSENT_VERSION     = '2.1.1';
+const FAIRCONSENT_VERSION     = '2.2.0';
 const FAIRCONSENT_LAW_CHECKED = '2026-12-29'; // Data dell'ultima verifica delle norme inclusa in questa versione.
 const FAIRCONSENT_REPO        = 'https://github.com/mazzonigiacomo-cloud/fairconsent';
 const FAIRCONSENT_COOKIE      = 'fairconsent_consent';
 const FAIRCONSENT_DAYS        = 184; // Almeno 6 mesi: Linee guida del Garante 2021, par. 6.2.
 const FAIRCONSENT_FILE        = __FILE__;
 
-foreach ( array( 'services', 'strings', 'frontend', 'log', 'policy', 'privacy', 'admin', 'admin-page', 'updater' ) as $fairconsent_part ) {
+foreach ( array( 'services', 'strings', 'cache', 'frontend', 'log', 'policy', 'privacy', 'admin', 'admin-page', 'updater' ) as $fairconsent_part ) {
 	require __DIR__ . "/inc/$fairconsent_part.php";
 }
 

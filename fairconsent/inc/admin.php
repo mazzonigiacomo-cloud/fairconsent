@@ -140,6 +140,13 @@ function fairconsent_warnings(): array {
 	} elseif ( ! has_shortcode( (string) get_post_field( 'post_content', (int) get_option( 'wp_page_for_privacy_policy' ) ), 'fairconsent_privacy_policy' ) ) {
 		$out[] = array( 'note', 'La privacy policy non si aggiorna da sola', 'Per renderla automatica inserisci [fairconsent_privacy_policy] nella pagina al posto del testo.', 'documenti', '' );
 	}
+	$pending = fairconsent_pending_hosts();
+	if ( $pending ) {
+		$out[] = array( 'todo', 1 === count( $pending ) ? 'Un dominio da valutare' : count( $pending ) . ' domini da valutare', 'Il sito carica contenuti da: ' . implode( ', ', $pending ) . '. Finché non scegli, partono senza consenso.', 'servizi', '' );
+	}
+	if ( array_intersect( FAIRCONSENT_FONT_HOSTS, (array) get_option( 'fairconsent_hosts', array() ) ) ) {
+		$out[] = array( 'note', 'Google Fonts parte senza consenso', 'Ogni visita comunica l\'indirizzo IP a Google. Carica i caratteri dal tuo sito: molti temi e page builder hanno un\'opzione apposita. Poi premi «Azzera servizi rilevati».', 'servizi', '' );
+	}
 	if ( isset( $active['adsense'] ) ) {
 		$out[] = array( 'todo', 'AdSense richiede un altro banner', 'Google vuole un banner certificato (TCF) sui siti che ospitano i suoi annunci, e questo plugin non lo è.', 'servizi', '' );
 	}
@@ -154,7 +161,7 @@ function fairconsent_warnings(): array {
 			$out[] = 'necessary' === $service['category']
 				? array( 'note', 'reCAPTCHA parte senza consenso', 'Così i moduli funzionano per tutti, ma è una scelta contestabile perché invia dati a Google. Per la massima prudenza passa a un honeypot, oppure spostalo in «Contenuti esterni».', 'servizi', '' )
 				: array( 'note', 'reCAPTCHA è bloccato fino al consenso', 'Chi rifiuta potrebbe non riuscire a inviare i moduli.', 'servizi', '' );
-		} elseif ( 'necessary' === $service['category'] ) {
+		} elseif ( 'necessary' === $service['category'] && 0 !== strpos( $key, 'host_' ) ) {
 			$out[] = array( 'note', $service['name'] . ' parte senza consenso', 'È impostato come necessario: assicurati di poterlo giustificare.', 'servizi', '' );
 		}
 	}

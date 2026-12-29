@@ -58,6 +58,7 @@ function fairconsent_policy(): string {
 
 	$technical = array(
 		array( FAIRCONSENT_COOKIE, fairconsent_duration( FAIRCONSENT_DAYS, $it ), $it ? 'Ricorda le tue scelte sui cookie' : 'Remembers your cookie choices' ),
+		array( 'fairconsent_pending', $it ? 'fino alla registrazione della scelta' : 'until your choice is recorded', $it ? 'Riprova a registrare la scelta se il primo invio non riesce' : 'Retries recording your choice if the first attempt fails' ),
 		array( 'wordpress_*, wp-*', fairconsent_duration( 14, $it ), $it ? 'Accesso degli utenti registrati e preferenze' : 'Login of registered users and preferences' ),
 	);
 	if ( class_exists( 'WooCommerce' ) ) {
