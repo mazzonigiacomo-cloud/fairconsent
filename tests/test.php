@@ -105,5 +105,7 @@ update_option( 'fairconsent_site_colors', array( 'accent' => '#aa0000', 'bg' => 
 check( 'colori automatici e manuali', '#aa0000' === fairconsent_style( fairconsent_settings() )['accent'] && '#1f2937' === fairconsent_style( array( 'colors' => 'manual' ) + fairconsent_settings() )['accent'] );
 $look = fairconsent_sanitize( array( 'bg' => array( 'x' ), 'layout' => '};', 'radius' => '999', 'activities' => array( 'shop' => 'forse', 'x' => 'yes' ) ) );
 check( 'aspetto ripulito', '#ffffff' === $look['bg'] && 'box' === $look['layout'] && 30 === $look['radius'] && array() === $look['activities'] );
+$head = get_plugin_data( FAIRCONSENT_FILE, true, false );
+check( 'autore con link', false !== strpos( $head['Author'], 'href="https://www.giacomomazzoni.it/"' ) && 'Giacomo Mazzoni' === $head['AuthorName'] );
 echo $fails ? "\n$fails test falliti\n" : "\nTutti i test superati\n";
 exit( $fails ? 1 : 0 );

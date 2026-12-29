@@ -1,5 +1,8 @@
 # Storico delle versioni
 
+## 2.0.1 - 2026-12-29
+- Aggiunti autore e link al sito dell'autore.
+
 ## 2.0.0 - 2026-12-29
 - Nuovo nome: FairConsent (prima Consenso Chiaro). Cambiano cartella, shortcode, cookie e registro.
 - Nessun passaggio automatico dalle versioni 1.x: esporta il registro dei consensi, poi installa FairConsent al posto del vecchio plugin.

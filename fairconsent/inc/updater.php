@@ -47,6 +47,7 @@ function fairconsent_update_details( $result, $action, $args ) {
 		'name'          => 'FairConsent',
 		'slug'          => $release['slug'],
 		'version'       => $release['version'],
+		'author'        => '<a href="https://www.giacomomazzoni.it/">Giacomo Mazzoni</a>',
 		'homepage'      => $release['url'],
 		'requires'      => $release['requires'],
 		'tested'        => $release['tested'],
