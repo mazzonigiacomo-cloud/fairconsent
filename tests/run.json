@@ -1,4 +1,4 @@
 { "steps": [
-  { "step": "activatePlugin", "pluginPath": "consenso-chiaro/consenso-chiaro.php" },
+  { "step": "activatePlugin", "pluginPath": "fairconsent/fairconsent.php" },
   { "step": "runPHP", "code": "<?php ob_start(); register_shutdown_function(function(){ file_put_contents('/tests/result-' . PHP_MAJOR_VERSION . '.txt', PHP_VERSION . PHP_EOL . ob_get_contents()); }); require '/tests/test.php';" }
 ] }

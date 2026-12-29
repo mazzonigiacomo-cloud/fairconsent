@@ -1,11 +1,11 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
-function cchiaro_lang(): string {
+function fairconsent_lang(): string {
 	return 0 === strpos( determine_locale(), 'it' ) ? 'it' : 'en';
 }
 
-function cchiaro_strings( string $lang ): array {
+function fairconsent_strings( string $lang ): array {
 	$all = array(
 		'it' => array(
 			'title'      => 'La tua privacy',

@@ -1,7 +1,7 @@
 /* Primo script della pagina: blocca ciò che JavaScript prova a caricare senza consenso. */
 (function (w, d) {
-	var C = w.cchiaro;
-	var ATTR = 'data-cchiaro-src';
+	var C = w.fairconsent;
+	var ATTR = 'data-fairconsent-src';
 	C.held = [];
 
 	C.read = function () {

@@ -1,5 +1,9 @@
 # Storico delle versioni
 
+## 2.0.0 - 2026-12-29
+- Nuovo nome: FairConsent (prima Consenso Chiaro). Cambiano cartella, shortcode, cookie e registro.
+- Nessun passaggio automatico dalle versioni 1.x: esporta il registro dei consensi, poi installa FairConsent al posto del vecchio plugin.
+
 ## 1.1.1 - 2026-12-29
 - reCAPTCHA non è più bloccato di default, così i moduli funzionano anche per chi rifiuta. Si può bloccare dal pannello.
 - I servizi necessari non fanno ricomparire il banner.

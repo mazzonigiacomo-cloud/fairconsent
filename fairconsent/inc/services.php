@@ -1,7 +1,7 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
-const CCHIARO_CATEGORIES = array( 'external', 'statistics', 'marketing' );
+const FAIRCONSENT_CATEGORIES = array( 'external', 'statistics', 'marketing' );
 
 /**
  * Catalogo dei servizi. L'ordine conta: vince la prima corrispondenza.
@@ -9,7 +9,7 @@ const CCHIARO_CATEGORIES = array( 'external', 'statistics', 'marketing' );
  * detect: testi che nell'HTML rivelano il servizio anche se è uno script a caricarlo.
  * cookies: nome => durata indicativa in giorni (0 = sessione).
  */
-function cchiaro_catalogue(): array {
+function fairconsent_catalogue(): array {
 	$google = 'https://policies.google.com/privacy';
 	$meta   = 'https://www.facebook.com/privacy/policy/';
 	$ga     = array( '_ga' => 730, '_ga_*' => 730, '_gid' => 1, '_gat*' => 1 );
@@ -39,10 +39,10 @@ function cchiaro_catalogue(): array {
 }
 
 /** Tutti i servizi noti, con regole personalizzate e categorie scelte nel pannello. */
-function cchiaro_services(): array {
-	$settings = cchiaro_settings();
+function fairconsent_services(): array {
+	$settings = fairconsent_settings();
 	$out      = array();
-	foreach ( cchiaro_custom_services( $settings['custom'] ) + cchiaro_catalogue() as $key => $row ) {
+	foreach ( fairconsent_custom_services( $settings['custom'] ) + fairconsent_catalogue() as $key => $row ) {
 		$service = array_combine( array( 'name', 'provider', 'category', 'match', 'detect', 'cookies', 'privacy' ), $row );
 		if ( isset( $settings['categories'][ $key ] ) ) {
 			$service['category'] = $settings['categories'][ $key ];
@@ -53,11 +53,11 @@ function cchiaro_services(): array {
 }
 
 /** Una regola per riga: parte di URL | nome | categoria | link privacy | cookie separati da virgola. */
-function cchiaro_custom_services( string $text ): array {
+function fairconsent_custom_services( string $text ): array {
 	$out = array();
 	foreach ( preg_split( '/\R/', $text ) as $line ) {
 		$p = array_pad( array_map( 'trim', explode( '|', $line ) ), 5, '' );
-		if ( strlen( $p[0] ) < 4 || '' === $p[1] || ! in_array( $p[2], CCHIARO_CATEGORIES, true ) ) {
+		if ( strlen( $p[0] ) < 4 || '' === $p[1] || ! in_array( $p[2], FAIRCONSENT_CATEGORIES, true ) ) {
 			continue;
 		}
 		$cookies = array_fill_keys( array_filter( array_map( 'trim', explode( ',', $p[4] ) ) ), null );
@@ -69,10 +69,10 @@ function cchiaro_custom_services( string $text ): array {
 }
 
 /** Servizi presenti sul sito: rilevati, dichiarati nel pannello o personalizzati. */
-function cchiaro_active_services(): array {
-	$keys = array_merge( (array) get_option( 'cchiaro_detected', array() ), cchiaro_settings()['declared'] );
+function fairconsent_active_services(): array {
+	$keys = array_merge( (array) get_option( 'fairconsent_detected', array() ), fairconsent_settings()['declared'] );
 	return array_filter(
-		cchiaro_services(),
+		fairconsent_services(),
 		function ( $key ) use ( $keys ) {
 			return 0 === strpos( $key, 'custom_' ) || in_array( $key, $keys, true );
 		},
@@ -80,7 +80,7 @@ function cchiaro_active_services(): array {
 	);
 }
 
-function cchiaro_match_service( string $url, array $services ): string {
+function fairconsent_match_service( string $url, array $services ): string {
 	$url = strtolower( $url );
 	foreach ( $services as $key => $service ) {
 		foreach ( $service['match'] as $needle ) {
@@ -92,25 +92,25 @@ function cchiaro_match_service( string $url, array $services ): string {
 	return '';
 }
 
-function cchiaro_revisions(): array {
-	return get_option( 'cchiaro_revisions', array() ) ?: array( 1 => array( 'date' => gmdate( 'Y-m-d H:i:s' ), 'services' => array() ) );
+function fairconsent_revisions(): array {
+	return get_option( 'fairconsent_revisions', array() ) ?: array( 1 => array( 'date' => gmdate( 'Y-m-d H:i:s' ), 'services' => array() ) );
 }
 
 /**
  * Un servizio nuovo, o spostato di categoria, è un cambiamento rilevante: nuova revisione, nuovo consenso.
  */
-function cchiaro_sync_revision(): int {
-	$revisions = cchiaro_revisions();
+function fairconsent_sync_revision(): int {
+	$revisions = fairconsent_revisions();
 	$current   = (int) max( array_keys( $revisions ) );
 	// I servizi necessari non chiedono consenso: non devono far ricomparire il banner.
-	$now       = array_diff( wp_list_pluck( cchiaro_active_services(), 'category' ), array( 'necessary' ) );
+	$now       = array_diff( wp_list_pluck( fairconsent_active_services(), 'category' ), array( 'necessary' ) );
 	$known     = $revisions[ $current ]['services'];
 	if ( array_diff_assoc( $now, $known ) ) {
 		// Conserva anche i servizi tolti: se tornano non serve chiedere di nuovo.
 		$revisions[ ++$current ] = array( 'date' => gmdate( 'Y-m-d H:i:s' ), 'services' => array_merge( $known, $now ) );
-		update_option( 'cchiaro_revisions', $revisions );
-	} elseif ( ! get_option( 'cchiaro_revisions' ) ) {
-		update_option( 'cchiaro_revisions', $revisions );
+		update_option( 'fairconsent_revisions', $revisions );
+	} elseif ( ! get_option( 'fairconsent_revisions' ) ) {
+		update_option( 'fairconsent_revisions', $revisions );
 	}
 	return $current;
 }

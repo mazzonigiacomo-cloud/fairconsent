@@ -1,28 +1,28 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
-const CCHIARO_ACTIONS = array( 'accept_all', 'reject_all', 'close', 'custom', 'embed' );
+const FAIRCONSENT_ACTIONS = array( 'accept_all', 'reject_all', 'close', 'custom', 'embed' );
 
-add_action( 'init', 'cchiaro_setup' );
-add_action( 'cchiaro_cleanup', 'cchiaro_delete_old' );
-add_action( 'wp_ajax_cchiaro_consent', 'cchiaro_receive' );
-add_action( 'wp_ajax_nopriv_cchiaro_consent', 'cchiaro_receive' );
-add_action( 'admin_post_cchiaro_export', 'cchiaro_export' );
-register_deactivation_hook( CCHIARO_FILE, function () {
-	wp_clear_scheduled_hook( 'cchiaro_cleanup' );
+add_action( 'init', 'fairconsent_setup' );
+add_action( 'fairconsent_cleanup', 'fairconsent_delete_old' );
+add_action( 'wp_ajax_fairconsent_consent', 'fairconsent_receive' );
+add_action( 'wp_ajax_nopriv_fairconsent_consent', 'fairconsent_receive' );
+add_action( 'admin_post_fairconsent_export', 'fairconsent_export' );
+register_deactivation_hook( FAIRCONSENT_FILE, function () {
+	wp_clear_scheduled_hook( 'fairconsent_cleanup' );
 } );
 
-function cchiaro_table(): string {
+function fairconsent_table(): string {
 	global $wpdb;
-	return $wpdb->prefix . 'cchiaro_log';
+	return $wpdb->prefix . 'fairconsent_log';
 }
 
-function cchiaro_setup(): void {
-	if ( '1' !== get_option( 'cchiaro_db' ) ) {
+function fairconsent_setup(): void {
+	if ( '1' !== get_option( 'fairconsent_db' ) ) {
 		global $wpdb;
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 		dbDelta(
-			'CREATE TABLE ' . cchiaro_table() . " (
+			'CREATE TABLE ' . fairconsent_table() . " (
 			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
 			consent_id char(32) NOT NULL,
 			created_at datetime NOT NULL,
@@ -36,15 +36,15 @@ function cchiaro_setup(): void {
 			KEY created_at (created_at)
 			) " . $wpdb->get_charset_collate() . ';'
 		);
-		update_option( 'cchiaro_db', '1' );
+		update_option( 'fairconsent_db', '1' );
 	}
-	if ( ! wp_next_scheduled( 'cchiaro_cleanup' ) ) {
-		wp_schedule_event( time(), 'daily', 'cchiaro_cleanup' );
+	if ( ! wp_next_scheduled( 'fairconsent_cleanup' ) ) {
+		wp_schedule_event( time(), 'daily', 'fairconsent_cleanup' );
 	}
 }
 
 /** Riga pronta per il registro, oppure null se i dati non sono validi. */
-function cchiaro_validate_choice( array $in ): ?array {
+function fairconsent_validate_choice( array $in ): ?array {
 	foreach ( array( 'id', 'choice', 'categories', 'lang', 'version', 'rev' ) as $name ) {
 		if ( ! isset( $in[ $name ] ) || ! is_string( $in[ $name ] ) ) {
 			return null;
@@ -52,12 +52,12 @@ function cchiaro_validate_choice( array $in ): ?array {
 	}
 	$categories = '' === $in['categories'] ? array() : explode( ',', $in['categories'] );
 	$valid      = preg_match( '/^[0-9a-f]{32}\z/', $in['id'] )
-		&& in_array( $in['choice'], CCHIARO_ACTIONS, true )
-		&& ! array_diff( $categories, CCHIARO_CATEGORIES )
+		&& in_array( $in['choice'], FAIRCONSENT_ACTIONS, true )
+		&& ! array_diff( $categories, FAIRCONSENT_CATEGORIES )
 		&& in_array( $in['lang'], array( 'it', 'en' ), true )
 		&& preg_match( '/^\d{1,4}\.\d{1,4}\.\d{1,4}\z/', $in['version'] )
 		&& ctype_digit( $in['rev'] )
-		&& isset( cchiaro_revisions()[ (int) $in['rev'] ] );
+		&& isset( fairconsent_revisions()[ (int) $in['rev'] ] );
 
 	return ! $valid ? null : array(
 		'consent_id' => $in['id'],
@@ -71,22 +71,22 @@ function cchiaro_validate_choice( array $in ): ?array {
 }
 
 /** Senza nonce di proposito: sulle pagine in cache sarebbe scaduto e la prova del consenso andrebbe persa. */
-function cchiaro_receive(): void {
+function fairconsent_receive(): void {
 	global $wpdb;
-	$row = cchiaro_validate_choice( wp_unslash( $_POST ) );
+	$row = fairconsent_validate_choice( wp_unslash( $_POST ) );
 	if ( ! $row ) {
 		wp_send_json_error( null, 400 );
 	}
 	// L'IP non viene salvato: serve solo un'impronta temporanea contro gli invii a raffica.
 	// shortcut: dietro un proxy che non passa l'IP reale il limite è comune a tutti, da alzare sui siti molto visitati.
-	$key   = 'cchiaro_' . substr( wp_hash( $_SERVER['REMOTE_ADDR'] ?? '' ), 0, 20 );
+	$key   = 'fairconsent_' . substr( wp_hash( $_SERVER['REMOTE_ADDR'] ?? '' ), 0, 20 );
 	$count = (int) get_transient( $key );
 	if ( $count >= 200 ) {
 		wp_send_json_error( null, 429 );
 	}
 	set_transient( $key, $count + 1, 10 * MINUTE_IN_SECONDS );
 
-	if ( ! $wpdb->insert( cchiaro_table(), $row ) ) {
+	if ( ! $wpdb->insert( fairconsent_table(), $row ) ) {
 		wp_send_json_error( null, 500 );
 	}
 	// Safari limita a 7 giorni i cookie scritti da JavaScript: quello del server dura 6 mesi.
@@ -96,10 +96,10 @@ function cchiaro_receive(): void {
 		'c'   => $row['categories'] ? explode( ',', $row['categories'] ) : array(),
 	);
 	setrawcookie(
-		CCHIARO_COOKIE,
+		FAIRCONSENT_COOKIE,
 		rawurlencode( wp_json_encode( $value ) ),
 		array(
-			'expires'  => time() + CCHIARO_DAYS * DAY_IN_SECONDS,
+			'expires'  => time() + FAIRCONSENT_DAYS * DAY_IN_SECONDS,
 			'path'     => '/',
 			'secure'   => is_ssl(),
 			'httponly' => false, // Il banner deve leggerlo.
@@ -109,18 +109,18 @@ function cchiaro_receive(): void {
 	wp_send_json_success();
 }
 
-function cchiaro_delete_old(): void {
+function fairconsent_delete_old(): void {
 	global $wpdb;
-	$limit = gmdate( 'Y-m-d H:i:s', strtotime( '-' . (int) cchiaro_settings()['retention'] . ' months' ) );
-	$wpdb->query( $wpdb->prepare( 'DELETE FROM ' . cchiaro_table() . ' WHERE created_at < %s', $limit ) );
+	$limit = gmdate( 'Y-m-d H:i:s', strtotime( '-' . (int) fairconsent_settings()['retention'] . ' months' ) );
+	$wpdb->query( $wpdb->prepare( 'DELETE FROM ' . fairconsent_table() . ' WHERE created_at < %s', $limit ) );
 }
 
-function cchiaro_export(): void {
+function fairconsent_export(): void {
 	global $wpdb;
 	if ( ! current_user_can( 'manage_options' ) ) {
 		wp_die( 'Non autorizzato.', 403 );
 	}
-	check_admin_referer( 'cchiaro_export' );
+	check_admin_referer( 'fairconsent_export' );
 	nocache_headers();
 	header( 'Content-Type: text/csv; charset=utf-8' );
 	header( 'Content-Disposition: attachment; filename=consensi-' . gmdate( 'Y-m-d' ) . '.csv' );
@@ -130,11 +130,11 @@ function cchiaro_export(): void {
 		function ( $revision ) {
 			return implode( ' ', array_keys( $revision['services'] ) );
 		},
-		cchiaro_revisions()
+		fairconsent_revisions()
 	);
 	$last     = 0;
 	do {
-		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . cchiaro_table() . ' WHERE id > %d ORDER BY id LIMIT 1000', $last ), ARRAY_A );
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . fairconsent_table() . ' WHERE id > %d ORDER BY id LIMIT 1000', $last ), ARRAY_A );
 		foreach ( $rows as $row ) {
 			$last = (int) array_shift( $row );
 			$row[] = $services[ $row['revision'] ] ?? '';

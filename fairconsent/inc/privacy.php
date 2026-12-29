@@ -1,10 +1,10 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
-add_shortcode( 'cchiaro_privacy_policy', 'cchiaro_privacy' );
+add_shortcode( 'fairconsent_privacy_policy', 'fairconsent_privacy' );
 
 /** Plugin noti: cartella => attività, nome, fornitore che riceve i dati ('' se restano sul sito). */
-function cchiaro_known_plugins(): array {
+function fairconsent_known_plugins(): array {
 	return array(
 		'contact-form-7'                   => array( 'forms', 'Contact Form 7', '' ),
 		'fluentform'                       => array( 'forms', 'Fluent Forms', '' ),
@@ -48,12 +48,12 @@ function cchiaro_known_plugins(): array {
 	);
 }
 
-function cchiaro_active_plugin_folders(): array {
+function fairconsent_active_plugin_folders(): array {
 	$files = array_merge( (array) get_option( 'active_plugins', array() ), array_keys( (array) get_site_option( 'active_sitewide_plugins', array() ) ) );
-	return array_values( array_unique( array_diff( array_map( 'dirname', $files ), array( '.', dirname( plugin_basename( CCHIARO_FILE ) ) ) ) ) );
+	return array_values( array_unique( array_diff( array_map( 'dirname', $files ), array( '.', dirname( plugin_basename( FAIRCONSENT_FILE ) ) ) ) ) );
 }
 
-const CCHIARO_ACTIVITIES = array(
+const FAIRCONSENT_ACTIVITIES = array(
 	'forms'      => 'Moduli di contatto',
 	'comments'   => 'Commenti',
 	'accounts'   => 'Account utente',
@@ -68,10 +68,10 @@ const CCHIARO_ACTIVITIES = array(
  * Attività di trattamento presenti sul sito: attività => array( strumenti, destinatari ).
  * La scelta nel pannello (yes/no) prevale sul rilevamento.
  */
-function cchiaro_activities(): array {
+function fairconsent_activities(): array {
 	$found = array();
-	$known = cchiaro_known_plugins();
-	foreach ( cchiaro_active_plugin_folders() as $folder ) {
+	$known = fairconsent_known_plugins();
+	foreach ( fairconsent_active_plugin_folders() as $folder ) {
 		if ( isset( $known[ $folder ] ) ) {
 			list( $activity, $name, $provider ) = $known[ $folder ];
 			$found[ $activity ]['tools'][]      = $name;
@@ -84,9 +84,9 @@ function cchiaro_activities(): array {
 	if ( get_option( 'users_can_register' ) || isset( $found['shop'] ) ) {
 		$found['accounts'] = array( 'tools' => array( 'WordPress' ), 'providers' => array() );
 	}
-	$choices = cchiaro_settings()['activities'];
+	$choices = fairconsent_settings()['activities'];
 	$out     = array();
-	foreach ( array_keys( CCHIARO_ACTIVITIES ) as $key ) {
+	foreach ( array_keys( FAIRCONSENT_ACTIVITIES ) as $key ) {
 		$choice = $choices[ $key ] ?? '';
 		if ( 'no' === $choice || ( 'yes' !== $choice && ! isset( $found[ $key ] ) ) ) {
 			continue;
@@ -100,8 +100,8 @@ function cchiaro_activities(): array {
 }
 
 /** Testi di ogni attività: titolo, dati, finalità, base giuridica, conservazione. */
-function cchiaro_activity_texts( bool $it ): array {
-	$months = (int) cchiaro_settings()['forms_retention'];
+function fairconsent_activity_texts( bool $it ): array {
+	$months = (int) fairconsent_settings()['forms_retention'];
 	return $it ? array(
 		'browsing'   => array( 'Navigazione', 'Indirizzo IP, data e ora, pagine richieste, tipo di browser e dispositivo, raccolti dai server.', 'Far funzionare il sito e proteggerlo da abusi.', 'Legittimo interesse alla sicurezza e al funzionamento del sito (art. 6, par. 1, lett. f GDPR).', 'Per il tempo previsto dal fornitore di hosting, salvo necessità di accertare reati.' ),
 		'forms'      => array( 'Richieste dai moduli di contatto', 'Nome, recapiti e contenuto del messaggio che scrivi.', 'Rispondere alla tua richiesta.', 'Esecuzione di misure precontrattuali su tua richiesta (art. 6, par. 1, lett. b GDPR).', "Fino a $months mesi dall’ultima comunicazione, salvo che nasca un rapporto contrattuale." ),
@@ -125,16 +125,16 @@ function cchiaro_activity_texts( bool $it ): array {
 	);
 }
 
-function cchiaro_privacy(): string {
-	$it         = 'it' === cchiaro_lang();
-	$settings   = cchiaro_settings();
-	$activities = array( 'browsing' => array( 'tools' => array(), 'providers' => array_filter( array( $settings['hosting'] ) ) ) ) + cchiaro_activities();
-	$services   = cchiaro_active_services();
-	$texts      = cchiaro_activity_texts( $it );
+function fairconsent_privacy(): string {
+	$it         = 'it' === fairconsent_lang();
+	$settings   = fairconsent_settings();
+	$activities = array( 'browsing' => array( 'tools' => array(), 'providers' => array_filter( array( $settings['hosting'] ) ) ) ) + fairconsent_activities();
+	$services   = fairconsent_active_services();
+	$texts      = fairconsent_activity_texts( $it );
 	$labels     = $it ? array( 'Dati', 'Finalità', 'Base giuridica', 'Conservazione' ) : array( 'Data', 'Purpose', 'Legal basis', 'Retention' );
 
-	$html  = cchiaro_owner_html( $it );
-	$html .= cchiaro_h( $it ? 'Quali dati trattiamo e perché' : 'What data we process and why' );
+	$html  = fairconsent_owner_html( $it );
+	$html .= fairconsent_h( $it ? 'Quali dati trattiamo e perché' : 'What data we process and why' );
 	foreach ( $activities as $key => $activity ) {
 		$text  = $texts[ $key ];
 		$html .= '<h3>' . esc_html( array_shift( $text ) ) . '</h3><ul>';
@@ -147,55 +147,55 @@ function cchiaro_privacy(): string {
 		$html .= '</ul>';
 	}
 	if ( $settings['privacy_extra'] ) {
-		$html .= cchiaro_h( $it ? 'Altri trattamenti' : 'Other processing' ) . wpautop( esc_html( $settings['privacy_extra'] ) );
+		$html .= fairconsent_h( $it ? 'Altri trattamenti' : 'Other processing' ) . wpautop( esc_html( $settings['privacy_extra'] ) );
 	}
-	$html .= cchiaro_p( $it
+	$html .= fairconsent_p( $it
 		? 'I dati richiesti nei moduli come obbligatori servono a fornire il servizio: senza non possiamo dare seguito alla richiesta. Gli altri sono facoltativi.'
 		: 'Data marked as mandatory in the forms is needed to provide the service: without it we cannot act on the request. Other data is optional.' );
 
-	$html .= cchiaro_h( $it ? 'Cookie e servizi di terze parti' : 'Cookies and third-party services' );
+	$html .= fairconsent_h( $it ? 'Cookie e servizi di terze parti' : 'Cookies and third-party services' );
 	if ( $services ) {
-		$html .= cchiaro_p( ( $it
+		$html .= fairconsent_p( ( $it
 			? 'Con il tuo consenso, salvo quelli necessari, il sito usa questi servizi: '
 			: 'With your consent, except for necessary ones, the site uses these services: ' ) . implode( ', ', wp_list_pluck( $services, 'name' ) ) . '.' );
 	} else {
-		$html .= cchiaro_p( $it ? 'Il sito usa solo cookie tecnici.' : 'The site uses technical cookies only.' );
+		$html .= fairconsent_p( $it ? 'Il sito usa solo cookie tecnici.' : 'The site uses technical cookies only.' );
 	}
-	$links = array( cchiaro_review_link() );
-	if ( cchiaro_policy_url() ) {
-		array_unshift( $links, '<a href="' . esc_url( cchiaro_policy_url() ) . '">Cookie policy</a>' );
+	$links = array( fairconsent_review_link() );
+	if ( fairconsent_policy_url() ) {
+		array_unshift( $links, '<a href="' . esc_url( fairconsent_policy_url() ) . '">Cookie policy</a>' );
 	}
 	$html .= '<p>' . implode( ' &middot; ', $links ) . '</p>';
 
 	$recipients = $activities ? array_merge( ...array_values( array_map( 'array_values', array_column( $activities, 'providers' ) ) ) ) : array();
 	$recipients = array_unique( array_merge( $recipients, array_diff( wp_list_pluck( $services, 'provider' ), array( 'Titolare del sito' ) ) ) );
-	$html      .= cchiaro_h( $it ? 'Chi riceve i dati' : 'Who receives the data' );
-	$html      .= cchiaro_p( $it
+	$html      .= fairconsent_h( $it ? 'Chi riceve i dati' : 'Who receives the data' );
+	$html      .= fairconsent_p( $it
 		? 'I dati sono trattati da personale autorizzato e da fornitori di servizi tecnici, come hosting, email e assistenza, e possono essere comunicati alle autorità quando la legge lo richiede. Non vengono diffusi.'
 		: 'Data is processed by authorised staff and by technical service providers, such as hosting, email and support, and may be disclosed to authorities where the law requires it. It is not made public.' );
 	if ( $recipients ) {
-		$html .= cchiaro_p( ( $it ? 'Fornitori coinvolti: ' : 'Providers involved: ' ) . implode( ', ', $recipients ) . '.' );
+		$html .= fairconsent_p( ( $it ? 'Fornitori coinvolti: ' : 'Providers involved: ' ) . implode( ', ', $recipients ) . '.' );
 	}
-	$html .= cchiaro_p( $it
+	$html .= fairconsent_p( $it
 		? 'Alcuni fornitori possono trattare dati fuori dallo Spazio economico europeo. In quel caso il trasferimento avviene in base a una decisione di adeguatezza della Commissione europea o a clausole contrattuali standard (artt. 45 e 46 GDPR). Puoi chiederne una copia al titolare.'
 		: 'Some providers may process data outside the European Economic Area. In that case the transfer is based on an adequacy decision of the European Commission or on standard contractual clauses (Arts. 45 and 46 GDPR). You can ask the controller for a copy.' );
 
-	$html .= cchiaro_rights_html( $it );
-	$html .= cchiaro_p( ( $it ? 'Ultimo aggiornamento: ' : 'Last updated: ' ) . cchiaro_privacy_date( $activities, $services, $settings ) );
-	return '<div class="cchiaro-policy">' . $html . '</div>';
+	$html .= fairconsent_rights_html( $it );
+	$html .= fairconsent_p( ( $it ? 'Ultimo aggiornamento: ' : 'Last updated: ' ) . fairconsent_privacy_date( $activities, $services, $settings ) );
+	return '<div class="fairconsent-policy">' . $html . '</div>';
 }
 
 /** Data dell'ultimo cambiamento reale del contenuto, non della visita. */
-function cchiaro_privacy_date( array $activities, array $services, array $settings ): string {
+function fairconsent_privacy_date( array $activities, array $services, array $settings ): string {
 	$parts  = array( $activities, wp_list_pluck( $services, 'category' ) );
 	foreach ( array( 'owner_name', 'owner_address', 'owner_email', 'dpo', 'privacy_extra', 'forms_retention' ) as $name ) {
 		$parts[] = $settings[ $name ];
 	}
 	$hash   = md5( wp_json_encode( $parts ) );
-	$stored = get_option( 'cchiaro_privacy', array() );
+	$stored = get_option( 'fairconsent_privacy', array() );
 	if ( ( $stored['hash'] ?? '' ) !== $hash ) {
 		$stored = array( 'hash' => $hash, 'date' => gmdate( 'Y-m-d' ) );
-		update_option( 'cchiaro_privacy', $stored );
+		update_option( 'fairconsent_privacy', $stored );
 	}
 	return $stored['date'];
 }

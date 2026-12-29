@@ -1,8 +1,8 @@
 (function (w, d) {
-	var C = w.cchiaro;
+	var C = w.fairconsent;
 	if (!C) return;
 	var T = C.str;
-	var ATTR = 'data-cchiaro-src';
+	var ATTR = 'data-fairconsent-src';
 	var OPTIONAL = ['external', 'statistics', 'marketing'];
 
 	var S = C.style;
@@ -10,7 +10,7 @@
 	if (C.detect) {
 		var site = C.detect();
 		if (site.accent !== S.accent || site.bg !== S.bg || site.fg !== S.fg) {
-			fetch(C.ajax, { method: 'POST', credentials: 'same-origin', body: new URLSearchParams(Object.assign({ action: 'cchiaro_colors', _wpnonce: C.nonce }, site)) }).catch(function () {});
+			fetch(C.ajax, { method: 'POST', credentials: 'same-origin', body: new URLSearchParams(Object.assign({ action: 'fairconsent_colors', _wpnonce: C.nonce }, site)) }).catch(function () {});
 		}
 		Object.assign(S, site);
 	}
@@ -72,7 +72,7 @@
 		return root;
 	}
 
-	var host = el('div', { id: 'cchiaro' });
+	var host = el('div', { id: 'fairconsent' });
 	var root = shadow(host);
 	d.body.insertBefore(host, d.body.firstChild);
 
@@ -172,7 +172,7 @@
 		C.choice = { id: id, rev: C.rev, c: categories };
 		d.cookie = C.cookie + '=' + encodeURIComponent(JSON.stringify(C.choice)) + ';path=/;max-age=' + C.days * 86400 + ';SameSite=Lax' + (location.protocol === 'https:' ? ';Secure' : '');
 
-		var body = new URLSearchParams({ action: 'cchiaro_consent', id: id, rev: C.rev, choice: action, categories: categories.join(','), lang: C.lang, version: C.version });
+		var body = new URLSearchParams({ action: 'fairconsent_consent', id: id, rev: C.rev, choice: action, categories: categories.join(','), lang: C.lang, version: C.version });
 		var sent = fetch(C.ajax, { method: 'POST', body: body, credentials: 'same-origin', keepalive: true }).catch(function () {});
 
 		C.signal('update');
@@ -218,10 +218,10 @@
 				C.held.push(n);
 				return;
 			}
-			if (n.cchiaroBox) {
-				n.cchiaroBox.remove();
-				n.cchiaroBox = null;
-				n.style.display = n.cchiaroDisplay;
+			if (n.fairconsentBox) {
+				n.fairconsentBox.remove();
+				n.fairconsentBox = null;
+				n.style.display = n.fairconsentDisplay;
 			}
 			n.removeAttribute(ATTR);
 			if (n.tagName !== 'SCRIPT' || n.type !== 'text/plain') {
@@ -231,9 +231,9 @@
 			/* Uno script marcato text/plain dal server parte solo se ricreato. */
 			var copy = d.createElement('script');
 			Array.from(n.attributes).forEach(function (a) {
-				if (a.name !== 'type' && a.name !== 'data-cchiaro-type') copy.setAttribute(a.name, a.value);
+				if (a.name !== 'type' && a.name !== 'data-fairconsent-type') copy.setAttribute(a.name, a.value);
 			});
-			if (n.hasAttribute('data-cchiaro-type')) copy.type = n.getAttribute('data-cchiaro-type');
+			if (n.hasAttribute('data-fairconsent-type')) copy.type = n.getAttribute('data-fairconsent-type');
 			copy.async = n.hasAttribute('async');
 			copy.src = src;
 			n.replaceWith(copy);
@@ -244,9 +244,9 @@
 	function placeholders() {
 		d.querySelectorAll('iframe[' + ATTR + ']').forEach(function (n) {
 			var s = C.blocks(n.getAttribute(ATTR));
-			if (!s || n.cchiaroBox || n.closest('noscript') || n.style.display === 'none' || n.width === '0') return;
+			if (!s || n.fairconsentBox || n.closest('noscript') || n.style.display === 'none' || n.width === '0') return;
 			var cats = s.c.split(' ');
-			var box = el('div', { 'class': 'cchiaro-placeholder' });
+			var box = el('div', { 'class': 'fairconsent-placeholder' });
 			shadow(box).appendChild(el('div', { 'class': 'box ph', lang: C.lang }, [
 				el('p', { text: T.blocked.replace('%s', s.n).replace('%c', cats.map(function (c) { return T.cats[c][0]; }).join(', ')) }),
 				el('button', {
@@ -256,15 +256,15 @@
 					}
 				})
 			]));
-			n.cchiaroBox = box;
-			n.cchiaroDisplay = n.style.display;
+			n.fairconsentBox = box;
+			n.fairconsentDisplay = n.style.display;
 			n.style.display = 'none';
 			n.parentNode.insertBefore(box, n);
 		});
 	}
 
 	d.addEventListener('click', function (e) {
-		if (e.target.closest && e.target.closest('[data-cchiaro-open]')) {
+		if (e.target.closest && e.target.closest('[data-fairconsent-open]')) {
 			e.preventDefault();
 			preferences();
 		}
@@ -283,7 +283,7 @@
 	/* Solo per gli amministratori: segnala i servizi caricati da script, che il server non può vedere. */
 	if (C.nonce) setTimeout(function () {
 		var found = C.svc.filter(function (s) { return s.seen && !s.on; }).map(function (s) { return s.k; });
-		if (found.length) fetch(C.ajax, { method: 'POST', credentials: 'same-origin', body: new URLSearchParams({ action: 'cchiaro_seen', _wpnonce: C.nonce, found: found.join(',') }) }).catch(function () {});
+		if (found.length) fetch(C.ajax, { method: 'POST', credentials: 'same-origin', body: new URLSearchParams({ action: 'fairconsent_seen', _wpnonce: C.nonce, found: found.join(',') }) }).catch(function () {});
 	}, 4000);
 
 	release();

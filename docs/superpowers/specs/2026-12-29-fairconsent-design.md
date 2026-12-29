@@ -1,4 +1,4 @@
-# Consenso Chiaro: progetto
+# FairConsent: progetto
 
 ## Scopo
 Un solo plugin WordPress per i siti dei clienti: banner cookie, blocco preventivo, prova del consenso, cookie policy, versione visibile, aggiornamenti dal pannello e controllo mensile delle norme.

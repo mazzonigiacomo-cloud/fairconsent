@@ -7,67 +7,67 @@ function check( string $name, bool $ok ) {
 	$fails += $ok ? 0 : 1;
 	echo ( $ok ? 'ok   ' : 'FAIL ' ) . $name . "\n";
 }
-delete_option( 'cchiaro_detected' );
-delete_option( 'cchiaro_revisions' );
-delete_option( 'cchiaro_settings' );
+delete_option( 'fairconsent_detected' );
+delete_option( 'fairconsent_revisions' );
+delete_option( 'fairconsent_settings' );
 
-$first = cchiaro_sync_revision();
+$first = fairconsent_sync_revision();
 $page  = '<!doctype html><html><head><title>x</title></head><body><header>h</header>'
 	. '<script type="module" src="https://www.googletagmanager.com/gtag/js?id=G-1&amp;l=x"></script>'
 	. '<script src="/local.js"></script><iframe src="https://www.youtube.com/embed/abc"></iframe>'
 	. '<noscript><img src="https://www.facebook.com/tr?id=1"></noscript>'
 	. '<script type="application/ld+json">{"embedUrl":"https://www.youtube.com/embed/abc"}</script></body></html>';
-$out   = cchiaro_filter_html( $page );
+$out   = fairconsent_filter_html( $page );
 check( 'script bloccato', false === strpos( $out, ' src="https://www.googletagmanager.com' ) && false !== strpos( $out, 'type="text/plain"' ) );
-check( 'type originale conservato', false !== strpos( $out, 'data-cchiaro-type="module"' ) );
-check( 'iframe bloccato', false !== strpos( $out, 'data-cchiaro-src="https://www.youtube.com/embed/abc"' ) );
-check( 'pixel in noscript bloccato', false !== strpos( $out, 'data-cchiaro-src="https://www.facebook.com/tr' ) );
+check( 'type originale conservato', false !== strpos( $out, 'data-fairconsent-type="module"' ) );
+check( 'iframe bloccato', false !== strpos( $out, 'data-fairconsent-src="https://www.youtube.com/embed/abc"' ) );
+check( 'pixel in noscript bloccato', false !== strpos( $out, 'data-fairconsent-src="https://www.facebook.com/tr' ) );
 check( 'script locale intatto', false !== strpos( $out, '<script src="/local.js">' ) );
 check( 'JSON-LD intatto', false !== strpos( $out, '<script type="application/ld+json">{"embedUrl"' ) );
-check( 'guard primo in head', 1 === preg_match( '/<head><script [^>]*>window\.cchiaro=/', $out ) );
-check( 'guard inserito una volta', 1 === substr_count( $out, 'window.cchiaro={' ) );
-$found = get_option( 'cchiaro_detected' );
+check( 'guard primo in head', 1 === preg_match( '/<head><script [^>]*>window\.fairconsent=/', $out ) );
+check( 'guard inserito una volta', 1 === substr_count( $out, 'window.fairconsent={' ) );
+$found = get_option( 'fairconsent_detected' );
 sort( $found );
 check( 'servizi rilevati', array( 'ga4', 'meta_pixel', 'youtube' ) === $found );
 
-$second = cchiaro_sync_revision();
-check( 'servizi nuovi: nuova revisione', $second === $first + 1 && cchiaro_sync_revision() === $second );
-update_option( 'cchiaro_detected', array( 'ga4' ) );
-check( 'servizio tolto: stessa revisione', cchiaro_sync_revision() === $second );
-update_option( 'cchiaro_detected', array( 'ga4', 'youtube' ) );
-check( 'servizio tornato: stessa revisione', cchiaro_sync_revision() === $second );
+$second = fairconsent_sync_revision();
+check( 'servizi nuovi: nuova revisione', $second === $first + 1 && fairconsent_sync_revision() === $second );
+update_option( 'fairconsent_detected', array( 'ga4' ) );
+check( 'servizio tolto: stessa revisione', fairconsent_sync_revision() === $second );
+update_option( 'fairconsent_detected', array( 'ga4', 'youtube' ) );
+check( 'servizio tornato: stessa revisione', fairconsent_sync_revision() === $second );
 
 $recaptcha = '<html><head></head><body><script src="https://www.google.com/recaptcha/api.js"></script></body></html>';
-check( 'reCAPTCHA libero di default', false !== strpos( cchiaro_filter_html( $recaptcha ), '<script src="https://www.google.com/recaptcha/api.js">' ) );
-check( 'reCAPTCHA in policy, banner non riproposto', false !== strpos( cchiaro_policy(), 'reCAPTCHA' ) && cchiaro_sync_revision() === $second );
-update_option( 'cchiaro_settings', cchiaro_sanitize( array( 'categories' => array( 'recaptcha' => 'external' ) ) ) );
-check( 'reCAPTCHA bloccabile dal pannello', false !== strpos( cchiaro_filter_html( $recaptcha ), 'data-cchiaro-src="https://www.google.com/recaptcha' ) );
-delete_option( 'cchiaro_settings' );
-$second = cchiaro_sync_revision();
+check( 'reCAPTCHA libero di default', false !== strpos( fairconsent_filter_html( $recaptcha ), '<script src="https://www.google.com/recaptcha/api.js">' ) );
+check( 'reCAPTCHA in policy, banner non riproposto', false !== strpos( fairconsent_policy(), 'reCAPTCHA' ) && fairconsent_sync_revision() === $second );
+update_option( 'fairconsent_settings', fairconsent_sanitize( array( 'categories' => array( 'recaptcha' => 'external' ) ) ) );
+check( 'reCAPTCHA bloccabile dal pannello', false !== strpos( fairconsent_filter_html( $recaptcha ), 'data-fairconsent-src="https://www.google.com/recaptcha' ) );
+delete_option( 'fairconsent_settings' );
+$second = fairconsent_sync_revision();
 
-$all = cchiaro_services();
-check( 'Ads distinto da Analytics', 'google_ads' === cchiaro_match_service( 'https://www.googletagmanager.com/gtag/js?id=AW-1', $all ) );
-check( 'regola personalizzata valida', 1 === count( cchiaro_custom_services( "cdn.x.it/t.js | X | marketing | https://x.it | _x\nrotta | Y | boh\nab | Z | marketing" ) ) );
+$all = fairconsent_services();
+check( 'Ads distinto da Analytics', 'google_ads' === fairconsent_match_service( 'https://www.googletagmanager.com/gtag/js?id=AW-1', $all ) );
+check( 'regola personalizzata valida', 1 === count( fairconsent_custom_services( "cdn.x.it/t.js | X | marketing | https://x.it | _x\nrotta | Y | boh\nab | Z | marketing" ) ) );
 
 $ok = array( 'id' => str_repeat( 'a', 32 ), 'rev' => (string) $second, 'choice' => 'custom', 'categories' => 'external', 'lang' => 'it', 'version' => '1.0.0' );
-check( 'scelta valida', 'external' === cchiaro_validate_choice( $ok )['categories'] );
+check( 'scelta valida', 'external' === fairconsent_validate_choice( $ok )['categories'] );
 foreach ( array( 'id' => 'x', 'rev' => '999', 'choice' => 'hack', 'categories' => 'external,<b>', 'lang' => 'xx', 'version' => '=1' ) as $k => $bad ) {
-	check( "scelta con $k errato rifiutata", null === cchiaro_validate_choice( array( $k => $bad ) + $ok ) );
+	check( "scelta con $k errato rifiutata", null === fairconsent_validate_choice( array( $k => $bad ) + $ok ) );
 }
-check( 'array al posto di testo rifiutato', null === cchiaro_validate_choice( array( 'id' => array( 'a' ) ) + $ok ) );
+check( 'array al posto di testo rifiutato', null === fairconsent_validate_choice( array( 'id' => array( 'a' ) ) + $ok ) );
 
-cchiaro_setup();
+fairconsent_setup();
 global $wpdb;
-$row = cchiaro_validate_choice( $ok );
-$wpdb->insert( cchiaro_table(), $row );
-$wpdb->insert( cchiaro_table(), array( 'created_at' => '2020-01-01 00:00:00' ) + $row );
-cchiaro_delete_old();
-check( 'pulizia elimina solo i vecchi', '0' === $wpdb->get_var( 'SELECT COUNT(*) FROM ' . cchiaro_table() . " WHERE created_at < '2021-01-01'" ) && 0 < (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . cchiaro_table() ) );
-check( 'nessuna colonna IP', ! preg_grep( '/ip$|agent/', $wpdb->get_col( 'SHOW COLUMNS FROM ' . cchiaro_table() ) ) );
+$row = fairconsent_validate_choice( $ok );
+$wpdb->insert( fairconsent_table(), $row );
+$wpdb->insert( fairconsent_table(), array( 'created_at' => '2020-01-01 00:00:00' ) + $row );
+fairconsent_delete_old();
+check( 'pulizia elimina solo i vecchi', '0' === $wpdb->get_var( 'SELECT COUNT(*) FROM ' . fairconsent_table() . " WHERE created_at < '2021-01-01'" ) && 0 < (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . fairconsent_table() ) );
+check( 'nessuna colonna IP', ! preg_grep( '/ip$|agent/', $wpdb->get_col( 'SHOW COLUMNS FROM ' . fairconsent_table() ) ) );
 
 $release = array( 'version' => '1.2.0', 'tested' => '6.9', 'requires' => '6.2', 'requires_php' => '7.4', 'package' => 'https://evil.example/x.zip' );
-check( 'pacchetto solo dal repository', CCHIARO_REPO . '/releases/download/v1.2.0/consenso-chiaro.zip' === cchiaro_parse_release( $release )['package'] );
-check( 'release malformate ignorate', null === cchiaro_parse_release( null ) && null === cchiaro_parse_release( array( 'version' => '../x' ) + $release ) );
+check( 'pacchetto solo dal repository', FAIRCONSENT_REPO . '/releases/download/v1.2.0/fairconsent.zip' === fairconsent_parse_release( $release )['package'] );
+check( 'release malformate ignorate', null === fairconsent_parse_release( null ) && null === fairconsent_parse_release( array( 'version' => '../x' ) + $release ) );
 
 // Percorso completo di WordPress, con le risposte di rete simulate.
 add_filter( 'pre_http_request', function ( $pre, $args, $url ) use ( $release ) {
@@ -76,34 +76,34 @@ add_filter( 'pre_http_request', function ( $pre, $args, $url ) use ( $release ) 
 }, 10, 3 );
 delete_site_transient( 'update_plugins' );
 wp_update_plugins();
-$offer = get_site_transient( 'update_plugins' )->response['consenso-chiaro/consenso-chiaro.php'] ?? null;
+$offer = get_site_transient( 'update_plugins' )->response['fairconsent/fairconsent.php'] ?? null;
 check( 'WordPress propone l\'aggiornamento', $offer && '9.0.0' === $offer->new_version );
 require_once ABSPATH . 'wp-admin/includes/plugin-install.php';
-$info = plugins_api( 'plugin_information', array( 'slug' => 'consenso-chiaro' ) );
+$info = plugins_api( 'plugin_information', array( 'slug' => 'fairconsent' ) );
 check( 'dettagli della versione', ! is_wp_error( $info ) && '9.0.0' === $info->version );
 
-$clean = cchiaro_sanitize( array( 'accent' => 'red;}', 'retention' => '1', 'categories' => array( 'ga4' => 'marketing', 'youtube' => 'external', 'x' => 'marketing' ) ) );
+$clean = fairconsent_sanitize( array( 'accent' => 'red;}', 'retention' => '1', 'categories' => array( 'ga4' => 'marketing', 'youtube' => 'external', 'x' => 'marketing' ) ) );
 check( 'impostazioni ripulite', '#1f2937' === $clean['accent'] && 6 === $clean['retention'] && array( 'ga4' => 'marketing' ) === $clean['categories'] );
-$policy = cchiaro_policy();
+$policy = fairconsent_policy();
 check( 'policy elenca i servizi attivi', false !== strpos( $policy, 'YouTube' ) && false === strpos( $policy, 'TikTok' ) );
-$privacy = cchiaro_privacy();
-check( 'privacy: commenti e servizi, niente negozio', false !== strpos( $privacy, 'Commenti' ) + strpos( $privacy, 'Comments' ) && false !== strpos( $privacy, 'YouTube' ) && ! isset( cchiaro_activities()['shop'] ) );
+$privacy = fairconsent_privacy();
+check( 'privacy: commenti e servizi, niente negozio', false !== strpos( $privacy, 'Commenti' ) + strpos( $privacy, 'Comments' ) && false !== strpos( $privacy, 'YouTube' ) && ! isset( fairconsent_activities()['shop'] ) );
 $plugins = get_option( 'active_plugins' );
 update_option( 'active_plugins', array_merge( $plugins, array( 'woocommerce/woocommerce.php', 'fluentform/fluentform.php', 'strano/strano.php' ) ) );
-$found = cchiaro_activities();
-check( 'privacy: plugin rilevati', isset( $found['shop'], $found['forms'], $found['accounts'] ) && in_array( 'strano', cchiaro_active_plugin_folders(), true ) );
-check( 'privacy: testo aggiornato da solo', false !== strpos( cchiaro_privacy(), 'Fluent Forms' ) );
-update_option( 'cchiaro_settings', array( 'activities' => array( 'shop' => 'no', 'chat' => 'yes' ), 'privacy_extra' => '<script>x</script>' ) );
-$found = cchiaro_activities();
+$found = fairconsent_activities();
+check( 'privacy: plugin rilevati', isset( $found['shop'], $found['forms'], $found['accounts'] ) && in_array( 'strano', fairconsent_active_plugin_folders(), true ) );
+check( 'privacy: testo aggiornato da solo', false !== strpos( fairconsent_privacy(), 'Fluent Forms' ) );
+update_option( 'fairconsent_settings', array( 'activities' => array( 'shop' => 'no', 'chat' => 'yes' ), 'privacy_extra' => '<script>x</script>' ) );
+$found = fairconsent_activities();
 check( 'privacy: scelte del pannello prevalgono', ! isset( $found['shop'] ) && isset( $found['chat'] ) );
-check( 'privacy: testo libero reso innocuo', false === strpos( cchiaro_privacy(), '<script>x' ) );
-update_option( 'cchiaro_privacy', array( 'hash' => get_option( 'cchiaro_privacy' )['hash'], 'date' => '2026-01-01' ) );
-check( 'privacy: data stabile se nulla cambia', false !== strpos( cchiaro_privacy(), '2026-01-01' ) );
+check( 'privacy: testo libero reso innocuo', false === strpos( fairconsent_privacy(), '<script>x' ) );
+update_option( 'fairconsent_privacy', array( 'hash' => get_option( 'fairconsent_privacy' )['hash'], 'date' => '2026-01-01' ) );
+check( 'privacy: data stabile se nulla cambia', false !== strpos( fairconsent_privacy(), '2026-01-01' ) );
 update_option( 'active_plugins', $plugins );
 
-update_option( 'cchiaro_site_colors', array( 'accent' => '#aa0000', 'bg' => '#fafafa', 'fg' => '#222222' ) );
-check( 'colori automatici e manuali', '#aa0000' === cchiaro_style( cchiaro_settings() )['accent'] && '#1f2937' === cchiaro_style( array( 'colors' => 'manual' ) + cchiaro_settings() )['accent'] );
-$look = cchiaro_sanitize( array( 'bg' => array( 'x' ), 'layout' => '};', 'radius' => '999', 'activities' => array( 'shop' => 'forse', 'x' => 'yes' ) ) );
+update_option( 'fairconsent_site_colors', array( 'accent' => '#aa0000', 'bg' => '#fafafa', 'fg' => '#222222' ) );
+check( 'colori automatici e manuali', '#aa0000' === fairconsent_style( fairconsent_settings() )['accent'] && '#1f2937' === fairconsent_style( array( 'colors' => 'manual' ) + fairconsent_settings() )['accent'] );
+$look = fairconsent_sanitize( array( 'bg' => array( 'x' ), 'layout' => '};', 'radius' => '999', 'activities' => array( 'shop' => 'forse', 'x' => 'yes' ) ) );
 check( 'aspetto ripulito', '#ffffff' === $look['bg'] && 'box' === $look['layout'] && 30 === $look['radius'] && array() === $look['activities'] );
 echo $fails ? "\n$fails test falliti\n" : "\nTutti i test superati\n";
 exit( $fails ? 1 : 0 );

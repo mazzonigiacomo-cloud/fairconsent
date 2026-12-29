@@ -1,31 +1,31 @@
 <?php
 /**
- * Plugin Name: Consenso Chiaro
+ * Plugin Name: FairConsent
  * Description: Banner cookie, blocco preventivo, registro dei consensi, cookie policy e privacy policy automatiche secondo GDPR e Linee guida del Garante.
- * Version: 1.1.1
+ * Version: 2.0.0
  * Requires at least: 6.2
  * Requires PHP: 7.4
  * License: GPL-2.0-or-later
- * Update URI: https://github.com/mazzonigiacomo-cloud/consenso-chiaro
- * Text Domain: consenso-chiaro
+ * Update URI: https://github.com/mazzonigiacomo-cloud/fairconsent
+ * Text Domain: fairconsent
  */
 
 defined( 'ABSPATH' ) || exit;
 
-const CCHIARO_VERSION     = '1.1.1';
-const CCHIARO_LAW_CHECKED = '2026-12-29'; // Data dell'ultima verifica delle norme inclusa in questa versione.
-const CCHIARO_REPO        = 'https://github.com/mazzonigiacomo-cloud/consenso-chiaro';
-const CCHIARO_COOKIE      = 'cchiaro_consent';
-const CCHIARO_DAYS        = 184; // Almeno 6 mesi: Linee guida del Garante 2021, par. 6.2.
-const CCHIARO_FILE        = __FILE__;
+const FAIRCONSENT_VERSION     = '2.0.0';
+const FAIRCONSENT_LAW_CHECKED = '2026-12-29'; // Data dell'ultima verifica delle norme inclusa in questa versione.
+const FAIRCONSENT_REPO        = 'https://github.com/mazzonigiacomo-cloud/fairconsent';
+const FAIRCONSENT_COOKIE      = 'fairconsent_consent';
+const FAIRCONSENT_DAYS        = 184; // Almeno 6 mesi: Linee guida del Garante 2021, par. 6.2.
+const FAIRCONSENT_FILE        = __FILE__;
 
-foreach ( array( 'services', 'strings', 'frontend', 'log', 'policy', 'privacy', 'admin', 'updater' ) as $cchiaro_part ) {
-	require __DIR__ . "/inc/$cchiaro_part.php";
+foreach ( array( 'services', 'strings', 'frontend', 'log', 'policy', 'privacy', 'admin', 'updater' ) as $fairconsent_part ) {
+	require __DIR__ . "/inc/$fairconsent_part.php";
 }
 
-function cchiaro_settings(): array {
+function fairconsent_settings(): array {
 	return wp_parse_args(
-		get_option( 'cchiaro_settings', array() ),
+		get_option( 'fairconsent_settings', array() ),
 		array(
 			'owner_name'    => get_bloginfo( 'name' ),
 			'owner_address' => '',

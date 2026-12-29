@@ -1,6 +1,6 @@
 /* Legge dalla pagina i colori principali del sito. Caricato solo per gli amministratori. */
 (function (w, d) {
-	if (!w.cchiaro) return;
+	if (!w.fairconsent) return;
 	var ctx = d.createElement('canvas').getContext('2d', { willReadFrequently: true });
 
 	/* Il canvas converte qualsiasi formato CSS (oklch, color-mix...); null se trasparente. */
@@ -19,7 +19,7 @@
 	function main(selector, property) {
 		var score = {}, best = null;
 		d.querySelectorAll(selector).forEach(function (n) {
-			if (n.closest('#wpadminbar,#cchiaro,.cchiaro-footer') || !n.getClientRects().length) return;
+			if (n.closest('#wpadminbar,#fairconsent,.fairconsent-footer') || !n.getClientRects().length) return;
 			var c = rgb(getComputedStyle(n)[property]);
 			if (!c) return;
 			var k = hex(c);
@@ -29,7 +29,7 @@
 		return best;
 	}
 
-	w.cchiaro.detect = function () {
+	w.fairconsent.detect = function () {
 		var body = getComputedStyle(d.body);
 		var bg = rgb(body.backgroundColor) || rgb(getComputedStyle(d.documentElement).backgroundColor) || [255, 255, 255];
 		var fg = rgb(body.color) || [26, 26, 26];
