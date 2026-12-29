@@ -14,6 +14,7 @@ var a = document.createElement("iframe"); a.id = "dyn1"; a.src = "https://player
 document.getElementById("dyn").insertAdjacentHTML("beforeend", "<iframe id=dyn2 src=\'https://www.google.com/maps?q=Lucca&output=embed\'></iframe>");
 var s = document.createElement("script"); s.id = "dyn3"; s.setAttribute("src", "https://static.hotjar.com/c/hotjar-1.js"); document.head.appendChild(s);
 var u = document.createElement("script"); u.src = "https://ignoto.example/a.js"; document.head.appendChild(u);
+document.getElementById("dyn").insertAdjacentHTML("beforeend", "<link rel=stylesheet href=\'https://stile.example/testo.css\'><link rel=\'stylesheet\' href=https://testo.example/a.css>");
 ["https://ignoto.example/b.js?u=https://stile.example/", "https://stile.example:8443/c.js"].forEach(function (x) { var y = document.createElement("script"); y.src = x; document.head.appendChild(y); });
 if (!document.cookie.includes("mio=")) document.cookie = "_ga=demo;path=/"; document.cookie = "mio=resta;path=/";
 </script>'; } );

@@ -5,7 +5,7 @@ import { chromium } from 'playwright-core';
 
 const PORT = 9402;
 const URL_HOME = `http://127.0.0.1:${PORT}/?p=1`;
-const SERVICES = ['googletagmanager.com', 'youtube.com', 'player.vimeo.com', 'google.com/maps', 'static.hotjar.com', 'stile.example/a.css', 'stile.example:8443'];
+const SERVICES = ['googletagmanager.com', 'youtube.com', 'player.vimeo.com', 'google.com/maps', 'static.hotjar.com', 'stile.example/a.css', 'stile.example:8443', 'stile.example/testo.css'];
 let fails = 0;
 const check = (name, ok, detail = '') => {
 	if (!ok) fails++;
@@ -179,6 +179,7 @@ const scenarios = {
 		await v.page.goto(base + 'wp-admin/options-general.php?page=fairconsent#fc-servizi');
 		const select = v.page.locator('select[name="fairconsent_settings[hosts][ignoto.example]"]');
 		check('amministratore: dominio nel pannello', await select.isVisible());
+		check('amministratore: foglio di stile da testo HTML nel pannello', await v.page.locator('select[name="fairconsent_settings[hosts][testo.example]"]').isVisible());
 		await select.selectOption('marketing');
 		await v.click('Salva modifiche');
 		await v.page.waitForLoadState();

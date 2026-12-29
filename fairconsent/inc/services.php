@@ -76,11 +76,11 @@ function fairconsent_custom_services( string $text ): array {
 	return $out;
 }
 
-/** Un dominio valutato nel pannello diventa un servizio come gli altri, ma si confronta l'host: il nome può comparire anche nella query di altri indirizzi. */
+/** Un dominio valutato nel pannello diventa un servizio come gli altri, ma si confronta l'host: il nome può comparire anche nella query di altri indirizzi. La chiave è leggibile perché finisce nel registro. */
 function fairconsent_host_services( array $hosts ): array {
 	$out = array();
 	foreach ( $hosts as $host => $category ) {
-		$out[ 'host_' . substr( md5( $host ), 0, 8 ) ] = array( $host, $host, $category, array(), array(), array(), '' );
+		$out[ 'host_' . $host ] = array( $host, $host, $category, array(), array(), array(), '' );
 	}
 	return $out;
 }
@@ -146,6 +146,25 @@ function fairconsent_match_service( string $url, array $services ): string {
 		}
 	}
 	return '';
+}
+
+/** Vero se una connessione anticipata a questo indirizzo contatterebbe un servizio che richiede il consenso. */
+function fairconsent_is_blocked_hint( string $url, array $services ): bool {
+	$host = fairconsent_external_host( $url );
+	$key  = fairconsent_match_service( $url, $services );
+	if ( '' === $host || '' !== $key ) {
+		return '' !== $host && 'necessary' !== $services[ $key ]['category'];
+	}
+	// Spesso c'è solo il dominio, mentre il catalogo indica anche il percorso.
+	foreach ( $services as $service ) {
+		foreach ( $service['match'] as $needle ) {
+			$domain = strtok( $needle, '/' );
+			if ( 'necessary' !== $service['category'] && strpos( $domain, '.' ) && preg_match( '/(^|\.)' . preg_quote( $domain, '/' ) . '\z/', $host ) ) {
+				return true;
+			}
+		}
+	}
+	return false;
 }
 
 function fairconsent_revisions(): array {

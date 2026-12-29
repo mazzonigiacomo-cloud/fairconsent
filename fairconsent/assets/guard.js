@@ -103,13 +103,16 @@
 		return setAttr.call(this, name, value);
 	};
 
-	/* iframe e pixel inseriti come testo HTML */
+	/* iframe, pixel e fogli di stile inseriti come testo HTML */
 	function clean(html) {
-		if (typeof html !== 'string' || !/<(iframe|img)\b/i.test(html)) return html;
-		return html.replace(/<(?:iframe|img)\b[^>]*>/gi, function (tag) {
-			var m = tag.match(/\ssrc\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/i);
-			if (m && /^<iframe/i.test(tag)) note(null, m[1].replace(/^["']|["']$/g, ''));
-			return m && C.blocks(m[1].replace(/^["']|["']$/g, '')) ? tag.replace(/(\s)src(\s*=)/i, '$1' + ATTR + '$2') : tag;
+		if (typeof html !== 'string' || !/<(iframe|img|link)\b/i.test(html)) return html;
+		return html.replace(/<(iframe|img|link)\b[^>]*>/gi, function (tag, name) {
+			var link = /link/i.test(name);
+			var m = tag.match(link ? /\shref\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/i : /\ssrc\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/i);
+			if (!m) return tag;
+			var url = m[1].replace(/^["']|["']$/g, '');
+			if (link ? /stylesheet/i.test(tag) : /iframe/i.test(name)) note(null, url);
+			return C.blocks(url) ? tag.replace(link ? /(\s)href(\s*=)/i : /(\s)src(\s*=)/i, '$1' + ATTR + '$2') : tag;
 		});
 	}
 	var inner = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');

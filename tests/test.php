@@ -68,6 +68,14 @@ $out = fairconsent_filter_html( $ext );
 check( 'foglio di stile bloccato', false !== strpos( $out, 'data-fairconsent-src="https://css.y.it/a.css"' ) && false === strpos( $out, ' href="https://css.y.it' ) );
 check( 'necessario libero, query ignorata', false !== strpos( $out, '<script src="https://js.y.it/' ) );
 check( 'dominio bloccato: nuova revisione', fairconsent_sync_revision() === $before + 1 );
+$revisions = fairconsent_revisions();
+check( 'registro: dominio leggibile nella revisione', isset( end( $revisions )['services']['host_css.y.it'] ) );
+$hints = '<html><head><link rel="preconnect" href="https://css.y.it"><link rel="dns-prefetch" href="//www.youtube.com"><link rel="preload" as="script" href="https://css.y.it/a.js"><link rel="preconnect" href="https://js.y.it"><link rel="canonical" href="https://css.y.it/x"><link rel="preconnect" href="https://notyoutube.com"></head><body></body></html>';
+$detected_now = get_option( 'fairconsent_detected' );
+$out = fairconsent_filter_html( $hints );
+check( 'connessioni anticipate ai servizi bloccati tolte', false === strpos( $out, '"https://css.y.it"' ) && false === strpos( $out, '//www.youtube.com"' ) && false === strpos( $out, 'https://css.y.it/a.js' ) );
+check( 'altri link intatti', false !== strpos( $out, 'href="https://js.y.it"' ) && false !== strpos( $out, 'href="https://css.y.it/x"' ) && false !== strpos( $out, 'href="https://notyoutube.com"' ) );
+check( 'una connessione anticipata non rileva servizi', get_option( 'fairconsent_detected' ) === $detected_now && false === strpos( $out, ' data-fairconsent-src=' ) );
 check( 'domini scelti in policy', false !== strpos( fairconsent_policy(), 'css.y.it' ) && false !== strpos( fairconsent_policy(), 'js.y.it' ) );
 update_option( 'fairconsent_settings', fairconsent_sanitize( array( 'hosts' => array( 'pay.it' => 'necessary', 'q.y.it' => 'marketing' ) ) ) );
 $match = function ( $url ) {

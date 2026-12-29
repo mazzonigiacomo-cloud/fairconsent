@@ -42,6 +42,11 @@ function fairconsent_filter_html( string $html ): string {
 	while ( $tags->next_tag() ) {
 		$tag = $tags->get_tag();
 		if ( 'LINK' === $tag && ! fairconsent_is_stylesheet( $tags ) ) {
+			// Serve solo ad anticipare la connessione: si toglie, senza ripristinarlo dopo il consenso.
+			$href = $tags->get_attribute( 'href' );
+			if ( is_string( $href ) && preg_match( '/preconnect|prefetch|preload|prerender/i', (string) $tags->get_attribute( 'rel' ) ) && fairconsent_is_blocked_hint( $href, $services ) ) {
+				$tags->remove_attribute( 'href' );
+			}
 			continue;
 		}
 		if ( ! in_array( $tag, array( 'SCRIPT', 'IFRAME', 'IMG', 'LINK' ), true ) ) {

@@ -7,6 +7,7 @@
 - La cache si svuota da sola dopo un cambiamento con WP Rocket, LiteSpeed, W3 Total Cache, WP Super Cache e WP Fastest Cache.
 - Se una scelta non arriva al registro dei consensi, viene inviata di nuovo alla pagina successiva. Il registro riporta anche il momento esatto della scelta.
 - Una revoca vale sempre, anche se una risposta lenta del server arriva dopo.
+- Prima del consenso il browser non si collega più in anticipo ai servizi bloccati.
 - Un servizio soltanto citato in un testo non viene più scambiato per un servizio in uso.
 
 ## 2.1.1 - 2026-12-29
