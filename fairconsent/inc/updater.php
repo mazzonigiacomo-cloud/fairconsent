@@ -20,6 +20,7 @@ function fairconsent_parse_release( $data ): ?array {
 		'requires'     => $strings['requires'],
 		'requires_php' => $strings['requires_php'],
 		'changelog'    => $strings['changelog'] ?? '',
+		'icons'        => array( 'svg' => plugins_url( 'assets/icon.svg', FAIRCONSENT_FILE ) ),
 	);
 }
 

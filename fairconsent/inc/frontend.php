@@ -145,7 +145,9 @@ function fairconsent_head_scripts(): string {
 	if ( $admin ) {
 		$config['nonce']   = wp_create_nonce( 'fairconsent_seen' );
 		$config['preview'] = $preview;
-		if ( 'auto' === $settings['colors'] && ( $preview || is_front_page() ) ) {
+		$config['auto']    = array( 'colors' => 'auto' === $settings['colors'], 'corners' => 'auto' === $settings['corners'] );
+		$config['site']    = get_option( 'fairconsent_site_colors', array() );
+		if ( in_array( true, $config['auto'], true ) && ( $preview || is_front_page() ) ) {
 			array_unshift( $scripts, 'colors' );
 		}
 	}
@@ -159,10 +161,15 @@ function fairconsent_head_scripts(): string {
 	return $html;
 }
 
-/** Aspetto del banner: con i colori automatici valgono quelli letti dalla home. */
+/** Aspetto del banner: colori e angoli automatici sono quelli letti dalla home. */
 function fairconsent_style( array $settings ): array {
-	$style = array_intersect_key( $settings, array_flip( array( 'accent', 'bg', 'fg', 'radius', 'layout', 'font' ) ) );
-	return 'auto' === $settings['colors'] ? array_merge( $style, (array) get_option( 'fairconsent_site_colors', array() ) ) : $style;
+	$style = array_intersect_key( $settings, array_flip( array( 'accent', 'bg', 'fg', 'layout', 'font' ) ) );
+	$site  = (array) get_option( 'fairconsent_site_colors', array() );
+	if ( 'auto' === $settings['colors'] ) {
+		$style = array_merge( $style, array_intersect_key( $site, array_flip( array( 'accent', 'bg', 'fg' ) ) ) );
+	}
+	$style['corners'] = 'auto' === $settings['corners'] && ! empty( $site['corners'] ) ? $site['corners'] : $settings['radius'] . 'px';
+	return $style;
 }
 
 function fairconsent_receive_colors(): void {
@@ -177,6 +184,9 @@ function fairconsent_receive_colors(): void {
 			wp_send_json_error( null, 400 );
 		}
 	}
+	// Vuoto se la home non ha pulsanti da cui copiarli.
+	$corners           = sanitize_text_field( wp_unslash( $_POST['corners'] ?? '' ) );
+	$colors['corners'] = preg_match( '/^\d{1,2}px( \d{1,2}px){3}\z/', $corners ) ? $corners : '';
 	update_option( 'fairconsent_site_colors', $colors );
 	wp_send_json_success();
 }

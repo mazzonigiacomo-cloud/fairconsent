@@ -78,6 +78,7 @@ delete_site_transient( 'update_plugins' );
 wp_update_plugins();
 $offer = get_site_transient( 'update_plugins' )->response['fairconsent/fairconsent.php'] ?? null;
 check( 'WordPress propone l\'aggiornamento', $offer && '9.0.0' === $offer->new_version );
+check( 'icona negli aggiornamenti', $offer && is_file( str_replace( plugins_url(), WP_PLUGIN_DIR, $offer->icons['svg'] ) ) );
 require_once ABSPATH . 'wp-admin/includes/plugin-install.php';
 $info = plugins_api( 'plugin_information', array( 'slug' => 'fairconsent' ) );
 check( 'dettagli della versione', ! is_wp_error( $info ) && '9.0.0' === $info->version );
@@ -103,8 +104,8 @@ update_option( 'active_plugins', $plugins );
 
 update_option( 'fairconsent_site_colors', array( 'accent' => '#aa0000', 'bg' => '#fafafa', 'fg' => '#222222' ) );
 check( 'colori automatici e manuali', '#aa0000' === fairconsent_style( fairconsent_settings() )['accent'] && '#1f2937' === fairconsent_style( array( 'colors' => 'manual' ) + fairconsent_settings() )['accent'] );
-$look = fairconsent_sanitize( array( 'bg' => array( 'x' ), 'layout' => '};', 'radius' => '999', 'activities' => array( 'shop' => 'forse', 'x' => 'yes' ) ) );
-check( 'aspetto ripulito', '#ffffff' === $look['bg'] && 'box' === $look['layout'] && 30 === $look['radius'] && array() === $look['activities'] );
+$look = fairconsent_sanitize( array( 'bg' => array( 'x' ), 'layout' => '};', 'radius' => '999', 'corners' => 'x', 'activities' => array( 'shop' => 'forse', 'x' => 'yes' ) ) );
+check( 'aspetto ripulito', '#ffffff' === $look['bg'] && 'box' === $look['layout'] && 50 === $look['radius'] && 'auto' === $look['corners'] && array() === $look['activities'] );
 update_option( 'fairconsent_detected', array( 'recaptcha' ) );
 update_option( 'fairconsent_settings', fairconsent_sanitize( array() ) );
 check( 'solo necessari: banner nascosto e segnalato', fairconsent_banner_hidden() && false !== strpos( fairconsent_head_scripts(), '"always":false' ) );
@@ -113,6 +114,23 @@ check( 'opzione Sempre', ! fairconsent_banner_hidden() && false !== strpos( fair
 update_option( 'fairconsent_settings', fairconsent_sanitize( array( 'show' => 'x' ) ) );
 update_option( 'fairconsent_detected', array( 'recaptcha', 'youtube' ) );
 check( 'servizio da autorizzare: banner non nascosto', 'auto' === fairconsent_settings()['show'] && ! fairconsent_banner_hidden() );
+
+$auto = fairconsent_sanitize( array() );
+update_option( 'fairconsent_site_colors', array( 'accent' => '#aa0000', 'bg' => '#ffffff', 'fg' => '#222222', 'corners' => '0px 20px 0px 20px' ) );
+check( 'angoli del sito', '0px 20px 0px 20px' === fairconsent_style( $auto )['corners'] );
+check( 'angoli scelti a mano', '9px' === fairconsent_style( array( 'corners' => 'manual', 'radius' => 9 ) + $auto )['corners'] );
+update_option( 'fairconsent_site_colors', array( 'accent' => '#aa0000', 'bg' => '#ffffff', 'fg' => '#222222' ) );
+check( 'dati della 2.0 senza angoli', '6px' === fairconsent_style( $auto )['corners'] );
+
+wp_set_current_user( 1 );
+update_option( 'fairconsent_settings', fairconsent_sanitize( array( 'owner_name' => '<b>"X' ) ) );
+ob_start();
+fairconsent_admin_page();
+$panel = ob_get_clean();
+preg_match_all( '/name=["\']fairconsent_settings\[(\w+)\]/', $panel, $names );
+check( 'il pannello contiene ogni impostazione', ! array_diff( array_keys( fairconsent_settings() ), $names[1] ) );
+check( 'un comando per ogni servizio', count( fairconsent_catalogue() ) === substr_count( $panel, 'fairconsent_settings[declared][]' ) );
+check( 'il pannello mostra cosa manca', false !== strpos( $panel, 'Manca la cookie policy' ) && false === strpos( $panel, '<b>"X' ) );
 
 $head = get_plugin_data( FAIRCONSENT_FILE, true, false );
 check( 'autore con link', false !== strpos( $head['Author'], 'href="https://www.giacomomazzoni.it/"' ) && 'Giacomo Mazzoni' === $head['AuthorName'] );

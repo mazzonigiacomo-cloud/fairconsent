@@ -6,14 +6,17 @@
 	var OPTIONAL = ['external', 'statistics', 'marketing'];
 
 	var S = C.style;
-	/* Amministratore in home, colori automatici: rilegge i colori del sito e, se cambiati, li salva per tutti. */
+	/* Amministratore in home: rilegge colori e angoli del sito e, se cambiati, li salva per tutti. */
 	if (C.detect) {
 		var site = C.detect();
-		if (site.accent !== S.accent || site.bg !== S.bg || site.fg !== S.fg) {
+		if (['accent', 'bg', 'fg', 'corners'].some(function (k) { return site[k] !== C.site[k]; })) {
 			fetch(C.ajax, { method: 'POST', credentials: 'same-origin', body: new URLSearchParams(Object.assign({ action: 'fairconsent_colors', _wpnonce: C.nonce }, site)) }).catch(function () {});
 		}
-		Object.assign(S, site);
+		if (C.auto.colors) Object.assign(S, { accent: site.accent, bg: site.bg, fg: site.fg });
+		if (C.auto.corners && site.corners) S.corners = site.corners;
 	}
+	/* I pulsanti a pillola sono belli, un riquadro di testo a pillola no. */
+	var round = Math.min(16, Math.max.apply(0, S.corners.split(' ').map(parseFloat))) + 'px';
 
 	function light(hex) {
 		var v = [1, 3, 5].map(function (i) {
@@ -42,9 +45,9 @@
 	};
 
 	var CSS = ':host{all:initial}*{box-sizing:border-box;font-family:' + font + '}' +
-		'.box{background:' + S.bg + ';color:' + fg + ';font-size:16px;line-height:1.5;border:1px solid ' + fg + ';border-radius:' + S.radius + 'px}' +
+		'.box{background:' + S.bg + ';color:' + fg + ';font-size:16px;line-height:1.5;border:1px solid ' + fg + ';border-radius:' + round + '}' +
 		'h2{font-size:20px;margin:0 56px 8px 0}p{margin:0 0 12px}a{color:inherit}' +
-		'button{min-height:44px;min-width:44px;padding:10px 18px;border:2px solid ' + edge + ';border-radius:' + S.radius + 'px;background:' + S.accent + ';color:' + ink + ';font-size:16px;font-weight:600;cursor:pointer}' +
+		'button{min-height:44px;min-width:44px;padding:10px 18px;border:2px solid ' + edge + ';border-radius:' + S.corners + ';background:' + S.accent + ';color:' + ink + ';font-size:16px;font-weight:600;cursor:pointer}' +
 		'button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid ' + fg + ';outline-offset:3px}' +
 		'.x{position:absolute;top:12px;right:12px;padding:0;line-height:1}' +
 		'.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.row button{flex:1 1 150px}' +

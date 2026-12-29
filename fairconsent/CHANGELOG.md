@@ -1,5 +1,12 @@
 # Storico delle versioni
 
+## 2.1.0 - 2026-12-29
+- Pannello riorganizzato in schede: Panoramica, Banner, Servizi, Documenti, Registro consensi, Versioni.
+- Panoramica con le cose da completare e lo stato del sito.
+- Anteprima del banner per computer e telefono.
+- Icona del plugin nella pagina Aggiornamenti e nel pannello.
+- I pulsanti del banner prendono gli angoli dei pulsanti del sito. Si possono anche scegliere a mano.
+
 ## 2.0.2 - 2026-12-29
 - Nuova opzione «Mostra il banner»: solo quando serve un consenso, oppure sempre.
 - Il pannello avvisa quando il banner è nascosto e spiega perché.
