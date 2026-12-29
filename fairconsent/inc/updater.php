@@ -24,6 +24,20 @@ function fairconsent_parse_release( $data ): ?array {
 	);
 }
 
+/** Il changelog in HTML: un titolo per versione e un elenco delle novità. Il titolo generale si salta. */
+function fairconsent_changelog_html( string $markdown ): string {
+	$html = '';
+	foreach ( array_slice( preg_split( '/^## /m', $markdown ), 1 ) as $release ) {
+		$lines = array_filter( array_map( 'trim', explode( "\n", $release ) ) );
+		$html .= '<h3>' . esc_html( array_shift( $lines ) ) . '</h3><ul>';
+		foreach ( $lines as $line ) {
+			$html .= '<li>' . esc_html( ltrim( $line, '- ' ) ) . '</li>';
+		}
+		$html .= '</ul>';
+	}
+	return $html;
+}
+
 function fairconsent_fetch_release(): ?array {
 	$response = wp_remote_get( FAIRCONSENT_REPO . '/releases/latest/download/update.json', array( 'timeout' => 10, 'user-agent' => 'fairconsent' ) );
 	if ( 200 !== wp_remote_retrieve_response_code( $response ) ) {
@@ -54,6 +68,6 @@ function fairconsent_update_details( $result, $action, $args ) {
 		'tested'        => $release['tested'],
 		'requires_php'  => $release['requires_php'],
 		'download_link' => $release['package'],
-		'sections'      => array( 'changelog' => '<pre style="white-space:pre-wrap">' . esc_html( $release['changelog'] ) . '</pre>' ),
+		'sections'      => array( 'changelog' => fairconsent_changelog_html( $release['changelog'] ) ),
 	);
 }

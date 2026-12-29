@@ -1,5 +1,8 @@
 # Storico delle versioni
 
+## 2.1.1 - 2026-12-29
+- Lo storico delle versioni si legge bene anche nella finestra dei dettagli di WordPress.
+
 ## 2.1.0 - 2026-12-29
 - Pannello riorganizzato in schede: Panoramica, Banner, Servizi, Documenti, Registro consensi, Versioni.
 - Panoramica con le cose da completare e lo stato del sito.

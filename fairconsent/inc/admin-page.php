@@ -288,14 +288,5 @@ function fairconsent_tab_log(): void {
 }
 
 function fairconsent_tab_versions(): void {
-	echo '<section data-tab="versioni"><h2>Versioni</h2>';
-	foreach ( array_slice( preg_split( '/^## /m', file_get_contents( dirname( FAIRCONSENT_FILE ) . '/CHANGELOG.md' ) ), 1 ) as $release ) {
-		$lines = array_filter( array_map( 'trim', explode( "\n", $release ) ) );
-		echo '<h3>' . esc_html( array_shift( $lines ) ) . '</h3><ul class="fc-changes">';
-		foreach ( $lines as $line ) {
-			echo '<li>' . esc_html( ltrim( $line, '- ' ) ) . '</li>';
-		}
-		echo '</ul>';
-	}
-	echo '</section>';
+	echo '<section data-tab="versioni"><h2>Versioni</h2>' . fairconsent_changelog_html( file_get_contents( dirname( FAIRCONSENT_FILE ) . '/CHANGELOG.md' ) ) . '</section>';
 }

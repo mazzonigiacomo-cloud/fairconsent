@@ -83,6 +83,8 @@ require_once ABSPATH . 'wp-admin/includes/plugin-install.php';
 $info = plugins_api( 'plugin_information', array( 'slug' => 'fairconsent' ) );
 check( 'dettagli della versione', ! is_wp_error( $info ) && '9.0.0' === $info->version );
 
+check( 'changelog in HTML', '<h3>1.0.0 - x</h3><ul><li>Uno &lt;b&gt;</li><li>Due</li></ul>' === fairconsent_changelog_html( "# Storico\r\n\r\n## 1.0.0 - x\r\n- Uno <b>\r\n- Due\r\n" ) );
+
 $clean = fairconsent_sanitize( array( 'accent' => 'red;}', 'retention' => '1', 'categories' => array( 'ga4' => 'marketing', 'youtube' => 'external', 'x' => 'marketing' ) ) );
 check( 'impostazioni ripulite', '#1f2937' === $clean['accent'] && 6 === $clean['retention'] && array( 'ga4' => 'marketing' ) === $clean['categories'] );
 $policy = fairconsent_policy();
