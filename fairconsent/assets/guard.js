@@ -3,6 +3,8 @@
 	var C = w.fairconsent;
 	var ATTR = 'data-fairconsent-src';
 	C.held = [];
+	/* Indirizzi non riconosciuti, raccolti solo per l'amministratore. */
+	C.others = [];
 
 	C.read = function () {
 		try {
@@ -47,7 +49,16 @@
 
 	var setAttr = Element.prototype.setAttribute;
 
+	function known(url) {
+		url = String(url).toLowerCase();
+		return C.svc.some(function (s) { return s.m.some(function (m) { return url.indexOf(m) > -1; }); });
+	}
+	function note(el, url) {
+		if (C.nonce && !known(url)) C.others.push([el, String(url)]);
+	}
+
 	function hold(el, url) {
+		if (el.tagName !== 'IMG') note(el, url);
 		if (!C.blocks(url)) {
 			el.removeAttribute(ATTR);
 			return false;
@@ -57,9 +68,9 @@
 		return true;
 	}
 
-	[HTMLScriptElement, HTMLIFrameElement, HTMLImageElement].forEach(function (type) {
-		var src = Object.getOwnPropertyDescriptor(type.prototype, 'src');
-		Object.defineProperty(type.prototype, 'src', {
+	[[HTMLScriptElement, 'src'], [HTMLIFrameElement, 'src'], [HTMLImageElement, 'src'], [HTMLLinkElement, 'href']].forEach(function (pair) {
+		var type = pair[0], src = Object.getOwnPropertyDescriptor(type.prototype, pair[1]);
+		Object.defineProperty(type.prototype, pair[1], {
 			configurable: true,
 			enumerable: true,
 			get: src.get,
@@ -68,7 +79,8 @@
 	});
 
 	Element.prototype.setAttribute = function (name, value) {
-		if (String(name).toLowerCase() === 'src' && /^(SCRIPT|IFRAME|IMG)$/.test(this.tagName) && hold(this, value)) return;
+		name = String(name);
+		if (/^(SCRIPT|IFRAME|IMG) src$|^LINK href$/i.test(this.tagName + ' ' + name) && hold(this, value)) return;
 		return setAttr.call(this, name, value);
 	};
 
@@ -77,6 +89,7 @@
 		if (typeof html !== 'string' || !/<(iframe|img)\b/i.test(html)) return html;
 		return html.replace(/<(?:iframe|img)\b[^>]*>/gi, function (tag) {
 			var m = tag.match(/\ssrc\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/i);
+			if (m && /^<iframe/i.test(tag)) note(null, m[1].replace(/^["']|["']$/g, ''));
 			return m && C.blocks(m[1]) ? tag.replace(/(\s)src(\s*=)/i, '$1' + ATTR + '$2') : tag;
 		});
 	}

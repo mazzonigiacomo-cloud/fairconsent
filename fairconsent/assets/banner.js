@@ -228,7 +228,7 @@
 			}
 			n.removeAttribute(ATTR);
 			if (n.tagName !== 'SCRIPT' || n.type !== 'text/plain') {
-				n.src = src;
+				n[n.tagName === 'LINK' ? 'href' : 'src'] = src;
 				return;
 			}
 			/* Uno script marcato text/plain dal server parte solo se ricreato. */
@@ -286,7 +286,14 @@
 	/* Solo per gli amministratori: segnala i servizi caricati da script, che il server non può vedere. */
 	if (C.nonce) setTimeout(function () {
 		var found = C.svc.filter(function (s) { return s.seen && !s.on; }).map(function (s) { return s.k; });
-		if (found.length) fetch(C.ajax, { method: 'POST', credentials: 'same-origin', body: new URLSearchParams({ action: 'fairconsent_seen', _wpnonce: C.nonce, found: found.join(',') }) }).catch(function () {});
+		var hosts = C.others.map(function (o) {
+			var url;
+			try { url = new URL(o[1], location.href); } catch (e) { return ''; }
+			/* Un link può essere altro, per esempio un'icona: contano solo i fogli di stile. */
+			if (!/^https?:$/.test(url.protocol) || (o[0] && o[0].tagName === 'LINK' && !/stylesheet/i.test(o[0].rel) && o[0].as !== 'style')) return '';
+			return url.hostname;
+		}).filter(function (h, i, all) { return h && h !== location.hostname && all.indexOf(h) === i; });
+		if (found.length || hosts.length) fetch(C.ajax, { method: 'POST', credentials: 'same-origin', body: new URLSearchParams({ action: 'fairconsent_seen', _wpnonce: C.nonce, found: found.join(','), hosts: hosts.join(',') }) }).catch(function () {});
 	}, 4000);
 
 	release();
