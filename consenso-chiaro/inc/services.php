@@ -1,0 +1,114 @@
+<?php
+defined( 'ABSPATH' ) || exit;
+
+const CCHIARO_CATEGORIES = array( 'external', 'statistics', 'marketing' );
+
+/**
+ * Catalogo dei servizi. L'ordine conta: vince la prima corrispondenza.
+ * match:  parti di URL (minuscole) da bloccare in script, iframe e immagini.
+ * detect: testi che nell'HTML rivelano il servizio anche se è uno script a caricarlo.
+ * cookies: nome => durata indicativa in giorni (0 = sessione).
+ */
+function cchiaro_catalogue(): array {
+	$google = 'https://policies.google.com/privacy';
+	$meta   = 'https://www.facebook.com/privacy/policy/';
+	$ga     = array( '_ga' => 730, '_ga_*' => 730, '_gid' => 1, '_gat*' => 1 );
+
+	return array(
+		'gtm'         => array( 'Google Tag Manager', 'Google', 'statistics marketing', array( 'googletagmanager.com/gtm.js', 'googletagmanager.com/ns.html' ), array( 'googletagmanager.com/gtm.js' ), array(), $google ),
+		'google_ads'  => array( 'Google Ads', 'Google', 'marketing', array( 'googletagmanager.com/gtag/js?id=aw-', 'googletagmanager.com/gtag/js?id=dc-', 'googleadservices.com', 'doubleclick.net' ), array(), array( '_gcl_*' => 90 ), $google ),
+		'adsense'     => array( 'Google AdSense', 'Google', 'marketing', array( 'googlesyndication.com' ), array(), array( '__gads' => 390, '__gpi' => 390 ), $google ),
+		'ga4'         => array( 'Google Analytics', 'Google', 'statistics', array( 'googletagmanager.com/gtag/js', 'google-analytics.com' ), array( 'google-analytics.com/analytics.js' ), $ga, $google ),
+		'meta_pixel'  => array( 'Meta Pixel', 'Meta', 'marketing', array( 'fbevents.js', 'facebook.com/tr' ), array( 'fbevents.js' ), array( '_fbp' => 90, '_fbc' => 90 ), $meta ),
+		'meta_embed'  => array( 'Facebook e Instagram', 'Meta', 'external', array( 'connect.facebook.net', 'facebook.com/plugins', 'instagram.com/embed', 'instagram.com/p/', 'instagram.com/reel/' ), array(), array(), $meta ),
+		'youtube'     => array( 'YouTube', 'Google', 'external', array( 'youtube.com/embed', 'youtube-nocookie.com', 'youtube.com/iframe_api', 'youtube.com/player_api' ), array( 'youtube_url&quot;:&quot;http' ), array( 'VISITOR_INFO1_LIVE' => 180, 'YSC' => 0 ), $google ),
+		'vimeo'       => array( 'Vimeo', 'Vimeo', 'external', array( 'player.vimeo.com' ), array( 'vimeo_url&quot;:&quot;http' ), array( 'vuid' => 400 ), 'https://vimeo.com/privacy' ),
+		'maps'        => array( 'Google Maps', 'Google', 'external', array( 'google.com/maps', 'maps.google.', 'maps.googleapis.com' ), array(), array( 'NID' => 180 ), $google ),
+		'recaptcha'   => array( 'Google reCAPTCHA', 'Google', 'external', array( 'google.com/recaptcha', 'recaptcha.net', 'gstatic.com/recaptcha' ), array(), array( '_GRECAPTCHA' => 180 ), $google ),
+		'spotify'     => array( 'Spotify', 'Spotify', 'external', array( 'open.spotify.com/embed' ), array(), array( 'sp_t' => 365 ), 'https://www.spotify.com/legal/privacy-policy/' ),
+		'x_embed'     => array( 'X (Twitter)', 'X Corp.', 'external', array( 'platform.twitter.com', 'platform.x.com' ), array(), array( 'guest_id' => 400 ), 'https://x.com/privacy' ),
+		'hotjar'      => array( 'Hotjar', 'Contentsquare', 'statistics', array( 'static.hotjar.com', 'script.hotjar.com' ), array( 'static.hotjar.com' ), array( '_hjSessionUser_*' => 365, '_hjSession_*' => 1 ), 'https://www.hotjar.com/legal/policies/privacy/' ),
+		'clarity'     => array( 'Microsoft Clarity', 'Microsoft', 'statistics', array( 'clarity.ms' ), array( 'clarity.ms/tag' ), array( '_clck' => 365, '_clsk' => 1 ), 'https://privacy.microsoft.com/privacystatement' ),
+		'jetpack'     => array( 'Jetpack Stats', 'Automattic', 'statistics', array( 'stats.wp.com/e-', 'pixel.wp.com' ), array(), array(), 'https://automattic.com/privacy/' ),
+		'linkedin'    => array( 'LinkedIn Insight', 'LinkedIn', 'marketing', array( 'snap.licdn.com', 'px.ads.linkedin.com' ), array( 'snap.licdn.com' ), array( 'li_fat_id' => 30 ), 'https://www.linkedin.com/legal/privacy-policy' ),
+		'tiktok'      => array( 'TikTok Pixel', 'TikTok', 'marketing', array( 'analytics.tiktok.com' ), array( 'analytics.tiktok.com' ), array( '_ttp' => 390, '_tt_enable_cookie' => 390 ), 'https://www.tiktok.com/legal/privacy-policy-eea' ),
+		'pinterest'   => array( 'Pinterest Tag', 'Pinterest', 'marketing', array( 's.pinimg.com/ct', 'ct.pinterest.com' ), array( 's.pinimg.com/ct' ), array( '_pin_unauth' => 365 ), 'https://policy.pinterest.com/privacy-policy' ),
+		'woo_attrib'  => array( 'WooCommerce Order Attribution', 'Titolare del sito', 'marketing', array( 'js/sourcebuster/', 'js/frontend/order-attribution' ), array(), array( 'sbjs_*' => 180 ), '' ),
+	);
+}
+
+/** Tutti i servizi noti, con regole personalizzate e categorie scelte nel pannello. */
+function cchiaro_services(): array {
+	$settings = cchiaro_settings();
+	$out      = array();
+	foreach ( cchiaro_custom_services( $settings['custom'] ) + cchiaro_catalogue() as $key => $row ) {
+		$service = array_combine( array( 'name', 'provider', 'category', 'match', 'detect', 'cookies', 'privacy' ), $row );
+		if ( isset( $settings['categories'][ $key ] ) ) {
+			$service['category'] = $settings['categories'][ $key ];
+		}
+		$out[ $key ] = $service;
+	}
+	return $out;
+}
+
+/** Una regola per riga: parte di URL | nome | categoria | link privacy | cookie separati da virgola. */
+function cchiaro_custom_services( string $text ): array {
+	$out = array();
+	foreach ( preg_split( '/\R/', $text ) as $line ) {
+		$p = array_pad( array_map( 'trim', explode( '|', $line ) ), 5, '' );
+		if ( strlen( $p[0] ) < 4 || '' === $p[1] || ! in_array( $p[2], CCHIARO_CATEGORIES, true ) ) {
+			continue;
+		}
+		$cookies = array_fill_keys( array_filter( array_map( 'trim', explode( ',', $p[4] ) ) ), null );
+		$match   = strtolower( $p[0] );
+
+		$out[ 'custom_' . substr( md5( $match ), 0, 8 ) ] = array( $p[1], $p[1], $p[2], array( $match ), array(), $cookies, esc_url_raw( $p[3] ) );
+	}
+	return $out;
+}
+
+/** Servizi presenti sul sito: rilevati, dichiarati nel pannello o personalizzati. */
+function cchiaro_active_services(): array {
+	$keys = array_merge( (array) get_option( 'cchiaro_detected', array() ), cchiaro_settings()['declared'] );
+	return array_filter(
+		cchiaro_services(),
+		function ( $key ) use ( $keys ) {
+			return 0 === strpos( $key, 'custom_' ) || in_array( $key, $keys, true );
+		},
+		ARRAY_FILTER_USE_KEY
+	);
+}
+
+function cchiaro_match_service( string $url, array $services ): string {
+	$url = strtolower( $url );
+	foreach ( $services as $key => $service ) {
+		foreach ( $service['match'] as $needle ) {
+			if ( false !== strpos( $url, $needle ) ) {
+				return $key;
+			}
+		}
+	}
+	return '';
+}
+
+function cchiaro_revisions(): array {
+	return get_option( 'cchiaro_revisions', array() ) ?: array( 1 => array( 'date' => gmdate( 'Y-m-d H:i:s' ), 'services' => array() ) );
+}
+
+/**
+ * Un servizio nuovo, o spostato di categoria, è un cambiamento rilevante: nuova revisione, nuovo consenso.
+ */
+function cchiaro_sync_revision(): int {
+	$revisions = cchiaro_revisions();
+	$current   = (int) max( array_keys( $revisions ) );
+	$now       = wp_list_pluck( cchiaro_active_services(), 'category' );
+	$known     = $revisions[ $current ]['services'];
+	if ( array_diff_assoc( $now, $known ) ) {
+		// Conserva anche i servizi tolti: se tornano non serve chiedere di nuovo.
+		$revisions[ ++$current ] = array( 'date' => gmdate( 'Y-m-d H:i:s' ), 'services' => array_merge( $known, $now ) );
+		update_option( 'cchiaro_revisions', $revisions );
+	} elseif ( ! get_option( 'cchiaro_revisions' ) ) {
+		update_option( 'cchiaro_revisions', $revisions );
+	}
+	return $current;
+}

@@ -1,0 +1,3 @@
+dist/
+tests/result-*.txt
+.claude/
