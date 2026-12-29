@@ -126,6 +126,25 @@ function fairconsent_remember_detected( array $found ): void {
 	}
 }
 
+/** Pagine con moduli senza casella privacy: percorso => quanti moduli. Zero quando la pagina è a posto. */
+function fairconsent_remember_forms( string $path, int $count ): void {
+	$path  = '/' === substr( $path, 0, 1 ) ? esc_url_raw( $path ) : '';
+	$known = (array) get_option( 'fairconsent_forms', array() );
+	$new   = $known;
+	unset( $new[ $path ] );
+	if ( '' !== $path && $count && count( $new ) < 100 ) {
+		$new[ $path ] = $count;
+	}
+	if ( $new != $known ) { // L'ordine non conta.
+		update_option( 'fairconsent_forms', $new );
+	}
+}
+
+/** Senza una privacy policy pubblicata la casella non avrebbe nulla da far leggere. */
+function fairconsent_adds_privacy_box(): bool {
+	return 'auto' === fairconsent_settings()['privacy_box'] && get_privacy_policy_url();
+}
+
 function fairconsent_receive_seen(): void {
 	check_ajax_referer( 'fairconsent_seen' );
 	if ( ! current_user_can( 'manage_options' ) ) {
@@ -137,6 +156,9 @@ function fairconsent_receive_seen(): void {
 	fairconsent_remember_hosts( array_map( function ( $host ) {
 		return fairconsent_external_host( "https://$host/" );
 	}, $hosts ) );
+	if ( isset( $_POST['forms'], $_POST['path'] ) ) {
+		fairconsent_remember_forms( (string) wp_unslash( $_POST['path'] ), absint( $_POST['forms'] ) );
+	}
 	wp_send_json_success();
 }
 
@@ -174,12 +196,14 @@ function fairconsent_head_scripts(): string {
 		'side'    => $settings['position'],
 		'policy'  => fairconsent_policy_url(),
 		'privacy' => get_privacy_policy_url(),
+		'box'     => fairconsent_adds_privacy_box(),
 		'str'     => fairconsent_strings( $lang ),
 		'svc'     => $services,
 	);
 	$scripts = array( 'banner' );
 	if ( $admin ) {
 		$config['nonce']   = wp_create_nonce( 'fairconsent_seen' );
+		$config['forms']   = (int) ( get_option( 'fairconsent_forms', array() )[ esc_url_raw( (string) strtok( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ), '?' ) ) ] ?? 0 );
 		$config['preview'] = $preview;
 		$config['auto']    = array( 'colors' => 'auto' === $settings['colors'], 'corners' => 'auto' === $settings['corners'] );
 		$config['site']    = get_option( 'fairconsent_site_colors', array() );

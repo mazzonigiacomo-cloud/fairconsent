@@ -28,6 +28,7 @@ function fairconsent_strings( string $lang ): array {
 			'none'       => 'nessuna categoria facoltativa',
 			'blocked'    => 'Questo contenuto è fornito da %s e può usare cookie. Per vederlo serve il consenso alla categoria «%c», che vale per tutto il sito.',
 			'show'       => 'Consenti e mostra',
+			'read'       => 'Ho letto la %s',
 			'cats'       => array(
 				'necessary'  => array( 'Necessari', 'Servono al funzionamento e alla sicurezza del sito e a ricordare le tue scelte. Non richiedono consenso.' ),
 				'external'   => array( 'Contenuti esterni', 'Video, mappe e social forniti da terze parti, che possono usare i dati anche per profilazione.' ),
@@ -56,6 +57,7 @@ function fairconsent_strings( string $lang ): array {
 			'none'       => 'no optional category',
 			'blocked'    => 'This content is provided by %s and may use cookies. To see it, allow the “%c” category, which applies to the whole site.',
 			'show'       => 'Allow and show',
+			'read'       => 'I have read the %s',
 			'cats'       => array(
 				'necessary'  => array( 'Necessary', 'Needed for the site to work, to keep it secure and to remember your choices. They do not require consent.' ),
 				'external'   => array( 'External content', 'Videos, maps and social media from third parties, which may also use the data for profiling.' ),

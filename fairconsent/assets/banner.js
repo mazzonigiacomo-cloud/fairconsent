@@ -294,12 +294,60 @@
 		}
 	});
 
+	/* Moduli che raccolgono dati senza una casella sulla privacy. */
+	var DATA = 'input[type=email],input[type=tel],textarea';
+	var SKIP = '[role=search],#commentform,.woocommerce-checkout,.woocommerce-cart-form,.woocommerce-form,.cart,#wpadminbar form';
+	var BOX = '.fairconsent-privacy';
+	function lacking() {
+		return Array.from(d.forms).filter(function (f) {
+			if (!f.querySelector(DATA) || f.matches(SKIP) || f.querySelector('input[type=password]')) return false;
+			return !Array.from(f.querySelectorAll('input[type=checkbox]')).some(function (i) {
+				if (i.closest(BOX)) return false;
+				var near = i.closest('label,p,li,[class*=field],[class*=group],[class*=acceptance]');
+				var text = Array.from(i.labels).concat(near && f !== near && f.contains(near) ? near : []).map(function (n) { return n.textContent; }).join(' ') + ' ' + (i.getAttribute('aria-label') || '');
+				return /privacy|informativa|dati personali|gdpr|personal data|data protection/i.test(text);
+			});
+		});
+	}
+	function boxes() {
+		if (!C.box) return;
+		lacking().forEach(function (f) {
+			var node = f.querySelector('[type=submit],button:not([type])');
+			if (!node || f.querySelector(BOX)) return;
+			/* Si risale dal pulsante fino al blocco che sta accanto ai campi. */
+			while (node.parentNode !== f && !node.parentNode.querySelector(DATA)) node = node.parentNode;
+			var label = el('label', { style: 'display:flex;gap:8px;align-items:baseline;margin:0' });
+			var text = T.read.split('%s');
+			label.appendChild(el('input', { type: 'checkbox', required: '', name: 'fairconsent_privacy', value: '1', style: 'flex:none;width:auto;margin:0' }));
+			label.appendChild(el('span', {}, [d.createTextNode(text[0]), el('a', { href: C.privacy, target: '_blank', rel: 'noopener', text: T.privacy }), d.createTextNode(text[1])]));
+			var side = getComputedStyle(node).paddingLeft;
+			var box = el('div', { 'class': 'fairconsent-privacy', lang: C.lang, style: 'flex:0 0 100%;width:100%;box-sizing:border-box;margin:0 0 12px;padding:0 ' + side }, [label]);
+			var row = getComputedStyle(node.parentNode);
+			/* Campo e pulsante sulla stessa riga: la casella va sotto, non in mezzo. */
+			if (node.parentNode !== f && /flex/.test(row.display) && row.flexWrap === 'nowrap' && !/column/.test(row.flexDirection)) node.parentNode.after(box);
+			else node.before(box);
+		});
+	}
+	/* Molti plugin per moduli disattivano i controlli del browser e inviano da soli: ci si mette prima di loro. */
+	function guardForm(e) {
+		var button = e.type === 'click' && e.target.closest && e.target.closest('[type=submit],button:not([type])');
+		var f = button ? button.form : e.type === 'submit' && e.target;
+		var input = f && (f.noValidate || !button) && f.querySelector(BOX + ' input');
+		if (!input || input.checked) return;
+		e.preventDefault();
+		e.stopImmediatePropagation();
+		input.reportValidity();
+	}
+	w.addEventListener('submit', guardForm, true);
+	w.addEventListener('click', guardForm, true);
+
 	/* Contenuti aggiunti dopo il caricamento, per esempio dai page builder. */
 	var timer;
 	new MutationObserver(function () {
 		clearTimeout(timer);
 		timer = setTimeout(function () {
 			placeholders();
+			boxes();
 			if (!C.choice && !root.querySelector('.banner,dialog')) idle();
 		}, 100);
 	}).observe(d.body, { childList: true, subtree: true });
@@ -314,10 +362,12 @@
 			if (!/^https?:$/.test(url.protocol) || (o[0] && o[0].tagName === 'LINK' && !/stylesheet/i.test(o[0].rel) && o[0].as !== 'style')) return '';
 			return url.hostname;
 		}).filter(function (h, i, all) { return h && h !== location.hostname && all.indexOf(h) === i; });
-		if (found.length || hosts.length) fetch(C.ajax, { method: 'POST', credentials: 'same-origin', body: new URLSearchParams({ action: 'fairconsent_seen', _wpnonce: C.nonce, found: found.join(','), hosts: hosts.join(',') }) }).catch(function () {});
+		var forms = lacking().length;
+		if (found.length || hosts.length || forms !== C.forms) fetch(C.ajax, { method: 'POST', credentials: 'same-origin', body: new URLSearchParams({ action: 'fairconsent_seen', _wpnonce: C.nonce, found: found.join(','), hosts: hosts.join(','), forms: forms, path: location.pathname }) }).catch(function () {});
 	}, 4000);
 
 	if (!C.preview && pending()) send(pending(), true);
 	release();
+	boxes();
 	idle();
 })(window, document);

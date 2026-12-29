@@ -204,6 +204,33 @@ check( 'avvisi: dominio e Google Fonts', false !== strpos( $titles, 'Un dominio 
 update_option( 'fairconsent_settings', fairconsent_sanitize( array( 'hosts' => array( 'js.y.it' => 'necessary' ) ) ) );
 check( 'dominio valutato: nessun avviso', false === strpos( implode( '|', array_column( fairconsent_warnings(), 1 ) ), 'js.y.it' ) && array() === fairconsent_pending_hosts() );
 
+// Casella privacy nei moduli.
+$titles = function () {
+	$out = array();
+	foreach ( fairconsent_warnings() as $w ) {
+		$out[] = "$w[0]: $w[1] $w[2]";
+	}
+	return implode( '|', $out );
+};
+delete_option( 'fairconsent_forms' );
+fairconsent_remember_forms( '/contatti/', 2 );
+fairconsent_remember_forms( '/caff%C3%A8/', 1 );
+fairconsent_remember_forms( 'javascript:x', 1 );
+check( 'moduli senza casella ricordati', array( '/contatti/' => 2, '/caff%C3%A8/' => 1 ) === get_option( 'fairconsent_forms' ) );
+fairconsent_remember_forms( '/caff%C3%A8/', 0 );
+check( 'modulo sistemato: dimenticato', array( '/contatti/' => 2 ) === get_option( 'fairconsent_forms' ) );
+$privacy_id = get_option( 'wp_page_for_privacy_policy' );
+update_option( 'wp_page_for_privacy_policy', 0 );
+check( 'casella senza privacy policy: da completare', false !== strpos( $titles(), 'todo: Manca la casella privacy nei moduli' ) );
+update_option( 'wp_page_for_privacy_policy', wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Privacy' ) ) );
+check( 'casella aggiunta: solo nota', false !== strpos( $titles(), 'note: Casella privacy aggiunta ai moduli' ) && false !== strpos( $titles(), '/contatti/' ) );
+check( 'casella attiva di default', false !== strpos( fairconsent_head_scripts(), '"box":true' ) );
+update_option( 'fairconsent_settings', fairconsent_sanitize( array( 'privacy_box' => 'off' ) ) );
+check( 'casella non aggiunta: da completare', false !== strpos( $titles(), 'todo: Manca la casella privacy nei moduli' ) && false !== strpos( fairconsent_head_scripts(), '"box":false' ) );
+delete_option( 'fairconsent_forms' );
+check( 'nessun modulo: nessun avviso', false === strpos( $titles(), 'casella privacy' ) );
+update_option( 'wp_page_for_privacy_policy', $privacy_id );
+
 $auto = fairconsent_sanitize( array() );
 update_option( 'fairconsent_site_colors', array( 'accent' => '#aa0000', 'bg' => '#ffffff', 'fg' => '#222222', 'corners' => '0px 20px 0px 20px' ) );
 check( 'angoli del sito', '0px 20px 0px 20px' === fairconsent_style( $auto )['corners'] );

@@ -1,5 +1,9 @@
 # Storico delle versioni
 
+## 2.3.0 - 2026-12-29
+- Ai moduli che non hanno una casella sulla privacy viene aggiunta «Ho letto la privacy policy», obbligatoria per inviare. Si può disattivare nella scheda Documenti.
+- La Panoramica elenca le pagine con moduli senza casella.
+
 ## 2.2.0 - 2026-12-29
 - Chat e newsletter di Tawk.to, Tidio, Crisp, HubSpot, Brevo e Mailchimp partono solo con il consenso. Sui siti che le usano il banner ricompare a tutti.
 - La Panoramica segnala i domini esterni che il plugin non riconosce. Nella scheda Servizi si sceglie per ciascuno se bloccarlo o se è necessario.

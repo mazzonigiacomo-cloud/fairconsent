@@ -146,6 +146,31 @@ const scenarios = {
 		check('invio vecchio: arrivato dopo la revoca', sent);
 		check('invio vecchio: vale la revoca', (await v.choice())?.length === 0, await v.choice());
 	},
+	async moduli(b) {
+		const v = await visitor(b);
+		const p = v.page;
+		const count = (id) => p.locator(`#${id} .fairconsent-privacy input[type=checkbox]`).count();
+		const sent = () => p.evaluate(() => window.inviati.join());
+		await v.click('Rifiuta');
+		check('moduli: casella aggiunta dove manca', (await Promise.all(['f-contatti', 'f-novalidate', 'f-newsletter', 'f-altro'].map(count))).join() === '1,1,1,1');
+		check('moduli: non aggiunta altrove', (await Promise.all(['f-pronto', 'f-cerca', 'f-accesso', 'commentform'].map(count))).join() === '0,0,0,0');
+		check('moduli: link alla privacy policy in una nuova scheda', await p.locator('#f-contatti .fairconsent-privacy a[target=_blank]').getAttribute('href') === await p.evaluate(() => window.fairconsent.privacy));
+		check('moduli: prima del pulsante', await p.evaluate(() => !!(document.querySelector('#f-contatti .fairconsent-privacy').compareDocumentPosition(document.querySelector('#f-contatti button')) & 4)));
+		await p.fill('#f-contatti input[type=email]', 'test@example.com');
+		await p.click('#f-contatti button');
+		await p.click('#f-novalidate button');
+		check('moduli: senza spunta non si invia', await sent() === '', await sent());
+		await p.check('#f-contatti .fairconsent-privacy input');
+		await p.click('#f-contatti button');
+		await p.check('#f-novalidate .fairconsent-privacy input');
+		await p.click('#f-novalidate button');
+		await p.click('#f-pronto button');
+		check('moduli: con la spunta si invia', await sent() === 'f-contatti,f-novalidate,f-pronto', await sent());
+		await p.evaluate(() => document.body.insertAdjacentHTML('beforeend', '<div><form id="f-tardi"><textarea></textarea><button>Invia</button></form></div>'));
+		check('moduli: casella anche nei moduli aggiunti dopo', await until(async () => await count('f-tardi') === 1));
+		await p.waitForTimeout(400);
+		check('moduli: una sola casella', await count('f-tardi') === 1 && await count('f-contatti') === 1);
+	},
 	async primoInvioLento(b) {
 		const v = await visitor(b);
 		let sent = false;
@@ -185,6 +210,14 @@ const scenarios = {
 		await v.page.waitForLoadState();
 		const w = await visitor(b);
 		check('amministratore: dominio bloccato ai visitatori', !w.asked('ignoto.example'), w.requests);
+		await v.page.goto(base + 'wp-admin/options-general.php?page=fairconsent#fc-panoramica');
+		check('amministratore: moduli segnalati', (await v.page.locator('.fc-list').innerText()).includes('Casella privacy aggiunta ai moduli'));
+		await v.page.goto(base + 'wp-admin/options-general.php?page=fairconsent#fc-documenti');
+		await v.page.selectOption('[name="fairconsent_settings[privacy_box]"]', 'off');
+		await v.click('Salva modifiche');
+		await v.page.waitForLoadState();
+		const n = await visitor(b);
+		check('amministratore: casella disattivabile', await n.page.locator('.fairconsent-privacy').count() === 0);
 	},
 };
 

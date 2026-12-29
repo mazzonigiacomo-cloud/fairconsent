@@ -36,4 +36,5 @@ Un solo plugin WordPress per i siti dei clienti: banner cookie, blocco preventiv
 - La disinstallazione conserva il registro, che è una prova, salvo scelta esplicita.
 - Versione 1.1.0, privacy policy: attività di trattamento ricavate dai plugin attivi (elenco noto) e dai servizi rilevati, correggibili nel pannello; i plugin non riconosciuti vengono elencati.
 - Versione 1.1.0, colori automatici: letti dalla home nel browser di un amministratore, perché così funzionano con ogni tema e page builder. Lo script impone un contrasto leggibile.
+- Versione 2.3.0, casella privacy nei moduli: aggiunta nel browser, così vale per ogni plugin di moduli e con le cache. È una presa visione, non un consenso, e non arriva nei messaggi ricevuti. Esclusi commenti, accesso e acquisto.
 - Requisiti: WordPress 6.2, PHP 7.4. Nessuna dipendenza.

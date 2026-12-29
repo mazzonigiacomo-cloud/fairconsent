@@ -52,6 +52,7 @@ function fairconsent_sanitize( $in ): array {
 		'activities'    => array_intersect_key( array_intersect( (array) ( $in['activities'] ?? array() ), array( 'yes', 'no' ) ), FAIRCONSENT_ACTIVITIES ),
 		'forms_retention' => min( 120, max( 1, absint( $in['forms_retention'] ?? 12 ) ) ),
 		'privacy_extra' => sanitize_textarea_field( $in['privacy_extra'] ?? '' ),
+		'privacy_box'   => 'off' === ( $in['privacy_box'] ?? '' ) ? 'off' : 'auto',
 		'show'          => 'always' === ( $in['show'] ?? '' ) ? 'always' : 'auto',
 		'colors'        => 'manual' === ( $in['colors'] ?? '' ) ? 'manual' : 'auto',
 		'accent'        => $color( 'accent', '#1f2937' ),
@@ -112,6 +113,7 @@ function fairconsent_reset_detected(): void {
 	fairconsent_admin_guard( 'fairconsent_reset_detected' );
 	delete_option( 'fairconsent_detected' );
 	delete_option( 'fairconsent_hosts' );
+	delete_option( 'fairconsent_forms' );
 	wp_safe_redirect( admin_url( 'options-general.php?page=fairconsent' ) );
 	exit;
 }
@@ -139,6 +141,13 @@ function fairconsent_warnings(): array {
 		$out[] = array( 'todo', 'Manca la privacy policy', 'Creala qui, oppure impostala in Impostazioni > Privacy.', 'documenti', 'fairconsent_create_privacy' );
 	} elseif ( ! has_shortcode( (string) get_post_field( 'post_content', (int) get_option( 'wp_page_for_privacy_policy' ) ), 'fairconsent_privacy_policy' ) ) {
 		$out[] = array( 'note', 'La privacy policy non si aggiorna da sola', 'Per renderla automatica inserisci [fairconsent_privacy_policy] nella pagina al posto del testo.', 'documenti', '' );
+	}
+	$forms = array_keys( (array) get_option( 'fairconsent_forms', array() ) );
+	if ( $forms ) {
+		$pages = implode( ', ', array_slice( $forms, 0, 5 ) ) . ( count( $forms ) > 5 ? ' e altre ' . ( count( $forms ) - 5 ) : '' );
+		$out[] = fairconsent_adds_privacy_box()
+			? array( 'note', 'Casella privacy aggiunta ai moduli', "Mancava nei moduli di: $pages. FairConsent la aggiunge da solo, ma la spunta non compare nei messaggi che ricevi: per averla anche lì inserisci la casella nel modulo.", 'documenti', '' )
+			: array( 'todo', 'Manca la casella privacy nei moduli', "Pagine: $pages. " . ( get_privacy_policy_url() ? 'Inseriscila nei moduli oppure scegli «Aggiungi dove manca» nella scheda Documenti.' : 'FairConsent può aggiungerla da solo, ma prima serve la privacy policy.' ), 'documenti', '' );
 	}
 	$pending = fairconsent_pending_hosts();
 	if ( $pending ) {

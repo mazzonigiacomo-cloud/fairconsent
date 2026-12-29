@@ -260,6 +260,8 @@ function fairconsent_tab_documents(): void {
 		<div class="fc-row"><span>Privacy policy</span><div>
 			<?php echo $privacy ? '<a href="' . esc_url( $privacy ) . '">Apri la pagina</a>' : fairconsent_action_button( 'fairconsent_create_privacy', 'Crea e pubblica' ); ?>
 			<p class="fc-help">Si aggiorna da sola se contiene <code>[fairconsent_privacy_policy]</code>. La pagina si sceglie in <a href="<?php echo esc_url( admin_url( 'options-privacy.php' ) ); ?>">Impostazioni &gt; Privacy</a>.</p></div></div>
+		<h3>Moduli del sito</h3>
+		<?php fairconsent_choose( 'privacy_box', 'Casella «Ho letto la privacy policy»', array( 'auto' => 'Aggiungi dove manca', 'off' => 'Segnala soltanto' ), 'Obbligatoria per inviare. Riguarda i moduli con email, telefono o messaggio, esclusi commenti, accesso e acquisto. È una presa visione, non un consenso: per newsletter e marketing serve una casella a parte.' ); ?>
 		<h3>Attività descritte nella privacy policy</h3>
 		<p>Correggi ciò che non si può rilevare, per esempio un modulo creato con il tema.</p>
 		<?php
