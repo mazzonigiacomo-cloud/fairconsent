@@ -148,11 +148,12 @@ const scenarios = {
 	async amministratore(b) {
 		const v = await visitor(b);
 		const base = `http://127.0.0.1:${PORT}/`;
-		await v.page.goto(base + 'wp-login.php');
+		// Direttamente alle impostazioni: la bacheca interroga wordpress.org ed è lenta.
+		await v.page.goto(base + 'wp-login.php?redirect_to=' + encodeURIComponent(base + 'wp-admin/options-general.php?page=fairconsent'));
 		await v.page.fill('#user_login', 'admin');
 		await v.page.fill('#user_pass', 'password');
 		await v.page.click('#wp-submit');
-		await v.page.waitForURL('**/wp-admin/**');
+		await v.page.waitForURL('**/wp-admin/**', { waitUntil: 'commit' });
 		const seen = v.page.waitForResponse((r) => r.url().includes('admin-ajax') && (r.request().postData() || '').includes('fairconsent_seen'));
 		await v.page.goto(URL_HOME);
 		await seen;
