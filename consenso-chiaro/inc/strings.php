@@ -9,7 +9,7 @@ function cchiaro_strings( string $lang ): array {
 	$all = array(
 		'it' => array(
 			'title'      => 'La tua privacy',
-			'text'       => 'Usiamo cookie tecnici, necessari al funzionamento del sito. Solo con il tuo consenso usiamo anche cookie e altri strumenti di tracciamento, nostri e di terze parti, per contenuti esterni, statistiche e marketing. Se chiudi questo avviso con la X o scegli «Rifiuta» restano attivi solo quelli tecnici. Puoi cambiare idea quando vuoi dal link «Rivedi le tue scelte sui cookie» in fondo a ogni pagina.',
+			'text'       => 'Usiamo cookie e strumenti tecnici, necessari al funzionamento e alla sicurezza del sito. Solo con il tuo consenso usiamo altri cookie e strumenti di tracciamento, nostri e di terze parti, per contenuti esterni, statistiche e marketing. Se chiudi questo avviso con la X o scegli «Rifiuta» restano attivi solo quelli tecnici. Puoi cambiare idea quando vuoi dal link «Rivedi le tue scelte sui cookie» in fondo a ogni pagina.',
 			'accept'     => 'Accetta',
 			'reject'     => 'Rifiuta',
 			'customize'  => 'Personalizza',
@@ -29,15 +29,15 @@ function cchiaro_strings( string $lang ): array {
 			'blocked'    => 'Questo contenuto è fornito da %s e può usare cookie. Per vederlo serve il consenso alla categoria «%c», che vale per tutto il sito.',
 			'show'       => 'Consenti e mostra',
 			'cats'       => array(
-				'necessary'  => array( 'Necessari', 'Servono al funzionamento del sito e a ricordare le tue scelte. Non richiedono consenso.' ),
-				'external'   => array( 'Contenuti esterni', 'Video, mappe, social e protezione dei moduli forniti da terze parti, che possono usare i dati anche per profilazione.' ),
+				'necessary'  => array( 'Necessari', 'Servono al funzionamento e alla sicurezza del sito e a ricordare le tue scelte. Non richiedono consenso.' ),
+				'external'   => array( 'Contenuti esterni', 'Video, mappe e social forniti da terze parti, che possono usare i dati anche per profilazione.' ),
 				'statistics' => array( 'Statistiche', 'Misurano come viene usato il sito.' ),
 				'marketing'  => array( 'Marketing', 'Misurano la pubblicità e mostrano annunci personalizzati, anche su altri siti.' ),
 			),
 		),
 		'en' => array(
 			'title'      => 'Your privacy',
-			'text'       => 'We use technical cookies that are necessary for this site to work. Only with your consent, we also use first- and third-party cookies and other tracking tools for external content, statistics and marketing. If you close this notice with the X or choose “Reject”, only technical cookies stay active. You can change your mind at any time from the “Review your cookie choices” link at the bottom of every page.',
+			'text'       => 'We use technical cookies and tools that are necessary for this site to work and stay secure. Only with your consent, we also use other first- and third-party cookies and other tracking tools for external content, statistics and marketing. If you close this notice with the X or choose “Reject”, only technical cookies stay active. You can change your mind at any time from the “Review your cookie choices” link at the bottom of every page.',
 			'accept'     => 'Accept',
 			'reject'     => 'Reject',
 			'customize'  => 'Customise',
@@ -57,8 +57,8 @@ function cchiaro_strings( string $lang ): array {
 			'blocked'    => 'This content is provided by %s and may use cookies. To see it, allow the “%c” category, which applies to the whole site.',
 			'show'       => 'Allow and show',
 			'cats'       => array(
-				'necessary'  => array( 'Necessary', 'Needed for the site to work and to remember your choices. They do not require consent.' ),
-				'external'   => array( 'External content', 'Videos, maps, social media and form protection from third parties, which may also use the data for profiling.' ),
+				'necessary'  => array( 'Necessary', 'Needed for the site to work, to keep it secure and to remember your choices. They do not require consent.' ),
+				'external'   => array( 'External content', 'Videos, maps and social media from third parties, which may also use the data for profiling.' ),
 				'statistics' => array( 'Statistics', 'Measure how the site is used.' ),
 				'marketing'  => array( 'Marketing', 'Measure advertising and show personalised ads, including on other sites.' ),
 			),

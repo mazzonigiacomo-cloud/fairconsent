@@ -37,6 +37,14 @@ check( 'servizio tolto: stessa revisione', cchiaro_sync_revision() === $second )
 update_option( 'cchiaro_detected', array( 'ga4', 'youtube' ) );
 check( 'servizio tornato: stessa revisione', cchiaro_sync_revision() === $second );
 
+$recaptcha = '<html><head></head><body><script src="https://www.google.com/recaptcha/api.js"></script></body></html>';
+check( 'reCAPTCHA libero di default', false !== strpos( cchiaro_filter_html( $recaptcha ), '<script src="https://www.google.com/recaptcha/api.js">' ) );
+check( 'reCAPTCHA in policy, banner non riproposto', false !== strpos( cchiaro_policy(), 'reCAPTCHA' ) && cchiaro_sync_revision() === $second );
+update_option( 'cchiaro_settings', cchiaro_sanitize( array( 'categories' => array( 'recaptcha' => 'external' ) ) ) );
+check( 'reCAPTCHA bloccabile dal pannello', false !== strpos( cchiaro_filter_html( $recaptcha ), 'data-cchiaro-src="https://www.google.com/recaptcha' ) );
+delete_option( 'cchiaro_settings' );
+$second = cchiaro_sync_revision();
+
 $all = cchiaro_services();
 check( 'Ads distinto da Analytics', 'google_ads' === cchiaro_match_service( 'https://www.googletagmanager.com/gtag/js?id=AW-1', $all ) );
 check( 'regola personalizzata valida', 1 === count( cchiaro_custom_services( "cdn.x.it/t.js | X | marketing | https://x.it | _x\nrotta | Y | boh\nab | Z | marketing" ) ) );

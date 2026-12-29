@@ -24,7 +24,8 @@ function cchiaro_catalogue(): array {
 		'youtube'     => array( 'YouTube', 'Google', 'external', array( 'youtube.com/embed', 'youtube-nocookie.com', 'youtube.com/iframe_api', 'youtube.com/player_api' ), array( 'youtube_url&quot;:&quot;http' ), array( 'VISITOR_INFO1_LIVE' => 180, 'YSC' => 0 ), $google ),
 		'vimeo'       => array( 'Vimeo', 'Vimeo', 'external', array( 'player.vimeo.com' ), array( 'vimeo_url&quot;:&quot;http' ), array( 'vuid' => 400 ), 'https://vimeo.com/privacy' ),
 		'maps'        => array( 'Google Maps', 'Google', 'external', array( 'google.com/maps', 'maps.google.', 'maps.googleapis.com' ), array(), array( 'NID' => 180 ), $google ),
-		'recaptcha'   => array( 'Google reCAPTCHA', 'Google', 'external', array( 'google.com/recaptcha', 'recaptcha.net', 'gstatic.com/recaptcha' ), array(), array( '_GRECAPTCHA' => 180 ), $google ),
+		// Non bloccato di proposito: senza, i moduli non si inviano. Il pannello segnala il rischio.
+		'recaptcha'   => array( 'Google reCAPTCHA', 'Google', 'necessary', array( 'google.com/recaptcha', 'recaptcha.net', 'gstatic.com/recaptcha' ), array(), array( '_GRECAPTCHA' => 180 ), $google ),
 		'spotify'     => array( 'Spotify', 'Spotify', 'external', array( 'open.spotify.com/embed' ), array(), array( 'sp_t' => 365 ), 'https://www.spotify.com/legal/privacy-policy/' ),
 		'x_embed'     => array( 'X (Twitter)', 'X Corp.', 'external', array( 'platform.twitter.com', 'platform.x.com' ), array(), array( 'guest_id' => 400 ), 'https://x.com/privacy' ),
 		'hotjar'      => array( 'Hotjar', 'Contentsquare', 'statistics', array( 'static.hotjar.com', 'script.hotjar.com' ), array( 'static.hotjar.com' ), array( '_hjSessionUser_*' => 365, '_hjSession_*' => 1 ), 'https://www.hotjar.com/legal/policies/privacy/' ),
@@ -101,7 +102,8 @@ function cchiaro_revisions(): array {
 function cchiaro_sync_revision(): int {
 	$revisions = cchiaro_revisions();
 	$current   = (int) max( array_keys( $revisions ) );
-	$now       = wp_list_pluck( cchiaro_active_services(), 'category' );
+	// I servizi necessari non chiedono consenso: non devono far ricomparire il banner.
+	$now       = array_diff( wp_list_pluck( cchiaro_active_services(), 'category' ), array( 'necessary' ) );
 	$known     = $revisions[ $current ]['services'];
 	if ( array_diff_assoc( $now, $known ) ) {
 		// Conserva anche i servizi tolti: se tornano non serve chiedere di nuovo.

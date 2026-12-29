@@ -31,6 +31,7 @@ Un solo plugin WordPress per i siti dei clienti: banner cookie, blocco preventiv
 - L'HTML è uguale per tutti e sempre bloccato: lo sblocco avviene nel browser, quindi funziona con le cache di pagina.
 - Il cookie di scelta è impostato anche dal server: Safari limita a 7 giorni quelli scritti da JavaScript.
 - Google Tag Manager richiede Statistiche **e** Marketing, perché può contenere qualsiasi tag. La categoria si può cambiare.
+- reCAPTCHA parte senza consenso di default, per scelta del committente: i moduli devono funzionare per tutti. Il pannello segnala il rischio e permette di bloccarlo.
 - I testi del banner (italiano e inglese) non sono modificabili: la versione del plugin identifica il testo mostrato. Si scelgono colori, posizione, angoli e carattere.
 - La disinstallazione conserva il registro, che è una prova, salvo scelta esplicita.
 - Versione 1.1.0, privacy policy: attività di trattamento ricavate dai plugin attivi (elenco noto) e dai servizi rilevati, correggibili nel pannello; i plugin non riconosciuti vengono elencati.

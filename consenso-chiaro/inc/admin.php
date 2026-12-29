@@ -130,13 +130,16 @@ function cchiaro_warnings(): array {
 		$out[] = 'Il sito usa AdSense: Google richiede un banner certificato (TCF) e questo plugin non lo è.';
 	}
 	if ( isset( $active['recaptcha'] ) && 'necessary' !== $active['recaptcha']['category'] ) {
-		$out[] = 'Il sito usa reCAPTCHA, bloccato fino al consenso: chi rifiuta potrebbe non riuscire a inviare i moduli. Valuta una protezione senza tracciamento (honeypot).';
+		$out[] = 'Hai scelto di bloccare reCAPTCHA fino al consenso: chi rifiuta potrebbe non riuscire a inviare i moduli.';
 	}
 	if ( isset( $active['gtm'] ) ) {
 		$out[] = 'Il sito usa Google Tag Manager: segna qui sotto i servizi che contiene, perché non si possono rilevare da soli.';
 	}
-	foreach ( $active as $service ) {
-		if ( 'necessary' === $service['category'] ) {
+	if ( isset( $active['recaptcha'] ) && 'necessary' === $active['recaptcha']['category'] ) {
+		$out[] = 'reCAPTCHA parte senza consenso, così i moduli funzionano per tutti. È una scelta contestabile, perché invia dati a Google: se vuoi la massima prudenza passa a un honeypot, oppure sposta reCAPTCHA in «Contenuti esterni».';
+	}
+	foreach ( $active as $key => $service ) {
+		if ( 'recaptcha' !== $key && 'necessary' === $service['category'] ) {
 			$out[] = $service['name'] . ' è impostato come necessario e parte senza consenso: assicurati di poterlo giustificare.';
 		}
 	}

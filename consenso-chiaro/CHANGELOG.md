@@ -1,5 +1,9 @@
 # Storico delle versioni
 
+## 1.1.1 - 2026-12-29
+- reCAPTCHA non è più bloccato di default, così i moduli funzionano anche per chi rifiuta. Si può bloccare dal pannello.
+- I servizi necessari non fanno ricomparire il banner.
+
 ## 1.1.0 - 2026-12-29
 - Privacy policy automatica in base a plugin attivi e servizi rilevati.
 - Aspetto del banner: colori, posizione, angoli e carattere, con anteprima prima di salvare.
