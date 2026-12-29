@@ -76,11 +76,11 @@ function fairconsent_custom_services( string $text ): array {
 	return $out;
 }
 
-/** Un dominio valutato nel pannello diventa un servizio come gli altri. Le barre evitano le corrispondenze nella query. */
+/** Un dominio valutato nel pannello diventa un servizio come gli altri, ma si confronta l'host: il nome può comparire anche nella query di altri indirizzi. */
 function fairconsent_host_services( array $hosts ): array {
 	$out = array();
 	foreach ( $hosts as $host => $category ) {
-		$out[ 'host_' . substr( md5( $host ), 0, 8 ) ] = array( $host, $host, $category, array( "//$host/" ), array(), array(), '' );
+		$out[ 'host_' . substr( md5( $host ), 0, 8 ) ] = array( $host, $host, $category, array(), array(), array(), '' );
 	}
 	return $out;
 }
@@ -133,8 +133,12 @@ function fairconsent_active_services(): array {
 }
 
 function fairconsent_match_service( string $url, array $services ): string {
-	$url = strtolower( $url );
+	$host = fairconsent_external_host( $url );
+	$url  = strtolower( $url );
 	foreach ( $services as $key => $service ) {
+		if ( 0 === strpos( $key, 'host_' ) && $service['name'] === $host ) {
+			return $key;
+		}
 		foreach ( $service['match'] as $needle ) {
 			if ( false !== strpos( $url, $needle ) ) {
 				return $key;

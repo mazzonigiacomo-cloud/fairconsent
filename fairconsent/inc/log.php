@@ -18,7 +18,7 @@ function fairconsent_table(): string {
 }
 
 function fairconsent_setup(): void {
-	if ( '1' !== get_option( 'fairconsent_db' ) ) {
+	if ( '2' !== get_option( 'fairconsent_db' ) ) {
 		global $wpdb;
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 		dbDelta(
@@ -31,12 +31,13 @@ function fairconsent_setup(): void {
 			revision int(10) unsigned NOT NULL,
 			lang varchar(5) NOT NULL,
 			version varchar(20) NOT NULL,
+			chosen_at datetime NULL,
 			PRIMARY KEY  (id),
 			KEY consent_id (consent_id),
 			KEY created_at (created_at)
 			) " . $wpdb->get_charset_collate() . ';'
 		);
-		update_option( 'fairconsent_db', '1' );
+		update_option( 'fairconsent_db', '2' );
 	}
 	if ( FAIRCONSENT_VERSION !== get_option( 'fairconsent_version' ) ) {
 		update_option( 'fairconsent_version', FAIRCONSENT_VERSION );
@@ -53,6 +54,11 @@ function fairconsent_validate_choice( array $in ): ?array {
 		if ( ! isset( $in[ $name ] ) || ! is_string( $in[ $name ] ) ) {
 			return null;
 		}
+	}
+	// Millisecondi dal browser. Mancano nelle pagine rimaste in cache dalla 2.1.
+	$time = $in['t'] ?? null;
+	if ( null !== $time && ( ! is_string( $time ) || ! preg_match( '/^\d{13}\z/', $time ) ) ) {
+		return null;
 	}
 	$categories = '' === $in['categories'] ? array() : explode( ',', $in['categories'] );
 	$valid      = preg_match( '/^[0-9a-f]{32}\z/', $in['id'] )
@@ -71,6 +77,7 @@ function fairconsent_validate_choice( array $in ): ?array {
 		'revision'   => (int) $in['rev'],
 		'lang'       => $in['lang'],
 		'version'    => $in['version'],
+		'chosen_at'  => null === $time ? null : gmdate( 'Y-m-d H:i:s', (int) substr( $time, 0, -3 ) ),
 	);
 }
 
@@ -101,6 +108,7 @@ function fairconsent_receive(): void {
 	$value = array(
 		'id'  => $row['consent_id'],
 		'rev' => $row['revision'],
+		't'   => $row['chosen_at'] ? wp_unslash( $_POST['t'] ) : '0', // Testo: supera gli interi a 32 bit.
 		'c'   => $row['categories'] ? explode( ',', $row['categories'] ) : array(),
 	);
 	setrawcookie(
@@ -133,7 +141,7 @@ function fairconsent_export(): void {
 	header( 'Content-Type: text/csv; charset=utf-8' );
 	header( 'Content-Disposition: attachment; filename=consensi-' . gmdate( 'Y-m-d' ) . '.csv' );
 	$out = fopen( 'php://output', 'w' );
-	fputcsv( $out, array( 'id_consenso', 'data_utc', 'azione', 'categorie', 'revisione', 'lingua', 'versione_plugin', 'servizi_della_revisione' ), ',', '"', '' );
+	fputcsv( $out, array( 'id_consenso', 'data_utc', 'azione', 'categorie', 'revisione', 'lingua', 'versione_plugin', 'data_scelta_utc', 'servizi_della_revisione' ), ',', '"', '' );
 	$services = array_map(
 		function ( $revision ) {
 			return implode( ' ', array_keys( $revision['services'] ) );

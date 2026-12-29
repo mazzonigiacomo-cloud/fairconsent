@@ -5,7 +5,9 @@
 - La Panoramica segnala i domini esterni che il plugin non riconosce. Nella scheda Servizi si sceglie per ciascuno se bloccarlo o se è necessario.
 - Avviso quando il sito usa Google Fonts dai server di Google.
 - La cache si svuota da sola dopo un cambiamento con WP Rocket, LiteSpeed, W3 Total Cache, WP Super Cache e WP Fastest Cache.
-- Se una scelta non arriva al registro dei consensi, viene inviata di nuovo alla pagina successiva.
+- Se una scelta non arriva al registro dei consensi, viene inviata di nuovo alla pagina successiva. Il registro riporta anche il momento esatto della scelta.
+- Una revoca vale sempre, anche se una risposta lenta del server arriva dopo.
+- Un servizio soltanto citato in un testo non viene più scambiato per un servizio in uso.
 
 ## 2.1.1 - 2026-12-29
 - Lo storico delle versioni si legge bene anche nella finestra dei dettagli di WordPress.

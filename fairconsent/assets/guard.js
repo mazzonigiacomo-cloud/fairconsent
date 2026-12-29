@@ -6,10 +6,27 @@
 	/* Indirizzi non riconosciuti, raccolti solo per l'amministratore. */
 	C.others = [];
 
+	C.write = function (o) {
+		d.cookie = C.cookie + '=' + encodeURIComponent(JSON.stringify(o)) + ';path=/;max-age=' + C.days * 86400 + ';SameSite=Lax' + (location.protocol === 'https:' ? ';Secure' : '');
+		try { localStorage.setItem('fairconsent_choice', JSON.stringify(o)); } catch (e) {}
+	};
+	/* Una risposta lenta del server può rimettere il cookie di una scelta superata: vale la più recente. */
+	function newer(o) {
+		try {
+			var last = JSON.parse(localStorage.getItem('fairconsent_choice'));
+			return last && +last.t > (+o.t || 0) ? last : null;
+		} catch (e) {
+			return null;
+		}
+	}
 	C.read = function () {
 		try {
 			var m = d.cookie.match(new RegExp('(?:^|; )' + C.cookie + '=([^;]*)'));
+			/* Cookie cancellati: si chiede di nuovo. */
+			if (!m) localStorage.removeItem('fairconsent_choice');
 			var o = JSON.parse(decodeURIComponent(m[1]));
+			var last = newer(o);
+			if (last) C.write(o = last);
 			return o && o.rev >= C.rev && Array.isArray(o.c) ? o : null;
 		} catch (e) {
 			return null;
@@ -23,12 +40,18 @@
 		});
 	};
 
+	/* Un dominio valutato nel pannello si confronta per host, gli altri servizi per parte di indirizzo. */
+	function service(url) {
+		var host;
+		try { host = new URL(url, d.baseURI).hostname; } catch (e) {}
+		url = String(url).toLowerCase();
+		return C.svc.find(function (s) {
+			return s.k.indexOf('host_') ? s.m.some(function (m) { return url.indexOf(m) > -1; }) : s.n === host;
+		});
+	}
 	/* Il servizio a cui appartiene l'indirizzo, solo se ora è da bloccare. */
 	C.blocks = function (url) {
-		url = String(url).toLowerCase();
-		var s = C.svc.find(function (s) {
-			return s.m.some(function (m) { return url.indexOf(m) > -1; });
-		});
+		var s = service(url);
 		if (s) s.seen = true;
 		return s && !C.allowed(s.c) ? s : null;
 	};
@@ -49,12 +72,8 @@
 
 	var setAttr = Element.prototype.setAttribute;
 
-	function known(url) {
-		url = String(url).toLowerCase();
-		return C.svc.some(function (s) { return s.m.some(function (m) { return url.indexOf(m) > -1; }); });
-	}
 	function note(el, url) {
-		if (C.nonce && !known(url)) C.others.push([el, String(url)]);
+		if (C.nonce && !service(url)) C.others.push([el, String(url)]);
 	}
 
 	function hold(el, url) {
@@ -90,7 +109,7 @@
 		return html.replace(/<(?:iframe|img)\b[^>]*>/gi, function (tag) {
 			var m = tag.match(/\ssrc\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/i);
 			if (m && /^<iframe/i.test(tag)) note(null, m[1].replace(/^["']|["']$/g, ''));
-			return m && C.blocks(m[1]) ? tag.replace(/(\s)src(\s*=)/i, '$1' + ATTR + '$2') : tag;
+			return m && C.blocks(m[1].replace(/^["']|["']$/g, '')) ? tag.replace(/(\s)src(\s*=)/i, '$1' + ATTR + '$2') : tag;
 		});
 	}
 	var inner = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');

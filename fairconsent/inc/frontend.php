@@ -27,10 +27,11 @@ function fairconsent_filter_html( string $html ): string {
 	}
 
 	$services = fairconsent_services();
+	$code     = fairconsent_code_only( $html );
 	$found    = array();
 	foreach ( $services as $key => $service ) {
 		foreach ( $service['detect'] as $needle ) {
-			if ( false !== stripos( $html, $needle ) ) {
+			if ( false !== stripos( $code, $needle ) ) {
 				$found[] = $key;
 			}
 		}
@@ -95,6 +96,16 @@ function fairconsent_filter_html( string $html ): string {
 		$html,
 		1
 	) ?? $html;
+}
+
+/**
+ * Script e impostazioni dei page builder, senza i testi: un servizio citato in un articolo o cercato da un visitatore non è in uso.
+ */
+function fairconsent_code_only( string $html ): string {
+	if ( is_search() || ! preg_match_all( '~<script\b(?![^>]*ld\+json).*?</script|\sdata-settings="[^"]*"~is', $html, $m ) ) {
+		return '';
+	}
+	return implode( "\n", $m[0] );
 }
 
 /** Anche i fogli di stile caricati in differita, che nell'HTML sono dei preload. */

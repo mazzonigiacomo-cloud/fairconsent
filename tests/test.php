@@ -69,6 +69,18 @@ check( 'foglio di stile bloccato', false !== strpos( $out, 'data-fairconsent-src
 check( 'necessario libero, query ignorata', false !== strpos( $out, '<script src="https://js.y.it/' ) );
 check( 'dominio bloccato: nuova revisione', fairconsent_sync_revision() === $before + 1 );
 check( 'domini scelti in policy', false !== strpos( fairconsent_policy(), 'css.y.it' ) && false !== strpos( fairconsent_policy(), 'js.y.it' ) );
+update_option( 'fairconsent_settings', fairconsent_sanitize( array( 'hosts' => array( 'pay.it' => 'necessary', 'q.y.it' => 'marketing' ) ) ) );
+$match = function ( $url ) {
+	return fairconsent_services()[ fairconsent_match_service( $url, fairconsent_services() ) ]['name'] ?? '';
+};
+check( 'dominio nella query non blocca', '' === $match( 'https://js.y.it/a.js?u=https://q.y.it/' ) );
+check( 'dominio nella query non sblocca', 'q.y.it' === $match( 'https://q.y.it/x.js?ref=https://pay.it/' ) );
+check( 'dominio con porta o senza barra', 'q.y.it' === $match( 'https://Q.y.it:8443/x.js' ) && 'q.y.it' === $match( '//q.y.it?id=1' ) );
+update_option( 'fairconsent_detected', array() );
+fairconsent_filter_html( '<html><head><script type="application/ld+json">{"name":"embed.tawk.to"}</script></head><body><p>embed.tawk.to</p><input value="embed.tawk.to"></body></html>' );
+check( 'nome citato nel testo: non rilevato', array() === get_option( 'fairconsent_detected' ) );
+fairconsent_filter_html( '<html><head></head><body><script>s.src="https://embed.tawk.to/x";</script><div data-settings="{&quot;youtube_url&quot;:&quot;https://y"></div></body></html>' );
+check( 'script e page builder: rilevati', array() === array_diff( array( 'tawk', 'youtube' ), get_option( 'fairconsent_detected' ) ) );
 fairconsent_remember_hosts( array_map( function ( $i ) { return "h$i.it"; }, range( 1, 150 ) ) );
 check( 'elenco domini limitato', 100 === count( get_option( 'fairconsent_hosts' ) ) );
 foreach ( array( 'https://embed.tawk.to/x' => 'tawk', 'https://code.tidio.co/x.js' => 'tidio', 'https://client.crisp.chat/l.js' => 'crisp', 'https://js-eu1.hs-scripts.com/1.js' => 'hubspot', 'https://cdn.brevo.com/js/sdk-loader.js' => 'brevo', 'https://chimpstatic.com/mcjs-connected/x.js' => 'mailchimp' ) as $url => $key ) {
@@ -84,6 +96,7 @@ check( 'scelta valida', 'external' === fairconsent_validate_choice( $ok )['categ
 foreach ( array( 'id' => 'x', 'rev' => '999', 'choice' => 'hack', 'categories' => 'external,<b>', 'lang' => 'xx', 'version' => '=1' ) as $k => $bad ) {
 	check( "scelta con $k errato rifiutata", null === fairconsent_validate_choice( array( $k => $bad ) + $ok ) );
 }
+check( 'data della scelta', '2026-12-29 12:00:00' === fairconsent_validate_choice( array( 't' => '1798545600000' ) + $ok )['chosen_at'] && null === fairconsent_validate_choice( $ok )['chosen_at'] && null === fairconsent_validate_choice( array( 't' => '1x' ) + $ok ) );
 check( 'array al posto di testo rifiutato', null === fairconsent_validate_choice( array( 'id' => array( 'a' ) ) + $ok ) );
 
 fairconsent_setup();
@@ -93,6 +106,12 @@ $wpdb->insert( fairconsent_table(), $row );
 $wpdb->insert( fairconsent_table(), array( 'created_at' => '2020-01-01 00:00:00' ) + $row );
 fairconsent_delete_old();
 check( 'pulizia elimina solo i vecchi', '0' === $wpdb->get_var( 'SELECT COUNT(*) FROM ' . fairconsent_table() . " WHERE created_at < '2021-01-01'" ) && 0 < (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . fairconsent_table() ) );
+$wpdb->query( 'ALTER TABLE ' . fairconsent_table() . ' DROP COLUMN chosen_at' );
+$rows = $wpdb->get_var( 'SELECT COUNT(*) FROM ' . fairconsent_table() );
+update_option( 'fairconsent_db', '1' );
+fairconsent_setup();
+check( 'registro della 2.1 aggiornato senza perdite', $rows === $wpdb->get_var( 'SELECT COUNT(*) FROM ' . fairconsent_table() ) && 1 === $wpdb->insert( fairconsent_table(), $row ) );
+check( 'registro con data della scelta', in_array( 'chosen_at', $wpdb->get_col( 'SHOW COLUMNS FROM ' . fairconsent_table() ), true ) );
 check( 'nessuna colonna IP', ! preg_grep( '/ip$|agent/', $wpdb->get_col( 'SHOW COLUMNS FROM ' . fairconsent_table() ) ) );
 
 $release = array( 'version' => '1.2.0', 'tested' => '6.9', 'requires' => '6.2', 'requires_php' => '7.4', 'package' => 'https://evil.example/x.zip' );
@@ -164,6 +183,8 @@ fairconsent_filter_html( '<html><head></head><body></body></html>' );
 check( 'pagina normale: cache intatta', ! purge_due() );
 fairconsent_filter_html( '<html><head></head><body><iframe src="https://open.spotify.com/embed/x"></iframe></body></html>' );
 check( 'servizio nuovo: cache da svuotare', purge_due() );
+update_option( 'fairconsent_site_colors', array( 'accent' => '#123456' ) );
+check( 'colori del sito cambiati: cache da svuotare', purge_due() );
 update_option( 'fairconsent_version', '0.0.1' );
 fairconsent_setup();
 check( 'nuova versione: cache da svuotare', purge_due() && FAIRCONSENT_VERSION === get_option( 'fairconsent_version' ) );

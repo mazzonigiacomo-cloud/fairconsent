@@ -2,7 +2,7 @@
 defined( 'ABSPATH' ) || exit;
 
 // Le pagine in cache contengono il banner com'era quando sono state salvate.
-foreach ( array( 'fairconsent_settings', 'fairconsent_revisions' ) as $fairconsent_option ) {
+foreach ( array( 'fairconsent_settings', 'fairconsent_revisions', 'fairconsent_site_colors' ) as $fairconsent_option ) {
 	add_action( "add_option_$fairconsent_option", 'fairconsent_purge_later', 10, 0 );
 	add_action( "update_option_$fairconsent_option", 'fairconsent_purge_later', 10, 0 );
 }

@@ -175,16 +175,12 @@
 		} catch (e) {}
 		return null;
 	}
-	function writeCookie() {
-		d.cookie = C.cookie + '=' + encodeURIComponent(JSON.stringify(C.choice)) + ';path=/;max-age=' + C.days * 86400 + ';SameSite=Lax' + (location.protocol === 'https:' ? ';Secure' : '');
-	}
 	function send(body, retry) {
-		var choice = C.choice;
 		return fetch(C.ajax, { method: 'POST', body: new URLSearchParams(body + (retry ? '&retry=1' : '')), credentials: 'same-origin', keepalive: true }).then(function (r) {
 			/* 400: scelta non valida, ritentare non serve. */
 			if ((r.ok || r.status === 400) && pending() === body) pending(null);
-			/* Nel frattempo la scelta è cambiata: la risposta ha rimesso il cookie vecchio. */
-			if (!retry && C.choice !== choice) writeCookie();
+			/* Se nel frattempo la scelta è cambiata, rimette a posto il cookie. */
+			C.read();
 		}).catch(function () {});
 	}
 
@@ -195,10 +191,11 @@
 		}
 		var before = C.choice ? C.choice.c : [];
 		var id = C.choice ? C.choice.id : newId();
-		C.choice = { id: id, rev: C.rev, c: categories };
-		writeCookie();
+		var time = String(Math.max(Date.now(), C.choice ? (+C.choice.t || 0) + 1 : 0));
+		C.choice = { id: id, rev: C.rev, t: time, c: categories };
+		C.write(C.choice);
 
-		var body = new URLSearchParams({ action: 'fairconsent_consent', id: id, rev: C.rev, choice: action, categories: categories.join(','), lang: C.lang, version: C.version }).toString();
+		var body = new URLSearchParams({ action: 'fairconsent_consent', id: id, rev: C.rev, choice: action, categories: categories.join(','), lang: C.lang, version: C.version, t: time }).toString();
 		pending(body);
 		var sent = send(body);
 

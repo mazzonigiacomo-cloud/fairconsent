@@ -5,7 +5,7 @@ import { chromium } from 'playwright-core';
 
 const PORT = 9402;
 const URL_HOME = `http://127.0.0.1:${PORT}/?p=1`;
-const SERVICES = ['googletagmanager.com', 'youtube.com', 'player.vimeo.com', 'google.com/maps', 'static.hotjar.com', 'stile.example'];
+const SERVICES = ['googletagmanager.com', 'youtube.com', 'player.vimeo.com', 'google.com/maps', 'static.hotjar.com', 'stile.example/a.css', 'stile.example:8443'];
 let fails = 0;
 const check = (name, ok, detail = '') => {
 	if (!ok) fails++;
@@ -70,7 +70,8 @@ const scenarios = {
 		const v = await visitor(b);
 		check('prima: banner visibile', await v.banner() === 1);
 		check('prima: servizi fermi', !SERVICES.some(v.asked), v.requests);
-		check('prima: dominio da valutare caricato', v.asked('ignoto.example'), v.requests);
+		check('prima: dominio da valutare caricato', v.asked('ignoto.example/a.js'), v.requests);
+		check('prima: dominio bloccato citato nella query', v.asked('ignoto.example/b.js'), v.requests);
 	},
 	async accetta(b) {
 		const v = await visitor(b);
@@ -91,7 +92,7 @@ const scenarios = {
 		const v = await visitor(b);
 		await v.click('Consenti e mostra');
 		check('contenuto: YouTube caricato', await until(() => v.asked('youtube.com')), v.requests);
-		check('contenuto: Analytics fermo', !v.asked('googletagmanager.com') && !v.asked('stile.example'), v.requests);
+		check('contenuto: Analytics fermo', !v.asked('googletagmanager.com') && !v.asked('stile.example/a.css'), v.requests);
 	},
 	async revoca(b) {
 		const v = await visitor(b);
@@ -144,6 +145,24 @@ const scenarios = {
 		await until(() => sent);
 		check('invio vecchio: arrivato dopo la revoca', sent);
 		check('invio vecchio: vale la revoca', (await v.choice())?.length === 0, await v.choice());
+	},
+	async primoInvioLento(b) {
+		const v = await visitor(b);
+		let sent = false;
+		v.ajax = async (route, body) => {
+			if (body.get('choice') !== 'accept_all') return route.continue();
+			await new Promise((r) => setTimeout(r, 5000));
+			sent = (await v.page.context().request.post(route.request().url(), { form: Object.fromEntries(body) })).ok();
+			await route.abort().catch(() => {});
+		};
+		await v.click('Accetta');
+		await v.page.getByRole('button', { name: 'Rivedi le tue scelte sui cookie' }).click();
+		await Promise.all([v.page.waitForEvent('load'), v.click('Rifiuta tutto')]);
+		await until(() => sent);
+		check('primo invio lento: arrivato dopo la revoca', sent);
+		await v.open();
+		check('primo invio lento: servizi fermi', !SERVICES.some(v.asked), v.requests);
+		check('primo invio lento: vale la revoca', (await v.choice())?.length === 0, await v.choice());
 	},
 	async amministratore(b) {
 		const v = await visitor(b);
