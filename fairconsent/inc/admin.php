@@ -34,6 +34,12 @@ function fairconsent_sanitize( $in ): array {
 			$categories[ $key ] = $category;
 		}
 	}
+	$hosts      = array();
+	foreach ( (array) ( $in['hosts'] ?? array() ) as $host => $category ) {
+		if ( fairconsent_external_host( "https://$host/" ) === $host && in_array( $category, array_merge( FAIRCONSENT_CATEGORIES, array( 'necessary' ) ), true ) ) {
+			$hosts[ $host ] = $category;
+		}
+	}
 	$color      = function ( $name, $default ) use ( $in ) {
 		return is_string( $in[ $name ] ?? null ) && preg_match( '/^#[0-9a-f]{6}\z/i', $in[ $name ] ) ? strtolower( $in[ $name ] ) : $default;
 	};
@@ -60,6 +66,7 @@ function fairconsent_sanitize( $in ): array {
 		'retention'     => min( 120, max( 6, absint( $in['retention'] ?? 24 ) ) ),
 		'declared'      => array_values( array_intersect( (array) ( $in['declared'] ?? array() ), array_keys( $catalogue ) ) ),
 		'categories'    => $categories,
+		'hosts'         => $hosts,
 		'custom'        => sanitize_textarea_field( $in['custom'] ?? '' ),
 		'purge'         => empty( $in['purge'] ) ? 0 : 1,
 	);
@@ -104,6 +111,7 @@ function fairconsent_create_privacy(): void {
 function fairconsent_reset_detected(): void {
 	fairconsent_admin_guard( 'fairconsent_reset_detected' );
 	delete_option( 'fairconsent_detected' );
+	delete_option( 'fairconsent_hosts' );
 	wp_safe_redirect( admin_url( 'options-general.php?page=fairconsent' ) );
 	exit;
 }

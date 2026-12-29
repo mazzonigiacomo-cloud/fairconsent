@@ -36,33 +36,43 @@ function fairconsent_filter_html( string $html ): string {
 		}
 	}
 
-	$tags = new WP_HTML_Tag_Processor( $html );
+	$hosts = array();
+	$tags  = new WP_HTML_Tag_Processor( $html );
 	while ( $tags->next_tag() ) {
 		$tag = $tags->get_tag();
-		if ( ! in_array( $tag, array( 'SCRIPT', 'IFRAME', 'IMG' ), true ) ) {
+		if ( 'LINK' === $tag && ! fairconsent_is_stylesheet( $tags ) ) {
+			continue;
+		}
+		if ( ! in_array( $tag, array( 'SCRIPT', 'IFRAME', 'IMG', 'LINK' ), true ) ) {
 			// Bricks tiene qui l'indirizzo dei video e crea l'iframe da JavaScript.
 			$lazy = $tags->get_attribute( 'data-iframe-src' );
 			if ( is_string( $lazy ) ) {
-				$found[] = fairconsent_match_service( $lazy, $services );
+				$key     = fairconsent_match_service( $lazy, $services );
+				$found[] = $key;
+				$hosts[] = '' === $key ? $lazy : '';
 			}
 			continue;
 		}
 		foreach ( array( 'data-src', 'data-lazy-src' ) as $name ) {
 			$lazy = $tags->get_attribute( $name );
 			if ( is_string( $lazy ) ) {
-				$found[] = fairconsent_match_service( $lazy, $services );
+				$key     = fairconsent_match_service( $lazy, $services );
+				$found[] = $key;
+				$hosts[] = '' === $key && 'IMG' !== $tag ? $lazy : '';
 			}
 		}
-		$src = $tags->get_attribute( 'src' );
-		$key = is_string( $src ) ? fairconsent_match_service( $src, $services ) : '';
+		$name = 'LINK' === $tag ? 'href' : 'src';
+		$src  = $tags->get_attribute( $name );
+		$key  = is_string( $src ) ? fairconsent_match_service( $src, $services ) : '';
 		if ( '' === $key ) {
+			$hosts[] = is_string( $src ) && 'IMG' !== $tag ? $src : '';
 			continue;
 		}
 		$found[] = $key;
 		if ( 'necessary' === $services[ $key ]['category'] ) {
 			continue;
 		}
-		$tags->remove_attribute( 'src' );
+		$tags->remove_attribute( $name );
 		$tags->set_attribute( 'data-fairconsent-src', $src );
 		if ( 'SCRIPT' === $tag ) {
 			$type = $tags->get_attribute( 'type' );
@@ -75,6 +85,7 @@ function fairconsent_filter_html( string $html ): string {
 	$html = $tags->get_updated_html();
 
 	fairconsent_remember_detected( array_unique( array_filter( $found ) ) );
+	fairconsent_remember_hosts( array_map( 'fairconsent_external_host', $hosts ) );
 
 	return preg_replace_callback(
 		'/<head\b[^>]*>/i',
@@ -84,6 +95,11 @@ function fairconsent_filter_html( string $html ): string {
 		$html,
 		1
 	) ?? $html;
+}
+
+/** Anche i fogli di stile caricati in differita, che nell'HTML sono dei preload. */
+function fairconsent_is_stylesheet( WP_HTML_Tag_Processor $tag ): bool {
+	return false !== stripos( (string) $tag->get_attribute( 'rel' ), 'stylesheet' ) || 'style' === $tag->get_attribute( 'as' );
 }
 
 function fairconsent_remember_detected( array $found ): void {
@@ -101,6 +117,10 @@ function fairconsent_receive_seen(): void {
 	}
 	$found = explode( ',', sanitize_text_field( wp_unslash( $_POST['found'] ?? '' ) ) );
 	fairconsent_remember_detected( array_intersect( $found, array_keys( fairconsent_catalogue() ) ) );
+	$hosts = explode( ',', sanitize_text_field( wp_unslash( $_POST['hosts'] ?? '' ) ) );
+	fairconsent_remember_hosts( array_map( function ( $host ) {
+		return fairconsent_external_host( "https://$host/" );
+	}, $hosts ) );
 	wp_send_json_success();
 }
 

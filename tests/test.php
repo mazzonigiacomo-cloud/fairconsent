@@ -10,6 +10,7 @@ function check( string $name, bool $ok ) {
 delete_option( 'fairconsent_detected' );
 delete_option( 'fairconsent_revisions' );
 delete_option( 'fairconsent_settings' );
+delete_option( 'fairconsent_hosts' );
 
 $first = fairconsent_sync_revision();
 $page  = '<!doctype html><html><head><title>x</title></head><body><header>h</header>'
@@ -48,6 +49,35 @@ $second = fairconsent_sync_revision();
 $all = fairconsent_services();
 check( 'Ads distinto da Analytics', 'google_ads' === fairconsent_match_service( 'https://www.googletagmanager.com/gtag/js?id=AW-1', $all ) );
 check( 'regola personalizzata valida', 1 === count( fairconsent_custom_services( "cdn.x.it/t.js | X | marketing | https://x.it | _x\nrotta | Y | boh\nab | Z | marketing" ) ) );
+
+// Domini esterni non riconosciuti.
+$detected = get_option( 'fairconsent_detected' );
+check( 'host esterno', 'cdn.x.it' === fairconsent_external_host( '//CDN.x.it/a.js' ) && '' === fairconsent_external_host( '/a.js' ) && '' === fairconsent_external_host( home_url( '/a.js' ) ) );
+$own = preg_replace( '/^www\./', '', wp_parse_url( home_url(), PHP_URL_HOST ) );
+check( 'sottodominio del sito non esterno', '' === fairconsent_external_host( "https://cdn.$own/a.js" ) );
+delete_option( 'fairconsent_settings' );
+$ext = '<html><head><link rel="stylesheet" href="https://css.y.it/a.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter"><link rel="canonical" href="https://no.y.it/"></head><body><script src="https://js.y.it/a.js?u=https://q.y.it/"></script><iframe data-src="https://www.google.com/maps/embed"></iframe><img src="https://img.y.it/a.png"></body></html>';
+$out = fairconsent_filter_html( $ext );
+check( 'domini da valutare', array() === array_diff( array( 'css.y.it', 'js.y.it' ), fairconsent_pending_hosts() ) && 2 === count( fairconsent_pending_hosts() ) );
+check( 'da valutare: si carica', false !== strpos( $out, '<script src="https://js.y.it/' ) );
+check( 'Google Fonts visto, non bloccato', in_array( 'fonts.googleapis.com', get_option( 'fairconsent_hosts' ), true ) && false !== strpos( $out, ' href="https://fonts.googleapis.com' ) );
+$before = fairconsent_sync_revision();
+update_option( 'fairconsent_settings', fairconsent_sanitize( array( 'hosts' => array( 'js.y.it' => 'necessary', 'css.y.it' => 'marketing', 'q.y.it' => 'marketing', 'a"b' => 'marketing', 'z.it' => 'x' ) ) ) );
+check( 'scelte ripulite', array( 'js.y.it' => 'necessary', 'css.y.it' => 'marketing', 'q.y.it' => 'marketing' ) === fairconsent_settings()['hosts'] );
+$out = fairconsent_filter_html( $ext );
+check( 'foglio di stile bloccato', false !== strpos( $out, 'data-fairconsent-src="https://css.y.it/a.css"' ) && false === strpos( $out, ' href="https://css.y.it' ) );
+check( 'necessario libero, query ignorata', false !== strpos( $out, '<script src="https://js.y.it/' ) );
+check( 'dominio bloccato: nuova revisione', fairconsent_sync_revision() === $before + 1 );
+check( 'domini scelti in policy', false !== strpos( fairconsent_policy(), 'css.y.it' ) && false !== strpos( fairconsent_policy(), 'js.y.it' ) );
+fairconsent_remember_hosts( array_map( function ( $i ) { return "h$i.it"; }, range( 1, 150 ) ) );
+check( 'elenco domini limitato', 100 === count( get_option( 'fairconsent_hosts' ) ) );
+foreach ( array( 'https://embed.tawk.to/x' => 'tawk', 'https://code.tidio.co/x.js' => 'tidio', 'https://client.crisp.chat/l.js' => 'crisp', 'https://js-eu1.hs-scripts.com/1.js' => 'hubspot', 'https://cdn.brevo.com/js/sdk-loader.js' => 'brevo', 'https://chimpstatic.com/mcjs-connected/x.js' => 'mailchimp' ) as $url => $key ) {
+	check( "catalogo: $key", $key === fairconsent_match_service( $url, fairconsent_services() ) );
+}
+delete_option( 'fairconsent_settings' );
+delete_option( 'fairconsent_hosts' );
+update_option( 'fairconsent_detected', $detected );
+$second = fairconsent_sync_revision();
 
 $ok = array( 'id' => str_repeat( 'a', 32 ), 'rev' => (string) $second, 'choice' => 'custom', 'categories' => 'external', 'lang' => 'it', 'version' => '1.0.0' );
 check( 'scelta valida', 'external' === fairconsent_validate_choice( $ok )['categories'] );
@@ -126,6 +156,7 @@ check( 'dati della 2.0 senza angoli', '6px' === fairconsent_style( $auto )['corn
 
 wp_set_current_user( 1 );
 update_option( 'fairconsent_settings', fairconsent_sanitize( array( 'owner_name' => '<b>"X' ) ) );
+update_option( 'fairconsent_hosts', array( 'js.y.it' ) );
 ob_start();
 fairconsent_admin_page();
 $panel = ob_get_clean();

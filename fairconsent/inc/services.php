@@ -2,6 +2,7 @@
 defined( 'ABSPATH' ) || exit;
 
 const FAIRCONSENT_CATEGORIES = array( 'external', 'statistics', 'marketing' );
+const FAIRCONSENT_FONT_HOSTS = array( 'fonts.googleapis.com', 'fonts.gstatic.com' );
 
 /**
  * Catalogo dei servizi. L'ordine conta: vince la prima corrispondenza.
@@ -34,15 +35,22 @@ function fairconsent_catalogue(): array {
 		'linkedin'    => array( 'LinkedIn Insight', 'LinkedIn', 'marketing', array( 'snap.licdn.com', 'px.ads.linkedin.com' ), array( 'snap.licdn.com' ), array( 'li_fat_id' => 30 ), 'https://www.linkedin.com/legal/privacy-policy' ),
 		'tiktok'      => array( 'TikTok Pixel', 'TikTok', 'marketing', array( 'analytics.tiktok.com' ), array( 'analytics.tiktok.com' ), array( '_ttp' => 390, '_tt_enable_cookie' => 390 ), 'https://www.tiktok.com/legal/privacy-policy-eea' ),
 		'pinterest'   => array( 'Pinterest Tag', 'Pinterest', 'marketing', array( 's.pinimg.com/ct', 'ct.pinterest.com' ), array( 's.pinimg.com/ct' ), array( '_pin_unauth' => 365 ), 'https://policy.pinterest.com/privacy-policy' ),
+		// Solo i caricatori: i moduli di iscrizione (hsforms.net, sibforms.com, list-manage.com) devono funzionare anche per chi rifiuta.
+		'tawk'        => array( 'Tawk.to', 'Tawk.to', 'external', array( 'embed.tawk.to' ), array( 'embed.tawk.to' ), array( 'twk_*' => 180, 'TawkConnectionTime' => 0 ), 'https://www.tawk.to/privacy-policy/' ),
+		'tidio'       => array( 'Tidio', 'Tidio', 'external', array( 'code.tidio.co', 'tidiochat.com' ), array( 'code.tidio.co' ), array(), 'https://www.tidio.com/privacy-policy/' ),
+		'crisp'       => array( 'Crisp', 'Crisp', 'external', array( 'client.crisp.chat' ), array( 'client.crisp.chat' ), array( 'crisp-client*' => 180 ), 'https://crisp.chat/en/privacy/' ),
+		'hubspot'     => array( 'HubSpot', 'HubSpot', 'marketing', array( 'hs-scripts.com', 'hs-analytics.net', 'hs-banner.com', 'hsadspixel.net', 'usemessages.com', 'js.hubspot.com' ), array( 'hs-scripts.com' ), array( '__hstc' => 180, 'hubspotutk' => 180, '__hssc' => 1, '__hssrc' => 0 ), 'https://legal.hubspot.com/privacy-policy' ),
+		'brevo'       => array( 'Brevo', 'Brevo', 'marketing', array( 'cdn.brevo.com/js/', 'sibautomation.com', 'conversations-widget.brevo.com' ), array( 'cdn.brevo.com/js/', 'sibautomation.com', 'conversations-widget.brevo.com' ), array( 'sib_cuid' => 180 ), 'https://www.brevo.com/legal/privacypolicy/' ),
+		'mailchimp'   => array( 'Mailchimp', 'Intuit Mailchimp', 'marketing', array( 'chimpstatic.com' ), array( 'chimpstatic.com' ), array( '_mcid' => null ), 'https://www.intuit.com/privacy/statement/' ),
 		'woo_attrib'  => array( 'WooCommerce Order Attribution', 'Titolare del sito', 'marketing', array( 'js/sourcebuster/', 'js/frontend/order-attribution' ), array(), array( 'sbjs_*' => 180 ), '' ),
 	);
 }
 
-/** Tutti i servizi noti, con regole personalizzate e categorie scelte nel pannello. */
+/** Tutti i servizi noti, con regole personalizzate, domini e categorie scelti nel pannello. */
 function fairconsent_services(): array {
 	$settings = fairconsent_settings();
 	$out      = array();
-	foreach ( fairconsent_custom_services( $settings['custom'] ) + fairconsent_catalogue() as $key => $row ) {
+	foreach ( fairconsent_custom_services( $settings['custom'] ) + fairconsent_catalogue() + fairconsent_host_services( $settings['hosts'] ) as $key => $row ) {
 		$service = array_combine( array( 'name', 'provider', 'category', 'match', 'detect', 'cookies', 'privacy' ), $row );
 		if ( isset( $settings['categories'][ $key ] ) ) {
 			$service['category'] = $settings['categories'][ $key ];
@@ -68,13 +76,57 @@ function fairconsent_custom_services( string $text ): array {
 	return $out;
 }
 
+/** Un dominio valutato nel pannello diventa un servizio come gli altri. Le barre evitano le corrispondenze nella query. */
+function fairconsent_host_services( array $hosts ): array {
+	$out = array();
+	foreach ( $hosts as $host => $category ) {
+		$out[ 'host_' . substr( md5( $host ), 0, 8 ) ] = array( $host, $host, $category, array( "//$host/" ), array(), array(), '' );
+	}
+	return $out;
+}
+
+/** Dominio di un URL esterno; vuoto se l'URL è del sito, di un suo sottodominio o non valido. */
+function fairconsent_external_host( string $url ): string {
+	if ( ! preg_match( '~^(?:https?:)?//([a-z0-9-]+(?:\.[a-z0-9-]+)+)(?=[:/?#]|\z)~i', trim( $url ), $m ) ) {
+		return '';
+	}
+	$host = strtolower( $m[1] );
+	$own  = preg_replace( '/^www\./', '', strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) ) );
+	return $host === $own || substr( $host, -strlen( ".$own" ) ) === ".$own" ? '' : $host;
+}
+
+function fairconsent_remember_hosts( array $hosts ): void {
+	$known = (array) get_option( 'fairconsent_hosts', array() );
+	$new   = array_diff( array_unique( array_filter( $hosts ) ), $known );
+	if ( $new && count( $known ) < 100 ) {
+		update_option( 'fairconsent_hosts', array_slice( array_merge( $known, array_values( $new ) ), 0, 100 ) );
+	}
+}
+
+/** Domini da elencare nel pannello, visti o già valutati. Google Fonts ha un avviso suo. */
+function fairconsent_listed_hosts(): array {
+	$services = fairconsent_services();
+	$hosts    = array_unique( array_merge( array_map( 'strval', array_keys( fairconsent_settings()['hosts'] ) ), (array) get_option( 'fairconsent_hosts', array() ) ) );
+	return array_values( array_filter(
+		array_diff( $hosts, FAIRCONSENT_FONT_HOSTS ),
+		function ( $host ) use ( $services ) {
+			$key = fairconsent_match_service( "https://$host/", $services );
+			return '' === $key || 0 === strpos( $key, 'host_' );
+		}
+	) );
+}
+
+function fairconsent_pending_hosts(): array {
+	return array_values( array_diff( fairconsent_listed_hosts(), array_keys( fairconsent_settings()['hosts'] ) ) );
+}
+
 /** Servizi presenti sul sito: rilevati, dichiarati nel pannello o personalizzati. */
 function fairconsent_active_services(): array {
 	$keys = array_merge( (array) get_option( 'fairconsent_detected', array() ), fairconsent_settings()['declared'] );
 	return array_filter(
 		fairconsent_services(),
 		function ( $key ) use ( $keys ) {
-			return 0 === strpos( $key, 'custom_' ) || in_array( $key, $keys, true );
+			return 0 === strpos( $key, 'custom_' ) || 0 === strpos( $key, 'host_' ) || in_array( $key, $keys, true );
 		},
 		ARRAY_FILTER_USE_KEY
 	);

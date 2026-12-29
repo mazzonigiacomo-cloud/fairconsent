@@ -190,6 +190,22 @@ function fairconsent_services_table( array $rows, string $caption ): void {
 	echo '</tbody></table>';
 }
 
+function fairconsent_hosts_table(): void {
+	$hosts = fairconsent_listed_hosts();
+	if ( ! $hosts ) {
+		echo '<p class="fc-empty">Nessun dominio sconosciuto finora.</p>';
+		return;
+	}
+	$chosen  = fairconsent_settings()['hosts'];
+	$options = array( '' => 'Da valutare', 'necessary' => 'È necessario', 'external' => 'Blocca: Contenuti esterni', 'statistics' => 'Blocca: Statistiche', 'marketing' => 'Blocca: Marketing' );
+	echo '<p>Il sito carica script, riquadri o fogli di stile da questi domini, che FairConsent non riconosce. Finché non scegli, partono senza consenso. «È necessario» vale solo per ciò che serve al servizio chiesto dal visitatore, per esempio il pagamento.</p>';
+	echo '<table class="widefat striped fc-table"><caption class="screen-reader-text">Domini esterni</caption><thead><tr><th scope="col">Dominio</th><th scope="col">Scelta</th></tr></thead><tbody>';
+	foreach ( $hosts as $host ) {
+		printf( '<tr><th scope="row">%1$s</th><td><select name="fairconsent_settings[hosts][%1$s]" aria-label="%2$s">%3$s</select></td></tr>', esc_attr( $host ), esc_attr( "Scelta per $host" ), fairconsent_options( $options, $chosen[ $host ] ?? '' ) );
+	}
+	echo '</tbody></table>';
+}
+
 function fairconsent_tab_services(): void {
 	$catalogue = fairconsent_catalogue();
 	$present   = array_intersect_key( $catalogue, fairconsent_active_services() );
@@ -211,6 +227,8 @@ function fairconsent_tab_services(): void {
 			<p>Spunta «Segnato a mano» per quelli che usi ma non risultano, per esempio dentro Tag Manager. Un servizio nuovo che richiede il consenso fa ricomparire il banner a tutti.</p>
 			<?php fairconsent_services_table( array_diff_key( $catalogue, $present ), 'Altri servizi riconosciuti' ); ?>
 		</details>
+		<h3>Domini esterni</h3>
+		<?php fairconsent_hosts_table(); ?>
 		<h3><label for="cc-custom">Servizi non in elenco</label></h3>
 		<p>Uno per riga: <code>parte dell'indirizzo | nome | external, statistics o marketing | link privacy | cookie separati da virgola</code></p>
 		<textarea id="cc-custom" name="fairconsent_settings[custom]" rows="4" class="large-text code"><?php echo esc_textarea( fairconsent_settings()['custom'] ); ?></textarea>

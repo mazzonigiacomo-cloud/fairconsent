@@ -51,6 +51,7 @@ function fairconsent_settings(): array {
 			'retention'     => 24,
 			'declared'      => array(),
 			'categories'    => array(),
+			'hosts'         => array(),
 			'custom'        => '',
 			'purge'         => 0,
 		)
