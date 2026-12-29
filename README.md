@@ -12,6 +12,8 @@ Non garantisce da solo la conformità di un sito e non è un CMP certificato Goo
 
 Shortcode: `[fairconsent_cookie_policy]`, `[fairconsent_privacy_policy]` e `[fairconsent_preferences]` (link per rivedere le scelte).
 
+Se il sito usa solo strumenti necessari il banner resta nascosto: il pannello lo segnala e «Mostra il banner» permette di mostrarlo sempre.
+
 ## Nuova versione
 1. Aggiorna `Version` e `FAIRCONSENT_VERSION`, `CHANGELOG.md` e, se hai ricontrollato le norme, `FAIRCONSENT_LAW_CHECKED`.
 2. Esegui i test, fai il commit, poi `node tools/release.mjs --publish`. I siti vedono l'aggiornamento entro circa 12 ore.

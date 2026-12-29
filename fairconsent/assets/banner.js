@@ -116,9 +116,9 @@
 		else show(null);
 	}
 
-	/* Con i soli cookie tecnici il banner non serve (Linee guida, par. 7.1). */
+	/* Con i soli cookie tecnici il banner non serve (Linee guida, par. 7.1), salvo scelta nel pannello. */
 	function needed() {
-		return C.svc.some(function (s) { return s.on && s.c !== 'necessary'; }) || C.held.length || d.querySelector('[' + ATTR + ']');
+		return C.always || C.svc.some(function (s) { return s.on && s.c !== 'necessary'; }) || C.held.length || d.querySelector('[' + ATTR + ']');
 	}
 
 	function preferences() {

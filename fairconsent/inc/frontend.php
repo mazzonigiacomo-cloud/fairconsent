@@ -133,6 +133,7 @@ function fairconsent_head_scripts(): string {
 		'version' => FAIRCONSENT_VERSION,
 		'lang'    => $lang,
 		'ajax'    => admin_url( 'admin-ajax.php' ),
+		'always'  => 'always' === $settings['show'],
 		'style'   => fairconsent_style( $settings ),
 		'side'    => $settings['position'],
 		'policy'  => fairconsent_policy_url(),

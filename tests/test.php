@@ -105,6 +105,15 @@ update_option( 'fairconsent_site_colors', array( 'accent' => '#aa0000', 'bg' => 
 check( 'colori automatici e manuali', '#aa0000' === fairconsent_style( fairconsent_settings() )['accent'] && '#1f2937' === fairconsent_style( array( 'colors' => 'manual' ) + fairconsent_settings() )['accent'] );
 $look = fairconsent_sanitize( array( 'bg' => array( 'x' ), 'layout' => '};', 'radius' => '999', 'activities' => array( 'shop' => 'forse', 'x' => 'yes' ) ) );
 check( 'aspetto ripulito', '#ffffff' === $look['bg'] && 'box' === $look['layout'] && 30 === $look['radius'] && array() === $look['activities'] );
+update_option( 'fairconsent_detected', array( 'recaptcha' ) );
+update_option( 'fairconsent_settings', fairconsent_sanitize( array() ) );
+check( 'solo necessari: banner nascosto e segnalato', fairconsent_banner_hidden() && false !== strpos( fairconsent_head_scripts(), '"always":false' ) );
+update_option( 'fairconsent_settings', fairconsent_sanitize( array( 'show' => 'always' ) ) );
+check( 'opzione Sempre', ! fairconsent_banner_hidden() && false !== strpos( fairconsent_head_scripts(), '"always":true' ) );
+update_option( 'fairconsent_settings', fairconsent_sanitize( array( 'show' => 'x' ) ) );
+update_option( 'fairconsent_detected', array( 'recaptcha', 'youtube' ) );
+check( 'servizio da autorizzare: banner non nascosto', 'auto' === fairconsent_settings()['show'] && ! fairconsent_banner_hidden() );
+
 $head = get_plugin_data( FAIRCONSENT_FILE, true, false );
 check( 'autore con link', false !== strpos( $head['Author'], 'href="https://www.giacomomazzoni.it/"' ) && 'Giacomo Mazzoni' === $head['AuthorName'] );
 echo $fails ? "\n$fails test falliti\n" : "\nTutti i test superati\n";

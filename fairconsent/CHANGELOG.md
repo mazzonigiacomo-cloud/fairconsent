@@ -1,5 +1,9 @@
 # Storico delle versioni
 
+## 2.0.2 - 2026-12-29
+- Nuova opzione «Mostra il banner»: solo quando serve un consenso, oppure sempre.
+- Il pannello avvisa quando il banner è nascosto e spiega perché.
+
 ## 2.0.1 - 2026-12-29
 - Aggiunti autore e link al sito dell'autore.
 

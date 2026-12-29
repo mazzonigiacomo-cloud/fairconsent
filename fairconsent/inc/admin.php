@@ -40,6 +40,7 @@ function fairconsent_sanitize( $in ): array {
 		'activities'    => array_intersect_key( array_intersect( (array) ( $in['activities'] ?? array() ), array( 'yes', 'no' ) ), FAIRCONSENT_ACTIVITIES ),
 		'forms_retention' => min( 120, max( 1, absint( $in['forms_retention'] ?? 12 ) ) ),
 		'privacy_extra' => sanitize_textarea_field( $in['privacy_extra'] ?? '' ),
+		'show'          => 'always' === ( $in['show'] ?? '' ) ? 'always' : 'auto',
 		'colors'        => 'manual' === ( $in['colors'] ?? '' ) ? 'manual' : 'auto',
 		'accent'        => $color( 'accent', '#1f2937' ),
 		'bg'            => $color( 'bg', '#ffffff' ),
@@ -110,6 +111,11 @@ function fairconsent_admin_action( string $action, string $label ): void {
 	);
 }
 
+/** Vero se il banner resta nascosto perché nessun servizio presente richiede un consenso. */
+function fairconsent_banner_hidden(): bool {
+	return 'auto' === fairconsent_settings()['show'] && ! array_diff( wp_list_pluck( fairconsent_active_services(), 'category' ), array( 'necessary' ) );
+}
+
 /** Cosa manca o richiede attenzione su questo sito. */
 function fairconsent_warnings(): array {
 	$s      = fairconsent_settings();
@@ -169,6 +175,9 @@ function fairconsent_admin_page(): void {
 		<h1>FairConsent <?php echo esc_html( FAIRCONSENT_VERSION ); ?></h1>
 		<p>Norme verificate per questa versione il <strong><?php echo esc_html( wp_date( 'j F Y', strtotime( FAIRCONSENT_LAW_CHECKED ) ) ); ?></strong>.
 			Revisione del consenso: <strong><?php echo (int) fairconsent_sync_revision(); ?></strong>. Consensi registrati: <strong><?php echo esc_html( number_format_i18n( $count ) ); ?></strong>.</p>
+		<?php if ( fairconsent_banner_hidden() ) : ?>
+			<div class="notice notice-info inline"><p><strong>Il banner è nascosto ai visitatori:</strong> finora non è stato rilevato nessun servizio che richieda il consenso. Non è un errore. Se il sito è nuovo, visita da amministratore le pagine principali; per mostrarlo comunque scegli «Sempre» in «Mostra il banner».</p></div>
+		<?php endif; ?>
 		<?php foreach ( fairconsent_warnings() as $warning ) : ?>
 			<div class="notice notice-warning inline"><p><?php echo esc_html( $warning ); ?></p></div>
 		<?php endforeach; ?>
@@ -199,6 +208,7 @@ function fairconsent_admin_page(): void {
 			<p>Accetta, Rifiuta, Personalizza e la X hanno sempre lo stesso stile e il testo resta leggibile con qualunque colore: lo chiede il Garante.</p>
 			<table class="form-table">
 				<?php
+				$choose( 'show', 'Mostra il banner', array( 'auto' => 'Solo quando serve un consenso', 'always' => 'Sempre, alla prima visita' ) );
 				$choose( 'colors', 'Colori', array( 'auto' => 'Automatici, presi dal sito', 'manual' => 'Scelti da me' ) );
 				$field( 'accent', 'Pulsanti', 'color', 'data-cc-color' );
 				$field( 'bg', 'Sfondo', 'color', 'data-cc-color' );
