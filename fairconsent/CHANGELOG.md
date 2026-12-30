@@ -1,5 +1,8 @@
 # Storico delle versioni
 
+## 2.3.2 - 2026-12-30
+- Le tabelle della cookie policy hanno uno stile proprio, uguale con ogni tema. Sul telefono ogni riga diventa una scheda.
+
 ## 2.3.1 - 2026-12-30
 - Il pulsante «Cookie» si può alzare dal CSS del sito con `--fairconsent-bottom`, per non coprire una barra fissa in basso.
 
