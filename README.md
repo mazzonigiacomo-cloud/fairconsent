@@ -10,7 +10,9 @@ Non garantisce da solo la conformità di un sito e non è un CMP certificato Goo
 3. Visita da amministratore le pagine principali, così i servizi vengono rilevati. La cache dei plugin più diffusi si svuota da sola; quella di hosting o CDN va svuotata a mano.
 4. Controlla gli avvisi nel pannello, valuta i domini esterni segnalati e togli eventuali altri banner.
 
-Shortcode: `[fairconsent_cookie_policy]`, `[fairconsent_privacy_policy]` e `[fairconsent_preferences]` (link per rivedere le scelte).
+Shortcode: `[fairconsent_cookie_policy]`, `[fairconsent_privacy_policy]` e `[fairconsent_preferences]` (link per rivedere le scelte, con testo a scelta: `[fairconsent_preferences text="Preferenze cookie"]`). Nei page builder basta un link normale all'indirizzo `#fairconsent`.
+
+In fondo a ogni pagina il plugin aggiunge una riga con i link a policy e preferenze. Se il footer del sito li ha già, in Documenti > «Riga di link in fondo alla pagina» si può lasciare solo il link alle preferenze o togliere la riga. Dopo la scelta resta comunque, sul bordo dello schermo, il pulsante con il biscotto. In Banner > «Lato» si sceglie sinistra (predefinito) o destra; la distanza dal fondo si cambia nel CSS del sito con `:root { --fairconsent-bottom: 140px; }`.
 
 Se il sito usa solo strumenti necessari il banner resta nascosto: il pannello lo segnala e «Mostra il banner» permette di mostrarlo sempre.
 

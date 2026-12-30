@@ -9,7 +9,9 @@ function fairconsent_strings( string $lang ): array {
 	$all = array(
 		'it' => array(
 			'title'      => 'La tua privacy',
-			'text'       => 'Usiamo cookie e strumenti tecnici, necessari al funzionamento e alla sicurezza del sito. Solo con il tuo consenso usiamo altri cookie e strumenti di tracciamento, nostri e di terze parti, per contenuti esterni, statistiche e marketing. Se chiudi questo avviso con la X o scegli «Rifiuta» restano attivi solo quelli tecnici. Puoi cambiare idea quando vuoi dal link «Rivedi le tue scelte sui cookie» in fondo a ogni pagina.',
+			'text'       => 'Usiamo cookie e strumenti tecnici, necessari al funzionamento e alla sicurezza del sito. Solo con il tuo consenso usiamo altri cookie e strumenti di tracciamento, nostri e di terze parti, per contenuti esterni, statistiche e marketing. Se chiudi questo avviso con la X o scegli «Rifiuta» restano attivi solo quelli tecnici.',
+			'change'     => 'Puoi cambiare idea quando vuoi dal link «Rivedi le tue scelte sui cookie» in fondo a ogni pagina.',
+			'change_off' => 'Puoi cambiare idea quando vuoi dal pulsante con il biscotto sul bordo di ogni pagina.',
 			'accept'     => 'Accetta',
 			'reject'     => 'Rifiuta',
 			'customize'  => 'Personalizza',
@@ -38,7 +40,9 @@ function fairconsent_strings( string $lang ): array {
 		),
 		'en' => array(
 			'title'      => 'Your privacy',
-			'text'       => 'We use technical cookies and tools that are necessary for this site to work and stay secure. Only with your consent, we also use other first- and third-party cookies and other tracking tools for external content, statistics and marketing. If you close this notice with the X or choose “Reject”, only technical cookies stay active. You can change your mind at any time from the “Review your cookie choices” link at the bottom of every page.',
+			'text'       => 'We use technical cookies and tools that are necessary for this site to work and stay secure. Only with your consent, we also use other first- and third-party cookies and other tracking tools for external content, statistics and marketing. If you close this notice with the X or choose “Reject”, only technical cookies stay active.',
+			'change'     => 'You can change your mind at any time from the “Review your cookie choices” link at the bottom of every page.',
+			'change_off' => 'You can change your mind at any time from the cookie icon button on the edge of every page.',
 			'accept'     => 'Accept',
 			'reject'     => 'Reject',
 			'customize'  => 'Customise',

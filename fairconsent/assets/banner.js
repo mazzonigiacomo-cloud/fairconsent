@@ -54,7 +54,10 @@
 		'.banner{position:fixed;z-index:2147483000;max-height:85vh;overflow:auto;padding:20px;box-shadow:0 8px 32px rgba(0,0,0,.3);' + (PLACE[S.layout] || PLACE.box) + '}' +
 		'dialog{width:min(680px,calc(100vw - 24px));max-height:90vh;overflow:auto;padding:20px}dialog::backdrop{background:rgba(0,0,0,.6)}' +
 		'.cat{border-top:1px solid ' + fg + ';padding:12px 0}.cat label{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600;min-height:32px}.cat p{font-size:14px;margin:4px 0}.cat ul{font-size:14px;margin:4px 0;padding-left:20px}input{width:24px;height:24px;flex:none;accent-color:' + S.accent + '}' +
-		'.fab{position:fixed;z-index:2147482999;bottom:var(--fairconsent-bottom,12px);' + side + ':12px;font-size:14px;padding:6px 14px}' +
+		/* Linguetta sul bordo dello schermo, più in alto delle chat che di solito stanno nell'angolo. */
+		'.fab{position:fixed;z-index:2147482999;bottom:var(--fairconsent-bottom,96px);display:flex;align-items:center;width:30px;min-width:0;height:44px;box-shadow:0 1px 6px rgba(0,0,0,.2);transition:width .2s;' +
+		(side === 'left' ? 'left:0;justify-content:flex-end;padding:0 4px 0 0;border-width:1px 1px 1px 0;border-radius:0 10px 10px 0}' : 'right:0;padding:0 0 0 4px;border-width:1px 0 1px 1px;border-radius:10px 0 0 10px}') +
+		'.fab:hover,.fab:focus-visible{width:42px}.fab:focus-visible{outline-offset:-4px;outline-color:currentColor}.fab svg{flex:none;width:22px;height:22px}@media(prefers-reduced-motion:reduce){.fab{transition:none}}' +
 		'.ph{padding:20px;text-align:center}' +
 		'@media(max-width:480px){.row button{flex-basis:100%}}';
 
@@ -109,8 +112,12 @@
 		]));
 	}
 
+	/* Il logo di assets/icon.svg, con i colori dei pulsanti del sito. */
+	var LOGO = '<svg viewBox="38 44 176 176" aria-hidden="true" fill="' + S.accent + '"><circle cx="126" cy="132" r="88" fill="' + ink + '"/><circle cx="204" cy="62" r="40"/><path d="M82 136l32 32 58-62" fill="none" stroke="' + S.accent + '" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/><circle cx="96" cy="84" r="10"/><circle cx="64" cy="118" r="8"/><circle cx="78" cy="184" r="9"/><circle cx="154" cy="188" r="10"/><circle cx="190" cy="140" r="8"/></svg>';
 	function fab() {
-		show(el('button', { type: 'button', 'class': 'fab', 'aria-label': T.review, text: 'Cookie', click: preferences }));
+		var button = el('button', { type: 'button', 'class': 'fab', 'aria-label': T.review, title: T.review, click: preferences });
+		button.innerHTML = LOGO;
+		show(button);
 	}
 
 	function idle() {
@@ -288,7 +295,9 @@
 	}
 
 	d.addEventListener('click', function (e) {
-		if (e.target.closest && e.target.closest('[data-fairconsent-open]')) {
+		/* Nei page builder si può scrivere solo l'indirizzo: basta che finisca con #fairconsent. */
+		var link = e.target.closest && e.target.closest('[data-fairconsent-open],a[href$="#fairconsent"]');
+		if (link && (link.hasAttribute('data-fairconsent-open') || link.hostname === location.hostname)) {
 			e.preventDefault();
 			preferences();
 		}

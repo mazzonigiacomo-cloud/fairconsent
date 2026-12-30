@@ -48,6 +48,9 @@ async function visitor(browser) {
 	v.open = async () => { v.requests.length = 0; await page.goto(URL_HOME); await page.waitForTimeout(500); };
 	v.click = (name) => page.getByRole('button', { name, exact: true }).first().click();
 	v.banner = () => page.locator('#fairconsent .banner').count();
+	v.dialog = () => page.locator('#fairconsent dialog[open]').count();
+	v.footer = () => page.locator('.fairconsent-footer a').allInnerTexts();
+	v.fab = () => page.locator('#fairconsent .fab').count();
 	v.pending = () => page.evaluate(() => localStorage.getItem('fairconsent_pending'));
 	v.choice = async () => {
 		const c = (await context.cookies()).find((x) => x.name === 'fairconsent_consent');
@@ -69,6 +72,7 @@ const scenarios = {
 	async prima(b) {
 		const v = await visitor(b);
 		check('prima: banner visibile', await v.banner() === 1);
+		check('prima: riga con i link in fondo', (await v.footer()).join('|') === 'Privacy policy|Rivedi le tue scelte sui cookie', await v.footer());
 		check('prima: servizi fermi', !SERVICES.some(v.asked), v.requests);
 		check('prima: dominio da valutare caricato', v.asked('ignoto.example/a.js'), v.requests);
 		check('prima: dominio bloccato citato nella query', v.asked('ignoto.example/b.js'), v.requests);
@@ -171,6 +175,50 @@ const scenarios = {
 		await p.waitForTimeout(400);
 		check('moduli: una sola casella', await count('f-tardi') === 1 && await count('f-contatti') === 1);
 	},
+	async pulsante(b) {
+		const v = await visitor(b);
+		await v.page.setViewportSize({ width: 375, height: 750 });
+		await v.click('Rifiuta');
+		const fab = v.page.locator('#fairconsent .fab');
+		const look = () => fab.evaluate((e) => {
+			const r = e.getBoundingClientRect(), i = e.querySelector('svg').getBoundingClientRect();
+			const probe = document.createElement('i'); probe.style.color = window.fairconsent.style.accent; document.body.append(probe);
+			const accent = getComputedStyle(probe).color; probe.remove();
+			return { width: r.width, height: r.height, left: r.left, right: innerWidth - r.right, bottom: innerHeight - r.bottom, icon: i.left >= r.left && i.right <= r.right, color: getComputedStyle(e).backgroundColor === accent, over: document.documentElement.scrollWidth - innerWidth };
+		});
+		const a = await look();
+		check('pulsante: piccolo, a sinistra di default', a.width === 30 && a.height === 44 && a.left === 0 && a.bottom === 96 && a.icon, a);
+		check('pulsante: colori del sito, nessuno sbordo', a.color && a.over <= 0, a);
+		check('pulsante: nome per i lettori di schermo', await fab.getAttribute('aria-label') === 'Rivedi le tue scelte sui cookie');
+		await v.page.addStyleTag({ content: ':root{--fairconsent-bottom:140px}' });
+		await fab.hover();
+		check('pulsante: esce al passaggio del mouse', await until(async () => (await look()).width === 42));
+		check('pulsante: altezza regolabile', (await look()).bottom === 140);
+		await fab.click();
+		check('pulsante: apre le preferenze', await v.dialog() === 1);
+		await v.page.route(URL_HOME, async (route) => {
+			const r = await route.fetch();
+			return route.fulfill({ response: r, body: (await r.text()).replace('"side":"left"', '"side":"right"') });
+		});
+		await v.open();
+		const r = await look();
+		check('pulsante: a destra se scelto', r.width === 30 && r.right === 0 && r.icon && r.over <= 0, r);
+	},
+	async linkPreferenze(b) {
+		const v = await visitor(b);
+		await v.click('Rifiuta');
+		for (const href of ['#fairconsent', `${URL_HOME}#fairconsent`]) {
+			await v.page.evaluate((h) => { const a = document.createElement('a'); a.id = 'mio'; a.href = h; a.innerHTML = '<span>Preferenze</span>'; document.body.prepend(a); }, href);
+			await v.page.click('#mio span');
+			check(`link ${href.slice(0, 5)}: apre le preferenze`, await v.dialog() === 1);
+			await v.page.keyboard.press('Escape');
+			check(`link ${href.slice(0, 5)}: poi torna il pulsante`, await until(async () => await v.fab() === 1));
+			await v.page.evaluate(() => document.getElementById('mio').remove());
+		}
+		await v.page.evaluate(() => { const a = document.createElement('a'); a.id = 'altro'; a.href = 'https://altro.example/#fairconsent'; a.textContent = 'Altro sito'; a.addEventListener('click', (e) => e.preventDefault()); document.body.prepend(a); });
+		await v.page.click('#altro');
+		check('link a un altro sito: non apre le preferenze', await v.dialog() === 0);
+	},
 	async primoInvioLento(b) {
 		const v = await visitor(b);
 		let sent = false;
@@ -217,6 +265,22 @@ const scenarios = {
 		await v.click('Salva modifiche');
 		await v.page.waitForLoadState();
 		const n = await visitor(b);
+		for (const [value, links] of [['review', 'Rivedi le tue scelte sui cookie'], ['off', '']]) {
+			await v.page.goto(base + 'wp-admin/options-general.php?page=fairconsent#fc-documenti');
+			await v.page.selectOption('[name="fairconsent_settings[footer_links]"]', value);
+			await v.click('Salva modifiche');
+			await v.page.waitForLoadState();
+			const f = await visitor(b);
+			check(`footer ${value}: link giusti`, (await f.footer()).join('|') === links, await f.footer());
+			check(`footer ${value}: banner presente`, await f.banner() === 1);
+			await f.click('Rifiuta');
+			check(`footer ${value}: pulsante dopo la scelta`, await f.fab() === 1);
+			await f.open();
+			check(`footer ${value}: pulsante alla visita dopo`, await f.fab() === 1);
+			await f.page.locator('#fairconsent .fab').click();
+			await f.click('Accetta tutto');
+			check(`footer ${value}: scelta modificabile`, (await f.choice())?.length === 3 && await f.fab() === 1);
+		}
 		check('amministratore: casella disattivabile', await n.page.locator('.fairconsent-privacy').count() === 0);
 	},
 };

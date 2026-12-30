@@ -147,7 +147,7 @@ function fairconsent_tab_banner(): void {
 				<?php
 				fairconsent_choose( 'show', 'Mostra il banner', array( 'auto' => 'Solo quando serve', 'always' => 'Sempre, alla prima visita' ) );
 				fairconsent_choose( 'layout', 'Posizione', array( 'box' => 'Riquadro in basso al centro', 'bar' => 'Barra a tutta larghezza', 'corner' => 'Riquadro nell\'angolo', 'center' => 'Al centro dello schermo' ) );
-				fairconsent_choose( 'position', 'Lato', array( 'left' => 'Sinistra', 'right' => 'Destra' ), 'Vale per il riquadro nell\'angolo e per il pulsante «Cookie».' );
+				fairconsent_choose( 'position', 'Lato', array( 'left' => 'Sinistra', 'right' => 'Destra' ), 'Vale per la linguetta con il biscotto, che compare dopo la scelta, e per il riquadro nell\'angolo.' );
 				fairconsent_choose( 'colors', 'Colori', array( 'auto' => 'Come il sito', 'manual' => 'Scelti da me' ) );
 				?>
 				<div class="fc-row" data-when="colors=auto"><span>Colori letti dal sito</span><div><?php echo $found ? $found : 'Si leggono quando visiti la home da amministratore.'; ?></div></div>
@@ -260,6 +260,7 @@ function fairconsent_tab_documents(): void {
 		<div class="fc-row"><span>Privacy policy</span><div>
 			<?php echo $privacy ? '<a href="' . esc_url( $privacy ) . '">Apri la pagina</a>' : fairconsent_action_button( 'fairconsent_create_privacy', 'Crea e pubblica' ); ?>
 			<p class="fc-help">Si aggiorna da sola se contiene <code>[fairconsent_privacy_policy]</code>. La pagina si sceglie in <a href="<?php echo esc_url( admin_url( 'options-privacy.php' ) ); ?>">Impostazioni &gt; Privacy</a>.</p></div></div>
+		<?php fairconsent_choose( 'footer_links', 'Riga di link in fondo alla pagina', array( 'all' => 'Policy e preferenze', 'review' => 'Solo le preferenze', 'off' => 'Nessuna riga' ), 'Con «Solo le preferenze» o «Nessuna riga» i link alle policy devono essere già nel footer del sito; il link alle preferenze si aggiunge con <code>[fairconsent_preferences text="Preferenze cookie"]</code> o con un link normale all\'indirizzo <code>#fairconsent</code>.' ); ?>
 		<h3>Moduli del sito</h3>
 		<?php fairconsent_choose( 'privacy_box', 'Casella «Ho letto la privacy policy»', array( 'auto' => 'Aggiungi dove manca', 'off' => 'Segnala soltanto' ), 'Obbligatoria per inviare. Riguarda i moduli con email, telefono o messaggio, esclusi commenti, accesso e acquisto. È una presa visione, non un consenso: per newsletter e marketing serve una casella a parte.' ); ?>
 		<h3>Attività descritte nella privacy policy</h3>

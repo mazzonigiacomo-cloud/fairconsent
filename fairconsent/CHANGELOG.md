@@ -1,5 +1,10 @@
 # Storico delle versioni
 
+## 2.3.3 - 2026-12-30
+- Il pulsante «Cookie» diventa una piccola linguetta con il logo e i colori dei pulsanti del sito. Sta sul bordo sinistro, o destro se lo scegli in Banner > «Lato», a 96 px dal fondo, regolabili con `--fairconsent-bottom`.
+- Nuova opzione per la riga di link in fondo alla pagina: tutti i link, solo le preferenze oppure nessuna riga. Se non la tocchi, non cambia nulla.
+- Il link alle preferenze si può mettere nel footer del sito con un testo a scelta: `[fairconsent_preferences text="Preferenze cookie"]`, oppure un link normale all'indirizzo `#fairconsent`.
+
 ## 2.3.2 - 2026-12-30
 - Le tabelle della cookie policy hanno uno stile proprio, uguale con ogni tema. Sul telefono ogni riga diventa una scheda.
 

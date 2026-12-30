@@ -206,6 +206,43 @@ check( 'avvisi: dominio e Google Fonts', false !== strpos( $titles, 'Un dominio 
 update_option( 'fairconsent_settings', fairconsent_sanitize( array( 'hosts' => array( 'js.y.it' => 'necessary' ) ) ) );
 check( 'dominio valutato: nessun avviso', false === strpos( implode( '|', array_column( fairconsent_warnings(), 1 ) ), 'js.y.it' ) && array() === fairconsent_pending_hosts() );
 
+// Riga di link in fondo alla pagina.
+$footer = function ( array $in ) {
+	update_option( 'fairconsent_settings', $in );
+	ob_start();
+	fairconsent_footer_links();
+	return ob_get_clean();
+};
+$privacy_id = get_option( 'wp_page_for_privacy_policy' );
+$page_id    = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Policy' ) );
+update_option( 'wp_page_for_privacy_policy', $page_id );
+$with = array( 'policy_page' => $page_id );
+check( 'footer: valori ammessi', array( 'all', 'review', 'off' ) === array_map( function ( $v ) {
+	return fairconsent_sanitize( array( 'footer_links' => $v ) )['footer_links'];
+}, array( 'all', 'review', 'off' ) ) );
+check( 'footer: mancante o non valido vale all', 'all' === fairconsent_sanitize( array() )['footer_links'] && 'all' === fairconsent_sanitize( array( 'footer_links' => 'x' ) )['footer_links'] && 'all' === fairconsent_sanitize( array( 'footer_links' => array( 'off' ) ) )['footer_links'] );
+check( 'footer: siti gia attivi, tre link', 3 === substr_count( $footer( $with ), '<a ' ) );
+check( 'footer: all, tre link', 3 === substr_count( $footer( fairconsent_sanitize( array( 'footer_links' => 'all' ) + $with ) ), '<a ' ) );
+$html = $footer( fairconsent_sanitize( array( 'footer_links' => 'review' ) + $with ) );
+check( 'footer: review, solo le preferenze', 1 === substr_count( $html, '<a ' ) && false !== strpos( $html, 'data-fairconsent-open' ) );
+$revision = fairconsent_sync_revision();
+purge_due();
+check( 'footer: off, nessuna riga', '' === $footer( fairconsent_sanitize( array( 'footer_links' => 'off' ) + $with ) ) );
+check( 'footer: cache da svuotare, stessa revisione', purge_due() && fairconsent_sync_revision() === $revision );
+$text = function () {
+	preg_match( '/window\.fairconsent=(\{.*?\});\n/', fairconsent_head_scripts(), $m );
+	return json_decode( $m[1], true )['str']['text'];
+};
+check( 'banner: con off indica il pulsante', false !== strpos( $text(), fairconsent_strings( fairconsent_lang() )['change_off'] ) && false === strpos( $text(), fairconsent_strings( fairconsent_lang() )['review'] ) );
+$footer( array( 'footer_links' => 'review' ) );
+check( 'banner: altrimenti indica il link', false !== strpos( $text(), fairconsent_strings( fairconsent_lang() )['review'] ) );
+update_option( 'wp_page_for_privacy_policy', $privacy_id );
+$review = fairconsent_strings( fairconsent_lang() )['review'];
+check( 'shortcode senza testo', false !== strpos( do_shortcode( '[fairconsent_preferences]' ), ">$review</a>" ) );
+check( 'shortcode con testo', false !== strpos( do_shortcode( '[fairconsent_preferences text="Preferenze cookie"]' ), 'data-fairconsent-open>Preferenze cookie</a>' ) );
+check( 'shortcode: HTML protetto', false !== strpos( fairconsent_review_link( array( 'text' => '<img src=x onerror=1>"' ) ), '>&lt;img src=x onerror=1&gt;&quot;</a>' ) );
+delete_option( 'fairconsent_settings' );
+
 // Casella privacy nei moduli.
 $titles = function () {
 	$out = array();

@@ -171,6 +171,9 @@ function fairconsent_head_scripts(): string {
 		$settings = fairconsent_sanitize( (array) wp_unslash( $_GET['fairconsent_settings'] ?? array() ) + $settings );
 	}
 	$lang     = fairconsent_lang();
+	$str      = fairconsent_strings( $lang );
+	// Senza la riga in fondo il banner deve indicare il pulsante, che c'è sempre dopo la scelta.
+	$str['text'] .= ' ' . $str[ 'off' === $settings['footer_links'] ? 'change_off' : 'change' ];
 	$active   = fairconsent_active_services();
 	$services = array();
 	foreach ( fairconsent_services() as $key => $s ) {
@@ -197,7 +200,7 @@ function fairconsent_head_scripts(): string {
 		'policy'  => fairconsent_policy_url(),
 		'privacy' => get_privacy_policy_url(),
 		'box'     => fairconsent_adds_privacy_box(),
-		'str'     => fairconsent_strings( $lang ),
+		'str'     => $str,
 		'svc'     => $services,
 	);
 	$scripts = array( 'banner' );
@@ -256,17 +259,23 @@ function fairconsent_policy_url(): string {
 	return $id && 'publish' === get_post_status( $id ) ? (string) get_permalink( $id ) : '';
 }
 
-function fairconsent_review_link(): string {
-	return '<a href="#fairconsent" data-fairconsent-open>' . esc_html( fairconsent_strings( fairconsent_lang() )['review'] ) . '</a>';
+/** Anche shortcode: senza attributi WordPress passa una stringa vuota. */
+function fairconsent_review_link( $atts = array() ): string {
+	$text = shortcode_atts( array( 'text' => '' ), $atts )['text'];
+	return '<a href="#fairconsent" data-fairconsent-open>' . esc_html( '' === $text ? fairconsent_strings( fairconsent_lang() )['review'] : $text ) . '</a>';
 }
 
 function fairconsent_footer_links(): void {
+	$mode = fairconsent_settings()['footer_links'];
+	if ( 'off' === $mode ) {
+		return;
+	}
 	$str   = fairconsent_strings( fairconsent_lang() );
 	$links = array();
-	if ( fairconsent_policy_url() ) {
+	if ( 'review' !== $mode && fairconsent_policy_url() ) {
 		$links[] = '<a href="' . esc_url( fairconsent_policy_url() ) . '">' . esc_html( $str['policy'] ) . '</a>';
 	}
-	if ( get_privacy_policy_url() ) {
+	if ( 'review' !== $mode && get_privacy_policy_url() ) {
 		$links[] = '<a href="' . esc_url( get_privacy_policy_url() ) . '">' . esc_html( $str['privacy'] ) . '</a>';
 	}
 	$links[] = fairconsent_review_link();

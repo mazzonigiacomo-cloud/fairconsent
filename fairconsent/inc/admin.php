@@ -53,6 +53,7 @@ function fairconsent_sanitize( $in ): array {
 		'forms_retention' => min( 120, max( 1, absint( $in['forms_retention'] ?? 12 ) ) ),
 		'privacy_extra' => sanitize_textarea_field( $in['privacy_extra'] ?? '' ),
 		'privacy_box'   => 'off' === ( $in['privacy_box'] ?? '' ) ? 'off' : 'auto',
+		'footer_links'  => in_array( $in['footer_links'] ?? '', array( 'review', 'off' ), true ) ? $in['footer_links'] : 'all',
 		'show'          => 'always' === ( $in['show'] ?? '' ) ? 'always' : 'auto',
 		'colors'        => 'manual' === ( $in['colors'] ?? '' ) ? 'manual' : 'auto',
 		'accent'        => $color( 'accent', '#1f2937' ),
