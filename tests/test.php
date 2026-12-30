@@ -145,6 +145,8 @@ check( 'changelog in HTML', '<h3>1.0.0 - x</h3><ul><li>Uno &lt;b&gt;</li><li>Due
 $clean = fairconsent_sanitize( array( 'accent' => 'red;}', 'retention' => '1', 'categories' => array( 'ga4' => 'marketing', 'youtube' => 'external', 'x' => 'marketing' ) ) );
 check( 'impostazioni ripulite', '#1f2937' === $clean['accent'] && 6 === $clean['retention'] && array( 'ga4' => 'marketing' ) === $clean['categories'] );
 $policy = fairconsent_policy();
+check( 'tabelle con stile proprio, una volta sola', 1 === substr_count( $policy, '<style>' ) && substr_count( $policy, '<table' ) === substr_count( $policy, '<table class="fairconsent-table" role="table">' ) );
+check( 'tabelle: ogni cella ha la sua etichetta', substr_count( $policy, '<td' ) === substr_count( $policy, 'data-label="' ) );
 check( 'policy elenca i servizi attivi', false !== strpos( $policy, 'YouTube' ) && false === strpos( $policy, 'TikTok' ) );
 $privacy = fairconsent_privacy();
 check( 'privacy: commenti e servizi, niente negozio', false !== strpos( $privacy, 'Commenti' ) + strpos( $privacy, 'Comments' ) && false !== strpos( $privacy, 'YouTube' ) && ! isset( fairconsent_activities()['shop'] ) );

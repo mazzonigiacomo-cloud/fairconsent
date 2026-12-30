@@ -34,15 +34,37 @@ function fairconsent_rights_html( bool $it ): string {
 		: 'You can ask the controller for access to your data, rectification, erasure, restriction and portability, object to processing and withdraw consent at any time, without affecting prior processing (Arts. 15-22 GDPR). You can also lodge a complaint with your supervisory authority, which in Italy is the Garante per la protezione dei dati personali (garanteprivacy.it).' );
 }
 
+/**
+ * Stile delle tabelle: uguale con ogni tema, con i colori del testo della pagina.
+ * Sul telefono ogni riga diventa una scheda; i ruoli nell'HTML la fanno restare una tabella per i lettori di schermo.
+ */
+function fairconsent_table_css(): string {
+	$t = '.fairconsent-policy .fairconsent-table';
+	return "<style>$t{display:table;width:100%;table-layout:fixed;border-collapse:collapse;border:0;margin:16px 0 28px;font-size:15px;line-height:1.5}"
+		. "$t tr{background:none;border:0}"
+		. "$t th,$t td{padding:10px 14px;border:0;border-bottom:1px solid rgba(128,128,128,.35);background:none;color:inherit;font-size:inherit;text-align:left;vertical-align:top;white-space:normal;overflow-wrap:anywhere}"
+		. "$t thead th{background:rgba(128,128,128,.14);font-weight:600}"
+		. "$t th:first-child{width:36%}$t th:nth-child(2){width:26%}"
+		. "@media(max-width:600px){{$t},$t tbody,$t tr,$t td{display:block;width:auto}"
+		. "$t thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}"
+		. "$t tr{margin:0 0 12px;padding:10px 14px;border:1px solid rgba(128,128,128,.35);border-radius:6px}"
+		. "$t td{padding:3px 0;border:0}$t td::before{content:attr(data-label) ': ';font-weight:600}}</style>";
+}
+
 function fairconsent_policy(): string {
 	$it       = 'it' === fairconsent_lang();
 	$str      = fairconsent_strings( fairconsent_lang() );
 	$settings = fairconsent_settings();
 	$table    = function ( array $rows ) use ( $it ) {
 		$head = $it ? array( 'Cookie', 'Durata indicativa', 'Finalità' ) : array( 'Cookie', 'Indicative duration', 'Purpose' );
-		$html = '<table><thead><tr><th scope="col">' . implode( '</th><th scope="col">', $head ) . '</th></tr></thead><tbody>';
+		$cell = '<th scope="col" role="columnheader">';
+		$html = '<table class="fairconsent-table" role="table"><thead role="rowgroup"><tr role="row">' . $cell . implode( "</th>$cell", $head ) . '</th></tr></thead><tbody role="rowgroup">';
 		foreach ( $rows as $row ) {
-			$html .= '<tr><td>' . implode( '</td><td>', array_map( 'esc_html', $row ) ) . '</td></tr>';
+			$html .= '<tr role="row">';
+			foreach ( $row as $i => $text ) {
+				$html .= '<td role="cell" data-label="' . esc_attr( $head[ $i ] ) . '">' . esc_html( $text ) . '</td>';
+			}
+			$html .= '</tr>';
 		}
 		return $html . '</tbody></table>';
 	};
@@ -108,5 +130,5 @@ function fairconsent_policy(): string {
 	$html .= fairconsent_rights_html( $it );
 
 	$revisions = fairconsent_revisions();
-	return '<div class="fairconsent-policy">' . $html . fairconsent_p( ( $it ? 'Ultimo aggiornamento dei servizi: ' : 'Services last updated: ' ) . substr( end( $revisions )['date'], 0, 10 ) ) . '</div>';
+	return '<div class="fairconsent-policy">' . fairconsent_table_css() . $html . fairconsent_p( ( $it ? 'Ultimo aggiornamento dei servizi: ' : 'Services last updated: ' ) . substr( end( $revisions )['date'], 0, 10 ) ) . '</div>';
 }
