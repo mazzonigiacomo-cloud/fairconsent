@@ -1,5 +1,8 @@
 # Storico delle versioni
 
+## 2.3.1 - 2026-12-30
+- Il pulsante «Cookie» si può alzare dal CSS del sito con `--fairconsent-bottom`, per non coprire una barra fissa in basso.
+
 ## 2.3.0 - 2026-12-29
 - Ai moduli che non hanno una casella sulla privacy viene aggiunta «Ho letto la privacy policy», obbligatoria per inviare. Si può disattivare nella scheda Documenti.
 - La Panoramica elenca le pagine con moduli senza casella.
