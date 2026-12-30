@@ -15,6 +15,10 @@ add_action( 'the_content', function ( $c ) { return $c . '<h2>Moduli</h2>
 <form id="f-newsletter" class="prova"><div style="display:flex"><input type="email"><button type="submit">Iscriviti</button></div></form>
 <form id="f-pronto" class="prova"><textarea></textarea><input type="checkbox" id="ok"><label for="ok">Accetto il trattamento dei <b>dati personali</b></label><button>Invia</button></form>
 <div class="x-group">Rispettiamo la privacy<form id="f-altro" class="prova"><textarea></textarea><input type="checkbox"> Voglio essere richiamato<button>Invia</button></form></div>
+<form id="f-dati"><fieldset><legend>Preventivo</legend><label>Nome e cognome * <input name="nome"></label><label for="d-tel">Telefono (facoltativo)</label><input id="d-tel" name="input_text" type="tel"><input type="url" name="sito"><label>Budget indicativo: <select name="budget"><option>Mille</option></select></label>
+<div class="campo-group"><label>Servizi richiesti</label><label><input type="checkbox" name="s[]"> Sito</label><label><input type="checkbox" name="s[]"> SEO</label></div>
+<div aria-hidden="true"><label>Trappola<input name="esca" tabindex="-1"></label></div><textarea name="g-recaptcha-response"></textarea><input type="hidden" name="segreto" value="x"><input name="x1">
+<label><input type="checkbox" name="p"> Ho letto la privacy policy</label><button>Invia</button></fieldset></form>
 <form id="f-cerca" class="prova" role="search"><input type="search"><button>Cerca</button></form>
 <form id="f-accesso" class="prova"><input type="email"><input type="password"><button>Entra</button></form>
 <script>window.inviati = []; document.addEventListener("submit", function (e) { if (e.target.matches(".prova")) { e.preventDefault(); inviati.push(e.target.id); } });</script>

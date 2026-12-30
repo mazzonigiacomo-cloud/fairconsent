@@ -110,11 +110,30 @@ function fairconsent_create_privacy(): void {
 	exit;
 }
 
+/** Le prime cinque pagine e quante altre: un modulo nel footer sta in tutte. */
+function fairconsent_page_list( array $pages ): string {
+	return implode( ', ', array_slice( $pages, 0, 5 ) ) . ( count( $pages ) > 5 ? ' e altre ' . ( count( $pages ) - 5 ) : '' );
+}
+
+/** Pagine lette dalla scansione: home, pagine e ultimi contenuti di ogni tipo pubblico. */
+function fairconsent_scan_urls(): array {
+	$urls = array( home_url( '/' ) );
+	foreach ( get_post_types( array( 'public' => true, 'exclude_from_search' => false ) ) as $type ) {
+		if ( 'attachment' === $type ) {
+			continue;
+		}
+		$ids  = get_posts( array( 'post_type' => $type, 'post_status' => 'publish', 'has_password' => false, 'fields' => 'ids', 'numberposts' => 'page' === $type ? 60 : 10 ) );
+		$urls = array_merge( $urls, array_map( 'get_permalink', $ids ) );
+	}
+	return array_slice( array_values( array_unique( array_filter( $urls ) ) ), 0, 100 );
+}
+
 function fairconsent_reset_detected(): void {
 	fairconsent_admin_guard( 'fairconsent_reset_detected' );
 	delete_option( 'fairconsent_detected' );
 	delete_option( 'fairconsent_hosts' );
 	delete_option( 'fairconsent_forms' );
+	delete_option( 'fairconsent_fields' );
 	wp_safe_redirect( admin_url( 'options-general.php?page=fairconsent' ) );
 	exit;
 }
@@ -145,7 +164,7 @@ function fairconsent_warnings(): array {
 	}
 	$forms = array_keys( (array) get_option( 'fairconsent_forms', array() ) );
 	if ( $forms ) {
-		$pages = implode( ', ', array_slice( $forms, 0, 5 ) ) . ( count( $forms ) > 5 ? ' e altre ' . ( count( $forms ) - 5 ) : '' );
+		$pages = fairconsent_page_list( $forms );
 		$out[] = fairconsent_adds_privacy_box()
 			? array( 'note', 'Casella privacy aggiunta ai moduli', "Mancava nei moduli di: $pages. FairConsent la aggiunge da solo, ma la spunta non compare nei messaggi che ricevi: per averla anche lì inserisci la casella nel modulo.", 'documenti', '' )
 			: array( 'todo', 'Manca la casella privacy nei moduli', "Pagine: $pages. " . ( get_privacy_policy_url() ? 'Inseriscila nei moduli oppure scegli «Aggiungi dove manca» nella scheda Documenti.' : 'FairConsent può aggiungerla da solo, ma prima serve la privacy policy.' ), 'documenti', '' );
@@ -161,7 +180,7 @@ function fairconsent_warnings(): array {
 		$out[] = array( 'todo', 'AdSense richiede un altro banner', 'Google vuole un banner certificato (TCF) sui siti che ospitano i suoi annunci, e questo plugin non lo è.', 'servizi', '' );
 	}
 	if ( fairconsent_banner_hidden() ) {
-		$out[] = array( 'note', 'Il banner è nascosto ai visitatori', 'Finora nessun servizio rilevato richiede il consenso: non è un errore. Se il sito è nuovo, visita da amministratore le pagine principali. Per mostrarlo comunque scegli «Sempre».', 'banner', '' );
+		$out[] = array( 'note', 'Il banner è nascosto ai visitatori', 'Finora nessun servizio rilevato richiede il consenso: non è un errore. Se il sito è nuovo, premi «Scansiona il sito». Per mostrarlo comunque scegli «Sempre».', 'banner', '' );
 	}
 	if ( isset( $active['gtm'] ) ) {
 		$out[] = array( 'note', 'Tag Manager può contenere altri servizi', 'Non si possono rilevare da soli: segnali come presenti nella scheda Servizi.', 'servizi', '' );

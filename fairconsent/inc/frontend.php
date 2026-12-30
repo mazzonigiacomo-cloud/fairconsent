@@ -128,15 +128,30 @@ function fairconsent_remember_detected( array $found ): void {
 
 /** Pagine con moduli senza casella privacy: percorso => quanti moduli. Zero quando la pagina è a posto. */
 function fairconsent_remember_forms( string $path, int $count ): void {
+	fairconsent_remember_page( 'fairconsent_forms', $path, $count );
+}
+
+/** Dati chiesti dai moduli di una pagina: tipi noti (@email) oppure etichette dei campi. */
+function fairconsent_remember_fields( string $path, string $lang, array $items ): void {
+	$clean = array();
+	foreach ( array_filter( $items, 'is_string' ) as $item ) {
+		$clean[] = '@' === substr( $item, 0, 1 ) ? ( in_array( $item, FAIRCONSENT_FIELDS, true ) ? $item : '' ) : mb_substr( sanitize_text_field( $item ), 0, 80 );
+	}
+	$clean = array_slice( array_values( array_unique( array_filter( $clean ) ) ), 0, 40 );
+	fairconsent_remember_page( 'fairconsent_fields', $path, $clean ? array( 'lang' => 'it' === $lang ? 'it' : 'en', 'items' => $clean ) : array() );
+}
+
+/** Al massimo 100 pagine; un valore vuoto fa dimenticare la pagina. */
+function fairconsent_remember_page( string $option, string $path, $value ): void {
 	$path  = '/' === substr( $path, 0, 1 ) ? esc_url_raw( $path ) : '';
-	$known = (array) get_option( 'fairconsent_forms', array() );
+	$known = (array) get_option( $option, array() );
 	$new   = $known;
 	unset( $new[ $path ] );
-	if ( '' !== $path && $count && count( $new ) < 100 ) {
-		$new[ $path ] = $count;
+	if ( '' !== $path && $value && count( $new ) < 100 ) {
+		$new[ $path ] = $value;
 	}
 	if ( $new != $known ) { // L'ordine non conta.
-		update_option( 'fairconsent_forms', $new );
+		update_option( $option, $new );
 	}
 }
 
@@ -158,6 +173,7 @@ function fairconsent_receive_seen(): void {
 	}, $hosts ) );
 	if ( isset( $_POST['forms'], $_POST['path'] ) ) {
 		fairconsent_remember_forms( (string) wp_unslash( $_POST['path'] ), absint( $_POST['forms'] ) );
+		fairconsent_remember_fields( (string) wp_unslash( $_POST['path'] ), (string) ( $_POST['lang'] ?? '' ), (array) json_decode( (string) wp_unslash( $_POST['fields'] ?? '' ), true ) );
 	}
 	wp_send_json_success();
 }
@@ -206,7 +222,13 @@ function fairconsent_head_scripts(): string {
 	$scripts = array( 'banner' );
 	if ( $admin ) {
 		$config['nonce']   = wp_create_nonce( 'fairconsent_seen' );
-		$config['forms']   = (int) ( get_option( 'fairconsent_forms', array() )[ esc_url_raw( (string) strtok( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ), '?' ) ) ] ?? 0 );
+		$path              = esc_url_raw( (string) strtok( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ), '?' ) );
+		if ( ! get_option( 'permalink_structure' ) && is_singular() ) {
+			$path = '/?p=' . get_queried_object_id(); // Senza permalink ogni pagina ha lo stesso percorso.
+		}
+		$config['path']    = $path;
+		$config['forms']   = (int) ( get_option( 'fairconsent_forms', array() )[ $path ] ?? 0 );
+		$config['fields']  = get_option( 'fairconsent_fields', array() )[ $path ]['items'] ?? array();
 		$config['preview'] = $preview;
 		$config['auto']    = array( 'colors' => 'auto' === $settings['colors'], 'corners' => 'auto' === $settings['corners'] );
 		$config['site']    = get_option( 'fairconsent_site_colors', array() );

@@ -84,6 +84,68 @@
 	window.addEventListener( 'beforeunload', function ( e ) { if ( dirty ) e.preventDefault(); } );
 	window.addEventListener( 'hashchange', open );
 	window.addEventListener( 'resize', fit );
+
+	/* Scansione: apre le pagine nascoste e raccoglie ciò che banner.js vi trova. */
+	var scan = d.querySelector( '.fc-scan' );
+	var report = scan.querySelector( '[role=status]' );
+	/* Pagine e salvataggi passano dal server uno alla volta: due insieme si cancellerebbero i dati a vicenda. */
+	var line = Promise.resolve();
+	function inLine( job ) { return line = line.then( job, job ); }
+	function wait( ms ) { return new Promise( function ( r ) { setTimeout( r, ms ); } ); }
+
+	/* Vero se la pagina è stata letta e i dati salvati. */
+	async function read( url ) {
+		var page = d.createElement( 'iframe' ), listen;
+		/* Niente invii di moduli, finestre, avvisi o cambi di pagina. */
+		page.setAttribute( 'sandbox', 'allow-scripts allow-same-origin' );
+		page.name = 'fairconsent-scan';
+		page.inert = true;
+		page.style.cssText = 'position:fixed;top:0;left:0;width:1200px;height:900px;opacity:0;pointer-events:none;z-index:-1';
+		var answer = new Promise( function ( resolve ) {
+			listen = function ( e ) {
+				if ( e.source === page.contentWindow && e.data && typeof e.data.fairconsent === 'string' ) resolve( e.data.fairconsent );
+			};
+			window.addEventListener( 'message', listen );
+		} );
+		await inLine( function () {
+			var loaded = new Promise( function ( r ) { page.onload = r; } );
+			page.src = url;
+			d.body.append( page );
+			return Promise.race( [ loaded, wait( 20000 ) ] );
+		} );
+		var body = await Promise.race( [ answer, wait( 10000 ) ] );
+		window.removeEventListener( 'message', listen );
+		page.remove();
+		if ( ! body ) return body === '';
+		return inLine( function () {
+			return fetch( window.ajaxurl, { method: 'POST', credentials: 'same-origin', body: new URLSearchParams( body ) } ).then( function ( r ) { return r.ok; }, function () { return false; } );
+		} );
+	}
+	var start = scan.querySelector( 'button' );
+	start.disabled = false;
+	start.addEventListener( 'click', async function () {
+		var urls = JSON.parse( scan.dataset.urls ), next = 0, done = 0, failed = [];
+		this.disabled = true;
+		async function worker() {
+			while ( next < urls.length ) {
+				var url = urls[ next++ ];
+				if ( ! await read( url ) ) failed.push( url.replace( /^https?:\/\/[^/]+/, '' ) );
+				report.textContent = 'Pagine lette: ' + ++done + ' di ' + urls.length + '.';
+			}
+		}
+		report.textContent = 'Scansione avviata: ' + urls.length + ' pagine.';
+		await Promise.all( [ worker(), worker(), worker(), worker() ] );
+		var text = 'Scansione completata: ' + ( urls.length - failed.length ) + ' pagine lette su ' + urls.length + '.' + ( failed.length ? ' Pagine non lette, da visitare a mano: ' + failed.join( ', ' ) + '.' : '' );
+		if ( dirty ) {
+			report.textContent = text + ' Salva le modifiche per vedere i risultati.';
+			return;
+		}
+		sessionStorage.setItem( 'fairconsent_scan', text );
+		location.reload();
+	} );
+	report.textContent = sessionStorage.getItem( 'fairconsent_scan' ) || '';
+	sessionStorage.removeItem( 'fairconsent_scan' );
+
 	conditions();
 	open();
 } )( document );

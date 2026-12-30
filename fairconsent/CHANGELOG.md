@@ -1,5 +1,10 @@
 # Storico delle versioni
 
+## 2.3.4 - 2026-12-30
+- «Scansiona il sito», nella Panoramica, apre da solo le pagine e trova servizi, domini esterni e moduli da descrivere nelle policy.
+- La privacy policy automatica riconosce i moduli presenti nelle pagine, anche quelli di Bricks o del tema, ed elenca i dati che chiedono davvero. Si leggono solo le etichette dei campi, quando un amministratore visita la pagina.
+- Il link alle preferenze non fa più scorrere la pagina in alto nei siti con scorrimento morbido o page builder.
+
 ## 2.3.3 - 2026-12-30
 - Il pulsante «Cookie» diventa una piccola linguetta con il logo e i colori dei pulsanti del sito. Sta sul bordo sinistro, o destro se lo scegli in Banner > «Lato», a 96 px dal fondo, regolabili con `--fairconsent-bottom`.
 - Nuova opzione per la riga di link in fondo alla pagina: tutti i link, solo le preferenze oppure nessuna riga. Se non la tocchi, non cambia nulla.

@@ -7,7 +7,7 @@ Non garantisce da solo la conformità di un sito e non è un CMP certificato Goo
 ## Installazione
 1. Scarica `fairconsent.zip` dall'ultima release e caricalo in Plugin > Aggiungi.
 2. In Impostazioni > FairConsent completa i dati del titolare, crea cookie policy e privacy policy e controlla l'aspetto del banner.
-3. Visita da amministratore le pagine principali, così i servizi vengono rilevati. La cache dei plugin più diffusi si svuota da sola; quella di hosting o CDN va svuotata a mano.
+3. Premi «Scansiona il sito» nella Panoramica (o visita da amministratore le pagine principali), così vengono rilevati i servizi, i moduli e i dati che questi chiedono. La cache dei plugin più diffusi si svuota da sola; quella di hosting o CDN va svuotata a mano.
 4. Controlla gli avvisi nel pannello, valuta i domini esterni segnalati e togli eventuali altri banner.
 
 Shortcode: `[fairconsent_cookie_policy]`, `[fairconsent_privacy_policy]` e `[fairconsent_preferences]` (link per rivedere le scelte, con testo a scelta: `[fairconsent_preferences text="Preferenze cookie"]`). Nei page builder basta un link normale all'indirizzo `#fairconsent`.

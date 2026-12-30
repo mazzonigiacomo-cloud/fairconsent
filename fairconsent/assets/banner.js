@@ -294,29 +294,74 @@
 		});
 	}
 
-	d.addEventListener('click', function (e) {
+	/* Per primo e senza passare il clic agli altri: page builder e scorrimenti morbidi lo prendono per un'ancora e portano la pagina in alto. */
+	window.addEventListener('click', function (e) {
 		/* Nei page builder si può scrivere solo l'indirizzo: basta che finisca con #fairconsent. */
 		var link = e.target.closest && e.target.closest('[data-fairconsent-open],a[href$="#fairconsent"]');
 		if (link && (link.hasAttribute('data-fairconsent-open') || link.hostname === location.hostname)) {
 			e.preventDefault();
+			e.stopImmediatePropagation();
 			preferences();
 		}
-	});
+	}, true);
 
 	/* Moduli che raccolgono dati senza una casella sulla privacy. */
 	var DATA = 'input[type=email],input[type=tel],textarea';
 	var SKIP = '[role=search],#commentform,.woocommerce-checkout,.woocommerce-cart-form,.woocommerce-form,.cart,#wpadminbar form';
 	var BOX = '.fairconsent-privacy';
-	function lacking() {
+	function collecting() {
 		return Array.from(d.forms).filter(function (f) {
-			if (!f.querySelector(DATA) || f.matches(SKIP) || f.querySelector('input[type=password]')) return false;
-			return !Array.from(f.querySelectorAll('input[type=checkbox]')).some(function (i) {
-				if (i.closest(BOX)) return false;
-				var near = i.closest('label,p,li,[class*=field],[class*=group],[class*=acceptance]');
-				var text = Array.from(i.labels).concat(near && f !== near && f.contains(near) ? near : []).map(function (n) { return n.textContent; }).join(' ') + ' ' + (i.getAttribute('aria-label') || '');
-				return /privacy|informativa|dati personali|gdpr|personal data|data protection/i.test(text);
-			});
+			return f.querySelector(DATA) && !f.matches(SKIP) && !f.querySelector('input[type=password]');
 		});
+	}
+	function aboutPrivacy(i) {
+		var near = i.closest('label,p,li,[class*=field],[class*=group],[class*=acceptance]');
+		var text = Array.from(i.labels).concat(near && i.form !== near && i.form.contains(near) ? near : []).map(function (n) { return n.textContent; }).join(' ') + ' ' + (i.getAttribute('aria-label') || '');
+		return /privacy|informativa|dati personali|gdpr|personal data|data protection/i.test(text);
+	}
+	function lacking() {
+		return collecting().filter(function (f) {
+			return !Array.from(f.querySelectorAll('input[type=checkbox]')).some(function (i) { return !i.closest(BOX) && aboutPrivacy(i); });
+		});
+	}
+
+	/* Quali dati chiedono i moduli, per la privacy policy: solo il tipo o l'etichetta dei campi, mai il contenuto. */
+	function title(node) {
+		if (!node) return '';
+		var copy = node.cloneNode(true);
+		copy.querySelectorAll('input,select,textarea,button,script,style,svg').forEach(function (n) { n.remove(); });
+		return copy.textContent.replace(/\([^)]*\)/g, ' ').replace(/[*<>]/g, ' ').replace(/\s+/g, ' ').replace(/[\s:]+$/, '').trim().slice(0, 80);
+	}
+	function asks(i) {
+		var type = i.type;
+		if (/^(hidden|submit|button|image|reset)$/.test(type) || i.closest(BOX) || /captcha|honeypot|(^|_)hp(_|$)/i.test(i.name + ' ' + i.id + ' ' + i.className)) return [];
+		/* Trappole per lo spam; i menu a tendina invece possono essere nascosti da un componente grafico. */
+		if (i.tagName !== 'SELECT' && (i.tabIndex < 0 || i.closest('[aria-hidden=true]'))) return [];
+		var known = { email: '@email', tel: '@phone', url: '@url', file: '@file', textarea: '@message' }[type];
+		if (known) return [known];
+		var label = title(i.labels[0]) || title(d.getElementById(i.getAttribute('aria-labelledby'))) || (i.getAttribute('aria-label') || i.placeholder || '').trim().slice(0, 80);
+		if (type === 'checkbox' || type === 'radio') {
+			if (type === 'checkbox' && aboutPrivacy(i)) return [];
+			var group = i.closest('fieldset,[role=group],[role=radiogroup],[class*=group]');
+			var head = group && i.form.contains(group) && group !== i.form && (group.querySelector('legend') || Array.from(group.querySelectorAll('label')).find(function (l) { return !l.control; }));
+			return [title(head) || label || '@other'];
+		}
+		var name = i.name + ' ' + i.autocomplete, out = [];
+		if (/^e-?mail\b/i.test(label)) return ['@email'];
+		if (/^(telefono|cellulare|phone|mobile)\b/i.test(label)) return ['@phone'];
+		if (/^(il tuo |your )?(nome|name|first name|full name)( e cognome| completo)?$/i.test(label) || /first_?name|given-name|full_?name|your-name/i.test(name)) out.push('@name');
+		if (/cognome|surname|last name/i.test(label) || /last_?name|family-name/i.test(name)) out.push('@surname');
+		return out.length ? out : [label || '@other'];
+	}
+	function fields() {
+		var all = [];
+		collecting().forEach(function (f) {
+			var own = [].concat.apply([], Array.from(f.elements).filter(function (i) { return i.matches('input,select,textarea'); }).map(asks));
+			/* Solo email, ed eventualmente il nome: è un'iscrizione, non una richiesta. */
+			if (own.indexOf('@email') > -1 && own.every(function (x) { return /^@(email|name|surname)$/.test(x); })) own = ['@newsletter'];
+			all = all.concat(own);
+		});
+		return all.filter(function (x, n) { return all.indexOf(x) === n; }).slice(0, 40);
 	}
 	function boxes() {
 		if (!C.box) return;
@@ -371,8 +416,12 @@
 			if (!/^https?:$/.test(url.protocol) || (o[0] && o[0].tagName === 'LINK' && !/stylesheet/i.test(o[0].rel) && o[0].as !== 'style')) return '';
 			return url.hostname;
 		}).filter(function (h, i, all) { return h && h !== location.hostname && all.indexOf(h) === i; });
-		var forms = lacking().length;
-		if (found.length || hosts.length || forms !== C.forms) fetch(C.ajax, { method: 'POST', credentials: 'same-origin', body: new URLSearchParams({ action: 'fairconsent_seen', _wpnonce: C.nonce, found: found.join(','), hosts: hosts.join(','), forms: forms, path: location.pathname }) }).catch(function () {});
+		var forms = lacking().length, data = JSON.stringify(fields());
+		var fresh = found.length || hosts.length || forms !== C.forms || data !== JSON.stringify(C.fields);
+		var body = new URLSearchParams({ action: 'fairconsent_seen', _wpnonce: C.nonce, found: found.join(','), hosts: hosts.join(','), forms: forms, fields: data, lang: C.lang, path: C.path });
+		/* Durante la scansione salva il pannello, una pagina alla volta. */
+		if (w.name === 'fairconsent-scan' && w.parent !== w) w.parent.postMessage({ fairconsent: fresh ? body.toString() : '' }, new URL(C.ajax, location.href).origin);
+		else if (fresh) fetch(C.ajax, { method: 'POST', credentials: 'same-origin', body: body }).catch(function () {});
 	}, 4000);
 
 	if (!C.preview && pending()) send(pending(), true);

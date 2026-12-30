@@ -207,6 +207,22 @@ const scenarios = {
 	async linkPreferenze(b) {
 		const v = await visitor(b);
 		await v.click('Rifiuta');
+		/* Come Lenis e i page builder: ogni link con # fa scorrere la pagina, anche se il clic è annullato. */
+		await v.page.evaluate(() => {
+			document.body.style.minHeight = '5000px';
+			for (const t of [window, document]) t.addEventListener('click', (e) => { if (e.target.closest?.('a[href*="#"]')) scrollTo(0, 0); });
+			const a = document.createElement('a'); a.id = 'basso'; a.href = '#fairconsent'; a.textContent = 'Preferenze'; a.style.cssText = 'position:absolute;top:4500px';
+			a.addEventListener('click', () => scrollTo(0, 0));
+			document.body.append(a);
+			a.scrollIntoView();
+		});
+		const from = await v.page.evaluate(() => scrollY);
+		await v.page.click('#basso');
+		check('link in fondo: apre le preferenze', await v.dialog() === 1);
+		check('link in fondo: la pagina non scorre', from > 1000 && await v.page.evaluate(() => scrollY) === from, from);
+		await v.page.keyboard.press('Escape');
+		await until(async () => await v.fab() === 1);
+		await v.page.evaluate(() => document.getElementById('basso').remove());
 		for (const href of ['#fairconsent', `${URL_HOME}#fairconsent`]) {
 			await v.page.evaluate((h) => { const a = document.createElement('a'); a.id = 'mio'; a.href = h; a.innerHTML = '<span>Preferenze</span>'; document.body.prepend(a); }, href);
 			await v.page.click('#mio span');
@@ -248,7 +264,8 @@ const scenarios = {
 		await v.page.waitForURL('**/wp-admin/**', { waitUntil: 'commit' });
 		const seen = v.page.waitForResponse((r) => r.url().includes('admin-ajax') && (r.request().postData() || '').includes('fairconsent_seen'));
 		await v.page.goto(URL_HOME);
-		await seen;
+		const fields = JSON.parse(new URLSearchParams((await seen).request().postData()).get('fields') || '[]');
+		check('amministratore: campi dei moduli', [...fields].sort().join('|') === '@email|@message|@name|@newsletter|@other|@phone|@surname|@url|Budget indicativo|Servizi richiesti', fields);
 		await v.page.goto(base + 'wp-admin/options-general.php?page=fairconsent#fc-servizi');
 		const select = v.page.locator('select[name="fairconsent_settings[hosts][ignoto.example]"]');
 		check('amministratore: dominio nel pannello', await select.isVisible());
@@ -261,6 +278,8 @@ const scenarios = {
 		await v.page.goto(base + 'wp-admin/options-general.php?page=fairconsent#fc-panoramica');
 		check('amministratore: moduli segnalati', (await v.page.locator('.fc-list').innerText()).includes('Casella privacy aggiunta ai moduli'));
 		await v.page.goto(base + 'wp-admin/options-general.php?page=fairconsent#fc-documenti');
+		const found = await v.page.locator('.fc-row:has(#cc-act-forms) .fc-status').innerText();
+		check('amministratore: dati dei moduli nel pannello', found.includes('Budget indicativo') && found.includes('Inclusa'), found);
 		await v.page.selectOption('[name="fairconsent_settings[privacy_box]"]', 'off');
 		await v.click('Salva modifiche');
 		await v.page.waitForLoadState();
@@ -282,6 +301,27 @@ const scenarios = {
 			check(`footer ${value}: scelta modificabile`, (await f.choice())?.length === 3 && await f.fab() === 1);
 		}
 		check('amministratore: casella disattivabile', await n.page.locator('.fairconsent-privacy').count() === 0);
+		// Azzera tutto, poi la scansione deve ritrovarlo da sola. Una pagina non risponde.
+		await v.page.goto(base + 'wp-admin/options-general.php?page=fairconsent#fc-servizi');
+		await v.page.locator('button[form=fairconsent_reset_detected]').click();
+		await v.page.waitForURL((u) => !u.href.includes('admin-post'));
+		await v.page.goto(base + 'wp-admin/options-general.php?page=fairconsent#fc-panoramica');
+		await v.page.reload();
+		const facts = () => v.page.locator('.fc-facts').innerText();
+		check('scansione: prima, nessun modulo', (await facts()).includes('Nessuno trovato'), await facts());
+		await v.page.route('**/sample-page/', (r) => r.fulfill({ contentType: 'text/html', body: 'vuota' }));
+		let sentForms = 0;
+		v.page.on('request', (r) => { if (r.isNavigationRequest() && r.method() === 'POST') sentForms++; });
+		await v.click('Scansiona il sito');
+		await v.page.locator('.fc-scan [role=status]', { hasText: 'Scansione completata' }).waitFor({ timeout: 60000 });
+		const result = await v.page.locator('.fc-scan [role=status]').innerText();
+		check('scansione: esito con la pagina non letta', /non lett/.test(result) && result.includes('/sample-page/') && /3 pagine lette su 4/.test(result), result);
+		check('scansione: servizi e moduli trovati', /Google Analytics/.test(await facts()) && /YouTube/.test(await facts()) && !(await facts()).includes('Nessuno trovato'), await facts());
+		check('scansione: nessun modulo inviato', sentForms === 0, sentForms);
+		await v.page.goto(base + 'wp-admin/options-general.php?page=fairconsent#fc-documenti');
+		check('scansione: dati per la privacy policy', (await v.page.locator('.fc-row:has(#cc-act-forms) .fc-status').innerText()).includes('Budget indicativo'));
+		await v.page.goto(base + 'wp-admin/options-general.php?page=fairconsent#fc-servizi');
+		check('scansione: domini trovati', await v.page.locator('select[name="fairconsent_settings[hosts][testo.example]"]').count() === 1);
 	},
 };
 

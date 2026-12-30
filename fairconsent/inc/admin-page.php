@@ -89,6 +89,7 @@ function fairconsent_admin_page(): void {
 
 function fairconsent_tab_overview( array $warnings, int $todo ): void {
 	$services = fairconsent_active_services();
+	$forms    = (array) get_option( 'fairconsent_fields', array() );
 	$date     = wp_date( 'j F Y', strtotime( FAIRCONSENT_LAW_CHECKED ) );
 	$link     = function ( $url ) {
 		return $url ? '<a href="' . esc_url( $url ) . '">Pubblicata</a>' : 'Da creare';
@@ -96,6 +97,7 @@ function fairconsent_tab_overview( array $warnings, int $todo ): void {
 	$facts    = array(
 		'Banner'                  => fairconsent_banner_hidden() ? 'Nascosto, nessun consenso da chiedere' : 'Visibile alla prima visita',
 		'Servizi sul sito'        => $services ? esc_html( implode( ', ', wp_list_pluck( $services, 'name' ) ) ) : 'Nessuno rilevato',
+		'Moduli sul sito'         => $forms ? esc_html( fairconsent_page_list( array_keys( $forms ) ) ) : 'Nessuno trovato',
 		'Cookie policy'           => $link( fairconsent_policy_url() ),
 		'Privacy policy'          => $link( get_privacy_policy_url() ),
 		'Revisione del consenso'  => (string) fairconsent_sync_revision(),
@@ -106,6 +108,11 @@ function fairconsent_tab_overview( array $warnings, int $todo ): void {
 	?>
 	<section data-tab="panoramica" class="fc-overview">
 		<div>
+			<div class="fc-scan" data-urls="<?php echo esc_attr( wp_json_encode( fairconsent_scan_urls() ) ); ?>">
+				<button type="button" class="button button-primary" disabled>Scansiona il sito</button>
+				<p class="fc-help">Apre da sola la home, le pagine e gli ultimi contenuti, e cerca servizi, domini esterni e moduli da descrivere nelle policy. Non invia moduli. Tieni aperta questa scheda fino alla fine.</p>
+				<p role="status"></p>
+			</div>
 			<h2><?php echo esc_html( $todo ? ( 1 === $todo ? 'Una cosa da completare' : "$todo cose da completare" ) : 'La configurazione è completa' ); ?></h2>
 			<?php if ( ! $warnings ) : ?>
 				<p>Non c'è nulla da segnalare. Ricontrolla qui quando aggiungi al sito un nuovo servizio.</p>
@@ -213,7 +220,7 @@ function fairconsent_tab_services(): void {
 	?>
 	<section data-tab="servizi">
 		<h2>Servizi</h2>
-		<p>I servizi si rilevano da soli quando una pagina viene visitata. Dopo l'installazione visita da amministratore le pagine principali: così si trovano anche video e mappe caricati dai page builder.</p>
+		<p>I servizi si rilevano da soli quando una pagina viene visitata. Dopo l'installazione premi «Scansiona il sito» nella Panoramica: così si trovano anche video e mappe caricati dai page builder.</p>
 		<h3>Presenti sul sito</h3>
 		<?php
 		if ( $present ) {
@@ -264,10 +271,13 @@ function fairconsent_tab_documents(): void {
 		<h3>Moduli del sito</h3>
 		<?php fairconsent_choose( 'privacy_box', 'Casella «Ho letto la privacy policy»', array( 'auto' => 'Aggiungi dove manca', 'off' => 'Segnala soltanto' ), 'Obbligatoria per inviare. Riguarda i moduli con email, telefono o messaggio, esclusi commenti, accesso e acquisto. È una presa visione, non un consenso: per newsletter e marketing serve una casella a parte.' ); ?>
 		<h3>Attività descritte nella privacy policy</h3>
-		<p>Correggi ciò che non si può rilevare, per esempio un modulo creato con il tema.</p>
+		<p>I moduli e i dati che chiedono si riconoscono con «Scansiona il sito», nella Panoramica, o quando visiti da amministratore le pagine che li contengono: si leggono le etichette dei campi, mai ciò che viene scritto. Correggi qui ciò che non si può rilevare.</p>
 		<?php
 		foreach ( FAIRCONSENT_ACTIVITIES as $key => $label ) {
 			$status = isset( $activities[ $key ] ) ? trim( 'Inclusa. ' . implode( ', ', $activities[ $key ]['tools'] ) ) : 'Non inclusa.';
+			if ( isset( $activities[ $key ]['data'] ) ) {
+				$status .= ' Dati trovati: ' . fairconsent_fields_text( $activities[ $key ]['data'], true );
+			}
 			fairconsent_row( "cc-act-$key", $label, sprintf( '<select id="cc-act-%1$s" name="fairconsent_settings[activities][%1$s]">%2$s</select> <span class="fc-status">%3$s</span>', esc_attr( $key ), fairconsent_options( array( '' => 'Automatico', 'yes' => 'Presente', 'no' => 'Assente' ), $s['activities'][ $key ] ?? '' ), esc_html( $status ) ) );
 		}
 		fairconsent_field( 'hosting', 'Fornitore di hosting' );

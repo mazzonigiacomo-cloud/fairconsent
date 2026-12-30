@@ -64,6 +64,56 @@ const FAIRCONSENT_ACTIVITIES = array(
 	'security'   => 'Sicurezza e antispam',
 );
 
+/** Tipi di campo riconosciuti nei moduli; gli altri si citano con la loro etichetta. */
+const FAIRCONSENT_FIELDS = array( '@name', '@surname', '@email', '@phone', '@message', '@url', '@file', '@other', '@newsletter' );
+
+/** Dati chiesti dai moduli di tutte le pagine: tipi noti ed etichette divise per lingua. */
+function fairconsent_form_data(): array {
+	$pages = (array) get_option( 'fairconsent_fields', array() );
+	$data  = array( 'types' => array(), 'labels' => array() );
+	foreach ( $pages as $page ) {
+		foreach ( $page['items'] as $item ) {
+			if ( '@' === $item[0] ) {
+				$data['types'][] = $item;
+			} else {
+				$data['labels'][ $page['lang'] ][] = $item;
+			}
+		}
+	}
+	// In ordine fisso: la data della policy cambia solo se cambiano i dati.
+	$data['types'] = array_values( array_intersect( FAIRCONSENT_FIELDS, $data['types'] ) );
+	foreach ( $data['labels'] as $lang => $labels ) {
+		$labels = array_unique( $labels );
+		sort( $labels );
+		$data['labels'][ $lang ] = $labels;
+	}
+	ksort( $data['labels'] );
+	return $data;
+}
+
+function fairconsent_fields_text( array $data, bool $it ): string {
+	$names = array_combine( FAIRCONSENT_FIELDS, $it
+		? array( 'nome', 'cognome', 'email', 'telefono', 'contenuto del messaggio', 'indirizzo del sito web', 'file allegati', 'altre informazioni chieste nel modulo', '' )
+		: array( 'name', 'surname', 'email', 'phone', 'content of your message', 'website address', 'attached files', 'other information requested in the form', '' ) );
+	$labels = $data['labels'][ $it ? 'it' : 'en' ] ?? array();
+	$types  = $data['types'];
+	// Etichette solo nell'altra lingua: si dice che ci sono, senza citarle.
+	if ( ! $labels && $data['labels'] && ! in_array( '@other', $types, true ) ) {
+		$types[] = '@other';
+	}
+	$text = ucfirst( implode( ', ', array_filter( array_intersect_key( $names, array_flip( $types ) ) ) ) );
+	$text = $text ? "$text." : '';
+	if ( $labels ) {
+		$quoted = implode( ', ', array_map( function ( $label ) use ( $it ) {
+			return $it ? "«{$label}»" : "“{$label}”";
+		}, $labels ) );
+		$text  .= $it
+			? ( $text ? ' Inoltre le' : 'Le' ) . " informazioni che indichi in: $quoted."
+			: ( $text ? ' Also the' : 'The' ) . " information you enter in: $quoted.";
+	}
+	return $text;
+}
+
 /**
  * Attività di trattamento presenti sul sito: attività => array( strumenti, destinatari ).
  * La scelta nel pannello (yes/no) prevale sul rilevamento.
@@ -84,6 +134,13 @@ function fairconsent_activities(): array {
 	if ( get_option( 'users_can_register' ) || isset( $found['shop'] ) ) {
 		$found['accounts'] = array( 'tools' => array( 'WordPress' ), 'providers' => array() );
 	}
+	$data = fairconsent_form_data();
+	if ( $data['labels'] || array_diff( $data['types'], array( '@newsletter' ) ) ) {
+		$found['forms'] = ( $found['forms'] ?? array() ) + array( 'tools' => array(), 'providers' => array(), 'data' => $data );
+	}
+	if ( in_array( '@newsletter', $data['types'], true ) ) {
+		$found['newsletter'] = ( $found['newsletter'] ?? array() ) + array( 'tools' => array(), 'providers' => array() );
+	}
 	$choices = fairconsent_settings()['activities'];
 	$out     = array();
 	foreach ( array_keys( FAIRCONSENT_ACTIVITIES ) as $key ) {
@@ -94,7 +151,7 @@ function fairconsent_activities(): array {
 		$out[ $key ] = array(
 			'tools'     => array_values( array_unique( $found[ $key ]['tools'] ?? array() ) ),
 			'providers' => array_values( array_unique( array_filter( $found[ $key ]['providers'] ?? array() ) ) ),
-		);
+		) + array_intersect_key( $found[ $key ] ?? array(), array( 'data' => 1 ) );
 	}
 	return $out;
 }
@@ -137,6 +194,9 @@ function fairconsent_privacy(): string {
 	$html .= fairconsent_h( $it ? 'Quali dati trattiamo e perché' : 'What data we process and why' );
 	foreach ( $activities as $key => $activity ) {
 		$text  = $texts[ $key ];
+		if ( isset( $activity['data'] ) ) {
+			$text[1] = fairconsent_fields_text( $activity['data'], $it );
+		}
 		$html .= '<h3>' . esc_html( array_shift( $text ) ) . '</h3><ul>';
 		foreach ( $text as $i => $line ) {
 			$html .= '<li><strong>' . esc_html( $labels[ $i ] ) . ':</strong> ' . esc_html( $line ) . '</li>';

@@ -206,6 +206,49 @@ check( 'avvisi: dominio e Google Fonts', false !== strpos( $titles, 'Un dominio 
 update_option( 'fairconsent_settings', fairconsent_sanitize( array( 'hosts' => array( 'js.y.it' => 'necessary' ) ) ) );
 check( 'dominio valutato: nessun avviso', false === strpos( implode( '|', array_column( fairconsent_warnings(), 1 ) ), 'js.y.it' ) && array() === fairconsent_pending_hosts() );
 
+// Moduli trovati nelle pagine e dati che chiedono.
+delete_option( 'fairconsent_fields' );
+delete_option( 'fairconsent_settings' );
+check( 'moduli: nessuno trovato, attivita assente', ! isset( fairconsent_activities()['forms'] ) );
+purge_due();
+fairconsent_remember_fields( '/preventivo/', 'it', array( '@email', '@name', 'Budget indicativo', '@finto', '<b>Tempi</b>', array( 'x' ), '@name' ) );
+check( 'moduli: campi ripuliti', array( '/preventivo/' => array( 'lang' => 'it', 'items' => array( '@email', '@name', 'Budget indicativo', 'Tempi' ) ) ) === get_option( 'fairconsent_fields' ) );
+check( 'moduli: cache da svuotare', purge_due() );
+fairconsent_remember_fields( '/preventivo/', 'it', array( '@email', '@name', 'Budget indicativo', 'Tempi' ) );
+check( 'moduli: nulla di nuovo, cache intatta', ! purge_due() );
+$data = fairconsent_activities()['forms']['data'];
+check( 'moduli: dati reali in italiano', 'Nome, email. Inoltre le informazioni che indichi in: «Budget indicativo», «Tempi».' === fairconsent_fields_text( $data, true ) );
+check( 'moduli: in inglese niente etichette italiane', 'Name, email, other information requested in the form.' === fairconsent_fields_text( $data, false ) );
+check( 'moduli: dati nella privacy policy', false !== strpos( fairconsent_privacy(), esc_html( fairconsent_fields_text( $data, 'it' === fairconsent_lang() ) ) ) );
+update_option( 'fairconsent_privacy', array( 'hash' => get_option( 'fairconsent_privacy' )['hash'], 'date' => '2026-01-01' ) );
+fairconsent_remember_fields( '/a/', 'it', array( '@email' ) );
+fairconsent_remember_fields( '/preventivo/', 'it', array( 'Budget indicativo', 'Tempi', '@name', '@email' ) );
+check( 'moduli: stessi dati, stessa data', false !== strpos( fairconsent_privacy(), '2026-01-01' ) );
+fairconsent_remember_fields( '/a/', 'it', array( '@phone' ) );
+check( 'moduli: dato nuovo, data nuova', false === strpos( fairconsent_privacy(), '2026-01-01' ) );
+update_option( 'fairconsent_settings', array( 'activities' => array( 'forms' => 'no' ) ) );
+check( 'moduli: la scelta del pannello prevale', ! isset( fairconsent_activities()['forms'] ) );
+delete_option( 'fairconsent_settings' );
+fairconsent_remember_fields( '/a/', 'it', array( '@newsletter' ) );
+fairconsent_remember_fields( '/preventivo/', 'it', array() );
+check( 'moduli: solo iscrizione, solo newsletter', isset( fairconsent_activities()['newsletter'] ) && ! isset( fairconsent_activities()['forms'] ) );
+fairconsent_remember_fields( '/a/', 'it', array() );
+update_option( 'fairconsent_settings', array( 'activities' => array( 'forms' => 'yes' ) ) );
+check( 'moduli: senza dati resta il testo generico', (bool) preg_match( '/contenuto del messaggio che scrivi|content of your message/', fairconsent_privacy() ) );
+delete_option( 'fairconsent_settings' );
+delete_option( 'fairconsent_fields' );
+
+// Pagine della scansione.
+$scan = array(
+	'si'    => wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Si' ) ),
+	'bozza' => wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'draft', 'post_title' => 'Bozza' ) ),
+	'pass'  => wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Pass', 'post_password' => 'x' ) ),
+);
+$urls = fairconsent_scan_urls();
+check( 'scansione: home per prima, nessun doppione', home_url( '/' ) === $urls[0] && $urls === array_values( array_unique( $urls ) ) );
+check( 'scansione: solo contenuti pubblici', in_array( get_permalink( $scan['si'] ), $urls, true ) && ! in_array( get_permalink( $scan['bozza'] ), $urls, true ) && ! in_array( get_permalink( $scan['pass'] ), $urls, true ) );
+array_map( 'wp_delete_post', $scan, array( true, true, true ) );
+
 // Riga di link in fondo alla pagina.
 $footer = function ( array $in ) {
 	update_option( 'fairconsent_settings', $in );
