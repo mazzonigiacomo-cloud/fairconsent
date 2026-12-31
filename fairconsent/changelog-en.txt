@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.4.1 - 2026-12-31
+- Visitors who reject right after accepting no longer get their old choice back when the browser blocks site storage and the server answers late.
+
 ## 2.4.0 - 2026-12-31
 - When a visitor withdraws consent, data that services store in the browser outside cookies, such as Microsoft Clarity's, is removed too.
 - The cookie policy also lists this data and how long it lasts.

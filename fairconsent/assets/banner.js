@@ -182,6 +182,7 @@
 		} catch (e) {}
 		return null;
 	}
+	/* Con retry il server registra la scelta senza scrivere il cookie. */
 	function send(body, retry) {
 		return fetch(C.ajax, { method: 'POST', body: new URLSearchParams(body + (retry ? '&retry=1' : '')), credentials: 'same-origin', keepalive: true }).then(function (r) {
 			/* 400: scelta non valida, ritentare non serve. */
@@ -204,7 +205,8 @@
 
 		var body = new URLSearchParams({ action: 'fairconsent_consent', id: id, rev: C.rev, choice: action, categories: categories.join(','), lang: C.lang, version: C.version, t: time }).toString();
 		pending(body);
-		var sent = send(body);
+		/* Senza localStorage non si riconosce una risposta in ritardo, che rimetterebbe una scelta superata: basta il cookie scritto qui. */
+		var sent = send(body, C.unstored);
 
 		C.signal('update');
 		if (before.some(function (c) { return categories.indexOf(c) < 0; })) {

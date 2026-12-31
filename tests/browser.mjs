@@ -1,6 +1,7 @@
 // Prova banner e blocco in Chrome, su un WordPress temporaneo con i servizi finti di demo.php.
 // Uso: npm install, poi npm run test:browser
 import { execFileSync, spawn } from 'node:child_process';
+import { createServer } from 'node:http';
 import { chromium } from 'playwright-core';
 
 // Cartella del plugin da provare: per la Lite, dist-lite/fairconsent.
@@ -39,8 +40,12 @@ async function visitor(browser) {
 	const v = { requests: [], ajax: null };
 	await context.route((url) => url.hostname !== '127.0.0.1', (route) => {
 		v.requests.push(route.request().url());
+		const url = route.request().url();
+		let body = '';
 		// Come il vero Clarity: riusa la chiave se c'è già.
-		const body = route.request().url().includes('clarity.ms/tag') ? "try { sessionStorage.setItem('_cltk', sessionStorage.getItem('_cltk') || Math.random().toString(36)); } catch (e) {}" : '';
+		if (url.includes('clarity.ms/tag')) body = "try { sessionStorage.setItem('_cltk', sessionStorage.getItem('_cltk') || Math.random().toString(36)); } catch (e) {}";
+		// Il tag Google annota i segnali di consenso che trova quando parte.
+		if (url.includes('gtag/js')) body = "window.alTag = Array.from(window.dataLayer || [], function (a) { return a[0] + ' ' + a[1]; }).join();";
 		return route.fulfill({ status: 200, contentType: route.request().resourceType() === 'document' ? 'text/html' : 'text/javascript', body });
 	});
 	await context.route('**/admin-ajax.php', (route) => {
@@ -138,6 +143,49 @@ const scenarios = {
 		check('archivi: dati sconosciuti intatti', now.mio === '1' && now.mia === '1', now);
 		check('archivi: scelta di FairConsent rimasta', JSON.parse(now.fairconsent_choice || 'null')?.c.length === 0 && (await v.choice())?.length === 0, now);
 	},
+	async consentMode(b) {
+		const v = await visitor(b);
+		const p = v.page;
+		// gtag legge solo oggetti arguments: un array normale verrebbe ignorato.
+		const signals = () => p.evaluate(() => Array.from(window.dataLayer).filter((a) => a[0] === 'consent').map((a) => [Object.prototype.toString.call(a), a[1], a[2]]));
+		const signal = (command, ads, stat, ext) => {
+			const [a, s, e] = [ads, stat, ext].map((x) => (x ? 'granted' : 'denied'));
+			return ['[object Arguments]', command, { ad_storage: a, ad_user_data: a, ad_personalization: a, analytics_storage: s, functionality_storage: e, personalization_storage: e, security_storage: 'granted' }];
+		};
+		const same = (name, got, want) => check(`consent mode: ${name}`, JSON.stringify(got) === JSON.stringify(want), got);
+		const atTag = () => p.evaluate(() => window.alTag);
+		// L'invio lento rimanda la ricarica: si legge il segnale partito dalla pagina in cui si revoca.
+		v.ajax = async (route) => { await new Promise((r) => setTimeout(r, 1000)); await route.continue().catch(() => {}); };
+		const change = async (boxes, button) => {
+			await p.getByRole('button', { name: 'Rivedi le tue scelte sui cookie' }).click();
+			for (const [name, on] of Object.entries(boxes)) await p.getByRole('checkbox', { name }).setChecked(on);
+			v.requests.length = 0;
+			const load = p.waitForEvent('load');
+			await v.click(button);
+			const last = (await signals()).pop();
+			await load;
+			await p.waitForTimeout(500);
+			return last;
+		};
+
+		same('prima della scelta tutto negato', await signals(), [signal('default', 0, 0, 0)]);
+		check('consent mode: prima della scelta tag fermo', !v.asked('googletagmanager.com'), v.requests);
+		await v.click('Accetta');
+		same('accetta concede tutto', await signals(), [signal('default', 0, 0, 0), signal('update', 1, 1, 1)]);
+		check('consent mode: segnali prima del tag', await until(async () => await atTag() === 'consent default,consent update'), await atTag());
+		await v.open();
+		same('alla visita dopo vale la scelta', await signals(), [signal('default', 1, 1, 1)]);
+		check('consent mode: alla visita dopo segnale prima del tag', await until(async () => await atTag() === 'consent default'), await atTag());
+
+		same('solo statistiche, aggiornamento', await change({ 'Contenuti esterni': false, Marketing: false }, 'Salva le scelte'), signal('update', 0, 1, 0));
+		same('solo statistiche, dopo la ricarica', await signals(), [signal('default', 0, 1, 0)]);
+		check('consent mode: solo statistiche, tag attivo', await until(() => v.asked('googletagmanager.com')), v.requests);
+		same('solo marketing, aggiornamento', await change({ Statistiche: false, Marketing: true }, 'Salva le scelte'), signal('update', 1, 0, 0));
+		same('solo marketing, dopo la ricarica', await signals(), [signal('default', 1, 0, 0)]);
+		same('rifiuta tutto, aggiornamento', await change({}, 'Rifiuta tutto'), signal('update', 0, 0, 0));
+		same('rifiuta tutto, dopo la ricarica', await signals(), [signal('default', 0, 0, 0)]);
+		check('consent mode: rifiuta tutto, tag fermo', !v.asked('googletagmanager.com'), v.requests);
+	},
 	async revocaRegolaLarga(b) {
 		const v = await visitor(b);
 		await v.click('Accetta');
@@ -154,13 +202,55 @@ const scenarios = {
 		});
 		await v.open();
 		check('archivi bloccati: accesso negato', await v.page.evaluate(() => { try { return !window.sessionStorage; } catch (e) { return true; } }));
-		await v.click('Accetta');
+		// Qui si prova solo la pulizia; la risposta in ritardo è in archiviBloccatiRitardo.
+		await Promise.all([v.page.waitForResponse('**/admin-ajax.php'), v.click('Accetta')]);
 		await until(() => SERVICES.every(v.asked));
 		await v.page.getByRole('button', { name: 'Rivedi le tue scelte sui cookie' }).click();
 		await Promise.all([v.page.waitForEvent('load'), v.click('Rifiuta tutto')]);
 		await v.page.waitForTimeout(500);
 		const names = await v.page.evaluate(() => document.cookie);
 		check('archivi bloccati: revoca conclusa', (await v.choice())?.length === 0 && !names.includes('_ga='), names);
+	},
+	async archiviBloccatiRitardo(b) {
+		const v = await visitor(b);
+		await v.page.addInitScript(() => {
+			for (const name of ['localStorage', 'sessionStorage']) Object.defineProperty(window, name, { get() { throw new DOMException('bloccato', 'SecurityError'); } });
+		});
+		await v.open();
+		// Un server intermedio trattiene la risposta: una risposta simulata da Playwright scriverebbe il cookie anche se annullata.
+		let release, done, proof = false;
+		const revoked = new Promise((r) => { release = r; });
+		const answered = new Promise((r) => { done = r; });
+		const proxy = createServer(async (req, res) => {
+			let data = '';
+			for await (const part of req) data += part;
+			const body = new URLSearchParams(data);
+			const r = await fetch(`http://127.0.0.1:${PORT}/wp-admin/admin-ajax.php`, { method: 'POST', body });
+			const cookies = r.headers.getSetCookie();
+			if (body.get('choice') === 'accept_all') {
+				proof = r.ok;
+				await revoked;
+				res.on('close', done);
+			} else {
+				release();
+				await answered;
+				await new Promise((ok) => setTimeout(ok, 300));
+				cookies.length = 0; // Conta solo il cookie scritto dal browser.
+			}
+			res.writeHead(r.status, { 'set-cookie': cookies }).end(await r.text());
+		});
+		await new Promise((r) => proxy.listen(0, '127.0.0.1', r));
+		v.ajax = (route) => route.continue({ url: `http://127.0.0.1:${proxy.address().port}/` });
+		await v.click('Accetta');
+		await until(() => SERVICES.every(v.asked));
+		await v.page.getByRole('button', { name: 'Rivedi le tue scelte sui cookie' }).click();
+		await Promise.all([v.page.waitForEvent('load'), v.click('Rifiuta tutto')]);
+		await v.page.waitForTimeout(500);
+		check('archivi bloccati, risposta in ritardo: vale la revoca', (await v.choice())?.length === 0, await v.choice());
+		check('archivi bloccati, risposta in ritardo: accettazione comunque registrata', proof);
+		await v.open();
+		check('archivi bloccati, risposta in ritardo: servizi fermi', !SERVICES.some(v.asked), v.requests);
+		proxy.close();
 	},
 	async registro(b) {
 		const v = await visitor(b);

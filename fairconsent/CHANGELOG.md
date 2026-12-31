@@ -1,5 +1,8 @@
 # Storico delle versioni
 
+## 2.4.1 - 2026-12-31
+- Chi rifiuta subito dopo aver accettato non si ritrova più la vecchia scelta, anche se il browser blocca l'archivio dei siti e il server risponde in ritardo.
+
 ## 2.4.0 - 2026-12-31
 - Il pannello è anche in inglese e si può tradurre in altre lingue. Con WordPress in italiano resta in italiano.
 - Quando un visitatore revoca il consenso, spariscono anche i dati che i servizi salvano nel browser fuori dai cookie, come quello di Microsoft Clarity.

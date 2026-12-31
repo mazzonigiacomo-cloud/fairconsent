@@ -8,7 +8,7 @@
 
 	C.write = function (o) {
 		d.cookie = C.cookie + '=' + encodeURIComponent(JSON.stringify(o)) + ';path=/;max-age=' + C.days * 86400 + ';SameSite=Lax' + (location.protocol === 'https:' ? ';Secure' : '');
-		try { localStorage.setItem('fairconsent_choice', JSON.stringify(o)); } catch (e) {}
+		try { localStorage.setItem('fairconsent_choice', JSON.stringify(o)); } catch (e) { C.unstored = true; }
 	};
 	/* Una risposta lenta del server può rimettere il cookie di una scelta superata: vale la più recente. */
 	function newer(o) {
