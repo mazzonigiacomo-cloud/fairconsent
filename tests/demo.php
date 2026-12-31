@@ -19,6 +19,7 @@ add_action( 'the_content', function ( $c ) { return $c . '<h2>Moduli</h2>
 <div class="campo-group"><label>Servizi richiesti</label><label><input type="checkbox" name="s[]"> Sito</label><label><input type="checkbox" name="s[]"> SEO</label></div>
 <div aria-hidden="true"><label>Trappola<input name="esca" tabindex="-1"></label></div><textarea name="g-recaptcha-response"></textarea><input type="hidden" name="segreto" value="x"><input name="x1">
 <label><input type="checkbox" name="p"> Ho letto la privacy policy</label><button>Invia</button></fieldset></form>
+<form id="f-segnaposto"><textarea></textarea><input name="s1" placeholder="Inserisci il tuo nome"><input name="s2" placeholder="Inserisci la tua email"><input name="s3" placeholder="Inserisci il tuo numero di telefono"><input name="s4" placeholder="Inserisci il tuo messaggio..."><input name="s5" placeholder="Inserisci la tua città *"><input name="s6" placeholder="Enter your name"><input type="checkbox" aria-label="Privacy"><button>Invia</button></form>
 <form id="f-cerca" class="prova" role="search"><input type="search"><button>Cerca</button></form>
 <form id="f-accesso" class="prova"><input type="email"><input type="password"><button>Entra</button></form>
 <script>window.inviati = []; document.addEventListener("submit", function (e) { if (e.target.matches(".prova")) { e.preventDefault(); inviati.push(e.target.id); } });</script>

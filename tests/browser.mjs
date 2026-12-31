@@ -407,7 +407,7 @@ const scenarios = {
 		const seen = v.page.waitForResponse((r) => r.url().includes('admin-ajax') && (r.request().postData() || '').includes('fairconsent_seen'));
 		await v.page.goto(URL_HOME);
 		const fields = JSON.parse(new URLSearchParams((await seen).request().postData()).get('fields') || '[]');
-		check('amministratore: campi dei moduli', [...fields].sort().join('|') === '@email|@message|@name|@newsletter|@other|@phone|@surname|@url|Budget indicativo|Servizi richiesti', fields);
+		check('amministratore: campi dei moduli', [...fields].sort().join('|') === '@email|@message|@name|@newsletter|@other|@phone|@surname|@url|Budget indicativo|Città|Servizi richiesti', fields);
 		await v.page.goto(base + 'wp-admin/options-general.php?page=fairconsent#fc-servizi');
 		const select = v.page.locator('select[name="fairconsent_settings[hosts][ignoto.example]"]');
 		check('amministratore: dominio nel pannello', await select.isVisible());

@@ -354,6 +354,9 @@
 		var known = { email: '@email', tel: '@phone', url: '@url', file: '@file', textarea: '@message' }[type];
 		if (known) return [known];
 		var label = title(i.labels[0]) || title(d.getElementById(i.getAttribute('aria-labelledby'))) || (i.getAttribute('aria-label') || i.placeholder || '').trim().slice(0, 80);
+		/* «Inserisci il tuo nome» chiede il nome: conta ciò che segue. */
+		var bare = label.replace(/^(inserisci|scrivi|enter|type) (qui )?(il tuo|la tua|i tuoi|le tue|your) /i, '');
+		if (bare !== label) label = bare.charAt(0).toUpperCase() + bare.slice(1).replace(/[\s:*.…]+$/, '');
 		if (type === 'checkbox' || type === 'radio') {
 			if (type === 'checkbox' && aboutPrivacy(i)) return [];
 			var group = i.closest('fieldset,[role=group],[role=radiogroup],[class*=group]');
@@ -361,8 +364,9 @@
 			return [title(head) || label || '@other'];
 		}
 		var name = i.name + ' ' + i.autocomplete, out = [];
-		if (/^e-?mail\b/i.test(label)) return ['@email'];
-		if (/^(telefono|cellulare|phone|mobile)\b/i.test(label)) return ['@phone'];
+		if (/^(indirizzo (di )?)?e-?mail\b/i.test(label)) return ['@email'];
+		if (/^(numero di )?(telefono|cellulare)\b|^(phone|mobile)\b/i.test(label)) return ['@phone'];
+		if (/^(messaggio|message)$/i.test(label)) return ['@message'];
 		if (/^(il tuo |your )?(nome|name|first name|full name)( e cognome| completo)?$/i.test(label) || /first_?name|given-name|full_?name|your-name/i.test(name)) out.push('@name');
 		if (/cognome|surname|last name/i.test(label) || /last_?name|family-name/i.test(name)) out.push('@surname');
 		return out.length ? out : [label || '@other'];
