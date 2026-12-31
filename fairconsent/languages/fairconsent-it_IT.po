@@ -481,9 +481,6 @@ msgstr "Ogni visita comunica l'indirizzo IP a Google. Carica i caratteri dal tuo
 msgid "AdSense needs another banner"
 msgstr "AdSense richiede un altro banner"
 
-msgid "Google requires a certified (TCF) banner on sites that show its ads, and this plugin is not certified."
-msgstr "Google vuole un banner certificato (TCF) sui siti che ospitano i suoi annunci, e questo plugin non lo è."
-
 msgid "The banner is hidden from visitors"
 msgstr "Il banner è nascosto ai visitatori"
 
@@ -613,3 +610,90 @@ msgstr "Pagine senza banner"
 
 msgid "The banner could not be added to: %s. Services stay blocked there and nobody can consent. The theme must write at least the doctype, html or body tag."
 msgstr "Non è stato possibile inserire il banner in: %s. Lì i servizi restano bloccati e nessuno può dare il consenso. Il tema deve scrivere almeno il doctype, il tag html o il tag body."
+
+msgid "Google message: accept"
+msgstr "Messaggio di Google: accetta"
+
+msgid "Google message: reject or choose in part"
+msgstr "Messaggio di Google: rifiuta o sceglie in parte"
+
+msgid "Google requires a certified (TCF) banner on sites that show its ads, and this plugin is not certified. Google’s own message is: you can connect it in the Services tab, under “Consent for ads”."
+msgstr "Google chiede un banner certificato (TCF) sui siti che mostrano i suoi annunci, e questo plugin non lo è. Il messaggio di Google invece sì: puoi collegarlo nella scheda Servizi, in «Consenso per gli annunci»."
+
+msgid "The AdSense publisher ID is missing"
+msgstr "Manca il codice editore di AdSense"
+
+msgid "Without it Google’s message cannot be loaded. Write it in the Services tab, under “Consent for ads”."
+msgstr "Senza, il messaggio di Google non si può caricare. Scrivilo nella scheda Servizi, in «Consenso per gli annunci»."
+
+msgid "AdSense runs without consent"
+msgstr "AdSense parte senza consenso"
+
+msgid "It is set as necessary, so Google’s message is not used. Move it back to Marketing."
+msgstr "È impostato come necessario, quindi il messaggio di Google non viene usato. Riportalo in Marketing."
+
+msgid "Not checked yet: visit the site as an administrator, without an ad blocker. If you had already rejected cookies, open the preferences and press “Review the choice on ads”."
+msgstr "Non ancora verificato: visita il sito da amministratore, senza blocco degli annunci. Se avevi già rifiutato i cookie, apri le preferenze e premi «Rivedi la scelta sugli annunci»."
+
+msgid "On the last check it did not arrive, so ads stay off and visitors see the FairConsent banner. Check that the message is published for this site in AdSense, and that your browser is not blocking ads. Then visit the site again."
+msgstr "All’ultima verifica non è arrivato: gli annunci restano fermi e i visitatori vedono il banner di FairConsent. Controlla che in AdSense il messaggio sia pubblicato per questo sito e che il tuo browser non blocchi gli annunci. Poi visita di nuovo il sito."
+
+msgid "Google considers your connection outside the countries where the message is needed. Repeat the check from Italy, without a VPN."
+msgstr "Per Google la tua connessione è fuori dai Paesi in cui serve il messaggio. Ripeti la verifica dall’Italia, senza VPN."
+
+msgid "Google’s message also sends Consent Mode signals, which would contradict those of FairConsent. Turn off consent mode in the message settings in AdSense, then visit the site again."
+msgstr "Anche il messaggio di Google invia i segnali di Consent Mode, che contraddirebbero quelli di FairConsent. Disattiva la modalità di consenso nelle impostazioni del messaggio in AdSense, poi visita di nuovo il sito."
+
+msgid "Google’s message is not confirmed to work"
+msgstr "Il messaggio di Google non risulta funzionante"
+
+msgid "Google’s message needs a button to reject"
+msgstr "Nel messaggio di Google serve un pulsante per rifiutare"
+
+msgid "FairConsent cannot see which buttons it has. Turn on “Do not consent” in AdSense, as visible as the button to accept, then confirm it in the Services tab."
+msgstr "FairConsent non può vedere quali pulsanti ha. In AdSense attiva «Non acconsento», evidente quanto il pulsante per accettare, poi confermalo nella scheda Servizi."
+
+msgid "Consent for ads"
+msgstr "Consenso per gli annunci"
+
+msgid "Google shows personalised ads in Europe only with a certified (TCF) banner. FairConsent is not certified, but it can let Google’s message ask for that consent and keep AdSense off until the visitor accepts there. Visitors see that message only; the other services stay off until they turn them on in the cookie preferences."
+msgstr "In Europa Google mostra annunci personalizzati solo con un banner certificato (TCF). FairConsent non lo è, ma può far chiedere quel consenso al messaggio di Google e tenere fermo AdSense finché il visitatore non accetta lì. I visitatori vedono solo quel messaggio; gli altri servizi restano fermi finché non li attivano dalle preferenze sui cookie."
+
+msgid "FairConsent banner"
+msgstr "Banner di FairConsent"
+
+msgid "Google’s message"
+msgstr "Messaggio di Google"
+
+msgid "AdSense publisher ID"
+msgstr "Codice editore AdSense"
+
+msgid "Found on the site: <code>%s</code>. Fill in only to use another one."
+msgstr "Trovato sul sito: <code>%s</code>. Compila solo per usarne un altro."
+
+msgid "Not found on the site. It looks like <code>pub-1234567890123456</code>."
+msgstr "Non trovato sul sito. È nella forma <code>pub-1234567890123456</code>."
+
+msgid "In AdSense, under Privacy & messaging"
+msgstr "In AdSense, in Privacy e messaggi"
+
+msgid "Create the message for European regulations and choose this site."
+msgstr "Crea il messaggio per le normative europee e scegli questo sito."
+
+msgid "Among the user choices turn on “Do not consent” for all countries, with the same style as the button to accept: the Italian data protection authority asks for a refusal as easy as the consent."
+msgstr "Tra le scelte dell’utente attiva «Non acconsento» per tutti i Paesi, con lo stesso stile del pulsante per accettare: il Garante chiede che rifiutare sia facile quanto accettare."
+
+msgid "Leave consent mode off in the message settings: FairConsent already sends those signals."
+msgstr "Nelle impostazioni del messaggio lascia disattivata la modalità di consenso: quei segnali li invia già FairConsent."
+
+msgid "Publish the message, save here, then visit the site without an ad blocker. The notice in the Overview disappears when the message has really worked."
+msgstr "Pubblica il messaggio, salva qui, poi visita il sito senza blocco degli annunci. L’avviso nella Panoramica sparisce quando il messaggio ha funzionato davvero."
+
+msgid "Google’s guide"
+msgstr "Guida di Google"
+
+msgid "The published message has “Do not consent”, as visible as the button to accept"
+msgstr "Il messaggio pubblicato ha «Non acconsento», evidente quanto il pulsante per accettare"
+
+msgid "google_tcf_purposes"
+msgstr "scopi_tcf_google"

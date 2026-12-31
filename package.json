@@ -1,5 +1,5 @@
 {
 	"private": true,
-	"scripts": { "test:browser": "node tests/browser.mjs" },
+	"scripts": { "test:browser": "node tests/browser.mjs", "test:annunci": "node tests/browser.mjs fairconsent annunci" },
 	"devDependencies": { "playwright-core": "1.66.1" }
 }

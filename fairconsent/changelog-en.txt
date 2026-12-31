@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.7.0 - 2026-12-31
+- Sites with Google AdSense: under Services, “Consent for ads”, you can let Google's message, which is TCF certified, ask for consent. Visitors see one notice only, and ads start only if they accept there. The option is off until you choose it.
+- With that option the other services stay blocked until visitors turn them on in the preferences, where they can also review or withdraw the choice on ads. If the message does not arrive, the FairConsent banner comes back and ads stay off.
+- The log marks the choices made in Google's message and the purposes accepted. The panel explains how to set up AdSense and reports what is missing.
+- fundingchoicesmessages.google.com and adtrafficquality.google are part of AdSense: they follow its category and are no longer domains to review. The cookie policy lists their cookies too.
+- The banner also appears when the theme does not write the head tag. If it cannot be added, the panel says so.
+- The privacy policy recognises fields described only by “Enter your name” and similar. To update it, press “Scan the site”.
+- Frames created by Facebook after consent are no longer reported as an unknown domain.
+- The panel also reports the domains the site requests data from with JavaScript (fetch and XHR). If you choose to block them, they wait for consent.
+
 ## 2.6.0 - 2026-12-31
 - Seventeen new services in the list: TheFork, Booking.com, GetYourGuide, FareHarbor, Bókun, Trustpilot, Elfsight, SoundCloud, TikTok videos, Smartsupp, LiveChat, Zendesk, Intercom, Klaviyo, ActiveCampaign, Matomo and Plausible.
 - They all wait for consent: where they are in use, the banner comes back once. If people who reject also need a booking form, change its category under Services.

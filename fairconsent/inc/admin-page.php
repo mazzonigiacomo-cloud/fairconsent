@@ -253,6 +253,7 @@ function fairconsent_tab_services(): void {
 			<p><?php esc_html_e( 'Tick “Marked by hand” for the ones you use that are not listed as detected, for example inside Tag Manager. A new service that needs consent shows the banner again to everyone.', 'fairconsent' ); ?></p>
 			<?php fairconsent_services_table( array_diff_key( $catalogue, $present ), __( 'Other recognised services', 'fairconsent' ) ); ?>
 		</details>
+		<?php fairconsent_ads_fields(); ?>
 		<h3><?php esc_html_e( 'External domains', 'fairconsent' ); ?></h3>
 		<?php fairconsent_hosts_table(); ?>
 		<h3><label for="cc-custom"><?php esc_html_e( 'Services not in the list', 'fairconsent' ); ?></label></h3>
@@ -327,6 +328,10 @@ function fairconsent_tab_log(): void {
 			<div><dt><?php esc_html_e( 'Accept all', 'fairconsent' ); ?></dt><dd><?php echo esc_html( $n( 'accept_all' ) ); ?></dd></div>
 			<div><dt><?php esc_html_e( 'Reject or close', 'fairconsent' ); ?></dt><dd><?php echo esc_html( $n( 'reject_all', 'close' ) ); ?></dd></div>
 			<div><dt><?php esc_html_e( 'Choose in part', 'fairconsent' ); ?></dt><dd><?php echo esc_html( $n( 'custom', 'embed' ) ); ?></dd></div>
+			<?php if ( 'google' === fairconsent_settings()['ads_consent'] ) : ?>
+				<div><dt><?php esc_html_e( 'Google message: accept', 'fairconsent' ); ?></dt><dd><?php echo esc_html( $n( 'google_accept' ) ); ?></dd></div>
+				<div><dt><?php esc_html_e( 'Google message: reject or choose in part', 'fairconsent' ); ?></dt><dd><?php echo esc_html( $n( 'google_reject', 'google_custom' ) ); ?></dd></div>
+			<?php endif; ?>
 			<div><dt><?php esc_html_e( 'Total in the log', 'fairconsent' ); ?></dt><dd><?php echo esc_html( number_format_i18n( $total ) ); ?></dd></div>
 		</dl>
 		<p><?php echo wp_kses( fairconsent_action_button( 'fairconsent_export', __( 'Export log (CSV)', 'fairconsent' ) ), FAIRCONSENT_PANEL_HTML ); ?></p>

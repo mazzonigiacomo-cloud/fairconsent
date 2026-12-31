@@ -223,6 +223,9 @@ function fairconsent_privacy(): string {
 	} else {
 		$html .= fairconsent_p( $it ? 'Il sito usa solo cookie tecnici.' : 'The site uses technical cookies only.' );
 	}
+	if ( fairconsent_google_message() ) {
+		$html .= fairconsent_p( fairconsent_ads_text( $it ) );
+	}
 	$links = array( fairconsent_review_link() );
 	if ( fairconsent_policy_url() ) {
 		array_unshift( $links, '<a href="' . esc_url( fairconsent_policy_url() ) . '">Cookie policy</a>' );
@@ -252,6 +255,9 @@ function fairconsent_privacy_date( array $activities, array $services, array $se
 	$parts  = array( $activities, wp_list_pluck( $services, 'category' ) );
 	foreach ( array( 'owner_name', 'owner_address', 'owner_email', 'dpo', 'privacy_extra', 'forms_retention' ) as $name ) {
 		$parts[] = $settings[ $name ];
+	}
+	if ( fairconsent_google_message() ) {
+		$parts[] = 'google';
 	}
 	$hash   = md5( wp_json_encode( $parts ) );
 	$stored = get_option( 'fairconsent_privacy', array() );

@@ -1,7 +1,7 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
-const FAIRCONSENT_ACTIONS = array( 'accept_all', 'reject_all', 'close', 'custom', 'embed' );
+const FAIRCONSENT_ACTIONS = array( 'accept_all', 'reject_all', 'close', 'custom', 'embed', 'google_accept', 'google_reject', 'google_custom' );
 
 add_action( 'init', 'fairconsent_setup' );
 add_action( 'fairconsent_cleanup', 'fairconsent_delete_old' );
@@ -18,7 +18,7 @@ function fairconsent_table(): string {
 }
 
 function fairconsent_setup(): void {
-	if ( '2' !== get_option( 'fairconsent_db' ) ) {
+	if ( '3' !== get_option( 'fairconsent_db' ) ) {
 		global $wpdb;
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 		dbDelta(
@@ -32,12 +32,13 @@ function fairconsent_setup(): void {
 			lang varchar(5) NOT NULL,
 			version varchar(20) NOT NULL,
 			chosen_at datetime NULL,
+			tcf varchar(60) NOT NULL DEFAULT '',
 			PRIMARY KEY  (id),
 			KEY consent_id (consent_id),
 			KEY created_at (created_at)
 			) " . $wpdb->get_charset_collate() . ';'
 		);
-		update_option( 'fairconsent_db', '2' );
+		update_option( 'fairconsent_db', '3' );
 	}
 	if ( FAIRCONSENT_VERSION !== get_option( 'fairconsent_version' ) ) {
 		update_option( 'fairconsent_version', FAIRCONSENT_VERSION );
@@ -60,6 +61,12 @@ function fairconsent_validate_choice( array $in ): ?array {
 	if ( null !== $time && ( ! is_string( $time ) || ! preg_match( '/^\d{13}\z/', $time ) ) ) {
 		return null;
 	}
+	// Messaggio di Google: decisione sugli annunci (g) e scopi TCF accettati, con v755 se è accettato Google come fornitore.
+	$google = 0 === strpos( $in['choice'], 'google_' );
+	$tcf    = $in['tcf'] ?? ( $google ? null : '' );
+	if ( ! in_array( $in['g'] ?? ( $google ? null : 'n' ), array( 'y', 'n' ), true ) || ! is_string( $tcf ) || ! preg_match( '/^(?:(?:\d{1,2}|v755)(?:,(?!\z)|\z)){0,12}\z/', $tcf ) ) {
+		return null;
+	}
 	$categories = '' === $in['categories'] ? array() : explode( ',', $in['categories'] );
 	$valid      = preg_match( '/^[0-9a-f]{32}\z/', $in['id'] )
 		&& in_array( $in['choice'], FAIRCONSENT_ACTIONS, true )
@@ -78,6 +85,7 @@ function fairconsent_validate_choice( array $in ): ?array {
 		'lang'       => $in['lang'],
 		'version'    => $in['version'],
 		'chosen_at'  => null === $time ? null : gmdate( 'Y-m-d H:i:s', (int) substr( $time, 0, -3 ) ),
+		'tcf'        => $tcf,
 	);
 }
 
@@ -111,6 +119,9 @@ function fairconsent_receive(): void {
 		't'   => $row['chosen_at'] ? sanitize_key( wp_unslash( $_POST['t'] ?? '' ) ) : '0', // Testo: supera gli interi a 32 bit.
 		'c'   => $row['categories'] ? explode( ',', $row['categories'] ) : array(),
 	);
+	if ( isset( $_POST['g'] ) ) {
+		$value['g'] = 'y' === $_POST['g'] ? 'y' : 'n';
+	}
 	setrawcookie(
 		FAIRCONSENT_COOKIE,
 		rawurlencode( wp_json_encode( $value ) ),
@@ -141,7 +152,7 @@ function fairconsent_export(): void {
 	header( 'Content-Type: text/csv; charset=utf-8' );
 	header( 'Content-Disposition: attachment; filename=fairconsent-' . gmdate( 'Y-m-d' ) . '.csv' );
 	$out = fopen( 'php://output', 'w' );
-	fputcsv( $out, array( __( 'consent_id', 'fairconsent' ), __( 'date_utc', 'fairconsent' ), __( 'action', 'fairconsent' ), __( 'categories', 'fairconsent' ), __( 'revision', 'fairconsent' ), __( 'language', 'fairconsent' ), __( 'plugin_version', 'fairconsent' ), __( 'choice_date_utc', 'fairconsent' ), __( 'revision_services', 'fairconsent' ) ), ',', '"', '' );
+	fputcsv( $out, array( __( 'consent_id', 'fairconsent' ), __( 'date_utc', 'fairconsent' ), __( 'action', 'fairconsent' ), __( 'categories', 'fairconsent' ), __( 'revision', 'fairconsent' ), __( 'language', 'fairconsent' ), __( 'plugin_version', 'fairconsent' ), __( 'choice_date_utc', 'fairconsent' ), __( 'google_tcf_purposes', 'fairconsent' ), __( 'revision_services', 'fairconsent' ) ), ',', '"', '' );
 	$services = array_map(
 		function ( $revision ) {
 			return implode( ' ', array_keys( $revision['services'] ) );

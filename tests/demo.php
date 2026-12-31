@@ -7,6 +7,9 @@ file_put_contents( WPMU_PLUGIN_DIR . '/demo.php', <<<'PHP'
 <?php
 add_filter( 'locale', function ( $l ) { return isset( $_GET['en'] ) ? $l : 'it_IT'; } );
 add_action( 'wp_head', function () { echo '<script async src="https://www.googletagmanager.com/gtag/js?id=G-DEMO"></script><script async src="https://www.clarity.ms/tag/demo"></script><link id="stile" rel="stylesheet" href="https://stile.example/a.css">'; } );
+// AdSense compare solo nella prova degli annunci, dopo che l'amministratore lo ha acceso.
+add_action( 'init', function () { if ( isset( $_GET['annunci'] ) && current_user_can( 'manage_options' ) ) { update_option( 'demo_annunci', 1 ); } } );
+add_action( 'wp_head', function () { if ( get_option( 'demo_annunci' ) ) { echo '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js" data-ad-client="ca-pub-1234567890123456"></script>'; } } );
 add_action( 'wp_head', function () { echo '<style>body{background:#fff8ec!important;color:#3b2a1a!important;font-family:Georgia,serif!important}.demo-btn{border-radius:18px 0;padding:10px 20px;color:#fff}.wp-block-search__button,.demo-btn{background:oklch(0.5 0.13 150)!important}</style>'; } );
 add_action( 'wp_footer', function () { echo '<p style="text-align:center"><a class="demo-btn btn" href="#">Prenota</a> <a class="demo-btn btn" href="#">Menu</a></p>'; } );
 add_action( 'the_content', function ( $c ) { return $c . '<h2>Moduli</h2>

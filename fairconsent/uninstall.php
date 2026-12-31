@@ -6,7 +6,7 @@ $fairconsent = get_option( 'fairconsent_settings', array() );
 if ( ! empty( $fairconsent['purge'] ) ) {
 	global $wpdb;
 	$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}fairconsent_log" );
-	foreach ( array( 'settings', 'detected', 'hosts', 'forms', 'fields', 'headless', 'revisions', 'db', 'privacy', 'site_colors', 'version' ) as $fairconsent_name ) {
+	foreach ( array( 'settings', 'detected', 'hosts', 'forms', 'fields', 'headless', 'publisher', 'ads', 'revisions', 'db', 'privacy', 'site_colors', 'version' ) as $fairconsent_name ) {
 		delete_option( "fairconsent_$fairconsent_name" );
 	}
 }

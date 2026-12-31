@@ -419,6 +419,57 @@ check( 'angoli scelti a mano', '9px' === fairconsent_style( array( 'corners' => 
 update_option( 'fairconsent_site_colors', array( 'accent' => '#aa0000', 'bg' => '#ffffff', 'fg' => '#222222' ) );
 check( 'dati della 2.0 senza angoli', '6px' === fairconsent_style( $auto )['corners'] );
 
+// Annunci di Google con il suo messaggio.
+$tcf  = array( 'id' => str_repeat( 'a', 32 ), 'choice' => 'google_custom', 'categories' => '', 'lang' => 'it', 'version' => '2.7.0', 'rev' => '1', 't' => '1700000000000', 'g' => 'y', 'tcf' => '1,2,7,v755' );
+$keep = array( get_option( 'fairconsent_settings' ), get_option( 'fairconsent_detected' ) );
+check( 'google: scelta registrata con gli scopi', '1,2,7,v755' === ( fairconsent_validate_choice( $tcf )['tcf'] ?? null ) );
+check( 'google: rifiuto senza scopi', '' === ( fairconsent_validate_choice( array( 'choice' => 'google_reject', 'g' => 'n', 'tcf' => '' ) + $tcf )['tcf'] ?? null ) );
+foreach ( array( array( 'g' => 'x' ), array( 'g' => array() ), array( 'tcf' => '1,' ), array( 'tcf' => "1\n" ), array( 'tcf' => 'CQwAAAAQwAAAA' ), array( 'tcf' => array() ), array( 'tcf' => str_repeat( '1,', 12 ) . '1' ) ) as $bad ) {
+	check( 'google: dato non valido rifiutato ' . wp_json_encode( $bad ), null === fairconsent_validate_choice( $bad + $tcf ) );
+}
+check( 'google: scelta senza esito rifiutata', null === fairconsent_validate_choice( array_diff_key( $tcf, array( 'g' => 1 ) ) ) && null === fairconsent_validate_choice( array_diff_key( $tcf, array( 'tcf' => 1 ) ) ) );
+check( 'pagine in cache della 2.6.0 ancora registrate', '' === ( fairconsent_validate_choice( array( 'choice' => 'custom' ) + array_diff_key( $tcf, array( 'g' => 1, 'tcf' => 1 ) ) )['tcf'] ?? null ) );
+global $wpdb;
+// Aggiornamento dalla 2.6.0: la tabella esistente riceve la colonna e conserva le righe.
+$wpdb->query( 'ALTER TABLE ' . fairconsent_table() . ' DROP COLUMN tcf' );
+$old = array_diff_key( fairconsent_validate_choice( array( 'choice' => 'custom' ) + $tcf ), array( 'tcf' => 1 ) );
+$wpdb->insert( fairconsent_table(), $old );
+$rows = (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . fairconsent_table() );
+update_option( 'fairconsent_db', '2' );
+check( 'aggiornamento: prima la colonna manca', ! in_array( 'tcf', $wpdb->get_col( 'SHOW COLUMNS FROM ' . fairconsent_table() ), true ) );
+fairconsent_setup();
+check( 'aggiornamento: colonna aggiunta, righe conservate', $rows > 0 && in_array( 'tcf', $wpdb->get_col( 'SHOW COLUMNS FROM ' . fairconsent_table() ), true ) && $rows === (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . fairconsent_table() ) );
+check( 'aggiornamento: nuove scelte registrate', 1 === $wpdb->insert( fairconsent_table(), fairconsent_validate_choice( $tcf ) ) );
+$wpdb->delete( fairconsent_table(), array( 'consent_id' => $tcf['id'] ) );
+delete_option( 'fairconsent_settings' );
+update_option( 'fairconsent_detected', array( 'ga4' ) );
+$plain = fairconsent_head_scripts();
+check( 'senza AdSense: nessuna traccia del messaggio di Google', false === strpos( $plain, '"ads"' ) && false === strpos( $plain, 'ads_text' ) && false === strpos( fairconsent_policy(), 'FCCDCF' ) );
+$adsense = '<!doctype html><html><head></head><body><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js" data-ad-client="ca-pub-1234567890123456"></script><script src="https://fundingchoicesmessages.google.com/i/pub-1234567890123456?ers=1"></script></body></html>';
+$out     = fairconsent_filter_html( $adsense );
+check( 'fundingchoicesmessages fa parte di AdSense', false !== strpos( $out, 'data-fairconsent-src="https://fundingchoicesmessages.google.com' ) && ! in_array( 'fundingchoicesmessages.google.com', (array) get_option( 'fairconsent_hosts' ), true ) );
+check( 'codice editore riconosciuto', 'pub-1234567890123456' === fairconsent_publisher() );
+check( 'messaggio di Google mai attivo da solo', false === strpos( $out, '"ads"' ) && false !== strpos( $titles(), 'AdSense richiede un altro banner' ) );
+$before = fairconsent_sync_revision();
+$dated  = fairconsent_privacy_date( array(), array(), fairconsent_settings() ) && ( $hash = get_option( 'fairconsent_privacy' )['hash'] );
+update_option( 'fairconsent_settings', fairconsent_sanitize( array( 'ads_consent' => 'google', 'ads_publisher' => '<x>' ) ) );
+check( 'google: configurazione per il browser', false !== strpos( fairconsent_head_scripts(), '"ads":{"pub":"pub-1234567890123456"}' ) );
+check( 'google: revisione del consenso invariata', fairconsent_sync_revision() === $before );
+check( 'google: policy aggiornate', false !== strpos( fairconsent_policy(), 'fundingchoicesmessages.google.com' ) && 1 === substr_count( fairconsent_policy(), '>FCCDCF<' ) && false !== strpos( fairconsent_privacy(), 'fundingchoicesmessages.google.com' ) );
+check( 'google: finché non è verificato l\'avviso resta', false !== strpos( $titles(), 'Il messaggio di Google non risulta funzionante Non ancora verificato' ) );
+update_option( 'fairconsent_ads', array( 'state' => 'conflict', 'pub' => 'pub-1234567890123456' ) );
+check( 'google: doppio Consent Mode segnalato', false !== strpos( $titles(), 'Disattiva la modalità di consenso' ) );
+update_option( 'fairconsent_ads', array( 'state' => 'ok', 'pub' => 'pub-1234567890123456' ) );
+check( 'google: manca la conferma del rifiuto', false === strpos( $titles(), 'non risulta funzionante' ) && false !== strpos( $titles(), 'serve un pulsante per rifiutare' ) );
+update_option( 'fairconsent_settings', fairconsent_sanitize( array( 'ads_consent' => 'google', 'ads_reject' => '1' ) ) );
+check( 'google: tutto a posto, nessun avviso', false === strpos( $titles(), 'Google non' ) && false === strpos( $titles(), 'AdSense' ) && false === strpos( $titles(), 'rifiutare' ) );
+update_option( 'fairconsent_settings', fairconsent_sanitize( array( 'ads_consent' => 'google', 'ads_publisher' => 'ca-pub-9999999999999999', 'ads_reject' => '1' ) ) );
+check( 'google: altro codice editore, da verificare di nuovo', 'pub-9999999999999999' === fairconsent_publisher() && false !== strpos( $titles(), 'Non ancora verificato' ) );
+update_option( 'fairconsent_settings', fairconsent_sanitize( array( 'ads_consent' => 'google', 'categories' => array( 'adsense' => 'necessary' ) ) ) );
+check( 'google: AdSense necessario non usa il messaggio e si segnala', false === strpos( fairconsent_head_scripts(), '"ads"' ) && false !== strpos( $titles(), 'AdSense parte senza consenso' ) );
+update_option( 'fairconsent_settings', $keep[0] ?: array() );
+update_option( 'fairconsent_detected', $keep[1] );
+
 wp_set_current_user( 1 );
 $_SERVER['REQUEST_URI'] = '/senza-testa/?x=1';
 fairconsent_filter_html( '<p>x</p>' );
@@ -433,6 +484,7 @@ fairconsent_filter_html( '<html><p>x</p>' );
 check( 'banner inserito: avviso sparito', false === strpos( $titles(), 'Pagine senza banner' ) );
 update_option( 'fairconsent_settings', fairconsent_sanitize( array( 'owner_name' => '<b>"X' ) ) );
 update_option( 'fairconsent_hosts', array( 'js.y.it' ) );
+update_option( 'fairconsent_detected', array( 'adsense' ) );
 ob_start();
 fairconsent_admin_page();
 $panel = ob_get_clean();

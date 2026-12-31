@@ -1,12 +1,15 @@
 // Prova banner e blocco in Chrome, su un WordPress temporaneo con i servizi finti di demo.php.
-// Uso: npm install, poi npm run test:browser
+// Uso: npm install, poi npm run test:browser. Con "annunci" come secondo argomento prova solo il messaggio di Google, su un altro WordPress.
 import { execFileSync, spawn } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { chromium } from 'playwright-core';
 
 // Cartella del plugin da provare: per la Lite, dist-lite/fairconsent.
 const PLUGIN = process.argv[2] || 'fairconsent';
-const PORT = PLUGIN === 'fairconsent' ? 9402 : 9406;
+const ADS = process.argv[3] === 'annunci';
+const PORT = (PLUGIN === 'fairconsent' ? 9402 : 9406) + (ADS ? 1 : 0);
+const GOOGLE = readFileSync('tests/google.js', 'utf8');
 const URL_HOME = `http://127.0.0.1:${PORT}/?p=1`;
 const SERVICES = ['googletagmanager.com', 'youtube.com', 'player.vimeo.com', 'google.com/maps', 'static.hotjar.com', 'stile.example/a.css', 'stile.example:8443', 'stile.example/testo.css'];
 let fails = 0;
@@ -35,13 +38,19 @@ async function ready() {
 }
 
 /** Un visitatore nuovo. ajax( route, corpo ) può sostituire la risposta agli invii del consenso. */
-async function visitor(browser) {
-	const context = await browser.newContext();
-	const v = { requests: [], ajax: null };
+async function visitor(browser, google = 'ok', options = {}) {
+	const context = await browser.newContext(options);
+	const v = { requests: [], ajax: null, google };
 	await context.route((url) => url.hostname !== '127.0.0.1', (route) => {
 		v.requests.push(route.request().url());
 		const url = route.request().url();
 		let body = '';
+		if (url.includes('fundingchoicesmessages')) {
+			if (v.google === 'blocked') return route.abort();
+			body = GOOGLE.replace('@@', v.google);
+		}
+		// AdSense scrive il suo cookie e chiede l'annuncio in un riquadro.
+		if (url.includes('adsbygoogle.js')) body = "document.cookie = '__gads=1;path=/'; var f = document.createElement('iframe'); f.src = 'https://googleads.g.doubleclick.net/pagead/ads?x=1'; document.body.append(f);";
 		// Come il vero Clarity: riusa la chiave se c'è già.
 		if (url.includes('clarity.ms/tag')) body = "try { sessionStorage.setItem('_cltk', sessionStorage.getItem('_cltk') || Math.random().toString(36)); } catch (e) {}";
 		// Il tag Google annota i segnali di consenso che trova quando parte.
@@ -477,14 +486,225 @@ const scenarios = {
 	},
 };
 
+/** Accesso alle impostazioni del plugin. */
+async function login(v) {
+	await v.page.goto(`http://127.0.0.1:${PORT}/wp-login.php?redirect_to=` + encodeURIComponent(SETTINGS));
+	await v.page.fill('#user_login', 'admin');
+	await v.page.fill('#user_pass', 'password');
+	await v.page.click('#wp-submit');
+	await v.page.waitForURL('**/wp-admin/**', { waitUntil: 'commit' });
+}
+const SETTINGS = `http://127.0.0.1:${PORT}/wp-admin/options-general.php?page=fairconsent`;
+
+/** Prima l'amministratore collega il messaggio dal pannello, poi arrivano i visitatori. */
+async function setup(b) {
+	const v = await visitor(b);
+	const notices = async () => {
+		await v.page.goto(SETTINGS + '#fc-panoramica');
+		await v.page.reload();
+		return v.page.locator('.fc-list').innerText();
+	};
+	const visit = async (google) => {
+		v.google = google;
+		const sent = v.page.waitForResponse((r) => (r.request().postData() || '').includes('action=fairconsent_ads'), { timeout: 15000 });
+		await v.open();
+		await sent;
+		return notices();
+	};
+	const save = async (fill) => {
+		await v.page.goto(SETTINGS + '#fc-servizi');
+		await v.page.reload();
+		await fill();
+		await v.click('Salva modifiche');
+		await v.page.waitForLoadState();
+	};
+	await login(v);
+	await v.page.goto(SETTINGS + '#fc-servizi');
+	check('annunci: senza AdSense il pannello non cambia', await v.page.locator('[name="fairconsent_settings[ads_consent]"]').count() === 0);
+	await v.page.goto(URL_HOME + '&annunci=1');
+	await v.open();
+	let list = await notices();
+	check('annunci: AdSense trovato, il messaggio si propone', list.includes('AdSense richiede un altro banner') && list.includes('Consenso per gli annunci'), list);
+	check('annunci: mai attivo da solo', !v.asked('fundingchoicesmessages') && await v.page.evaluate(() => !window.googlefc));
+	await save(async () => {
+		check('annunci: guida nascosta finché non serve', !await v.page.locator('[name="fairconsent_settings[ads_reject]"]').isVisible());
+		await v.page.selectOption('[name="fairconsent_settings[ads_consent]"]', 'google');
+		check('annunci: guida e codice editore', await v.page.getByText('Tra le scelte dell’utente attiva «Non acconsento»').isVisible() && await v.page.getByText('pub-1234567890123456').isVisible());
+	});
+	list = await notices();
+	check('annunci: avviso finché non è verificato', list.includes('Non ancora verificato') && list.includes('serve un pulsante per rifiutare'), list);
+	list = await visit('unpublished');
+	check('annunci: messaggio non pubblicato segnalato', list.includes('non è arrivato'), list);
+	list = await visit('conflict');
+	check('annunci: doppio Consent Mode segnalato', list.includes('modalità di consenso'), list);
+	list = await visit('ok');
+	check('annunci: resta solo la conferma del rifiuto', !list.includes('non risulta funzionante') && list.includes('serve un pulsante per rifiutare'), list);
+	await save(() => v.page.check('[name="fairconsent_settings[ads_reject]"]'));
+	list = await notices();
+	check('annunci: avviso sparito quando funziona', !list.includes('AdSense') && !list.includes('Google serve'), list);
+	check('annunci: Google Fonts del messaggio non attribuito al sito', !list.includes('Google Fonts'), list);
+}
+
+const OTHERS = ['googletagmanager.com', 'clarity.ms', 'youtube.com', 'static.hotjar.com'];
+const ads = {
+	async uno(b) {
+		const v = await visitor(b), p = v.page;
+		const names = () => p.evaluate(() => document.cookie);
+		const signal = () => p.evaluate(() => { const s = Array.from(window.dataLayer).filter((a) => a[0] === 'consent').pop(); return [s[1], s[2].ad_storage, s[2].ad_user_data, s[2].ad_personalization, s[2].analytics_storage].join(); });
+		const message = () => p.locator('#messaggio-google').count();
+		check('google prima: un solo avviso, quello di Google', await until(async () => await message() === 1) && await v.banner() === 0);
+		check('google prima: niente annunci né cookie pubblicitari', !v.asked('adsbygoogle') && !v.asked('doubleclick') && !(await names()).includes('__gads'), v.requests);
+		check('google prima: segnali negati', await signal() === 'default,denied,denied,denied,denied', await signal());
+		const sent = p.waitForRequest((r) => (r.postData() || '').includes('google_accept'));
+		await v.click('Acconsento');
+		const body = new URLSearchParams((await sent).postData());
+		check('google accetta: annunci partiti', await until(() => v.asked('adsbygoogle') && v.asked('doubleclick')), v.requests);
+		check('google accetta: gli altri servizi restano fermi', !OTHERS.some(v.asked), v.requests);
+		check('google accetta: niente secondo avviso, resta la linguetta', await v.banner() === 0 && await message() === 0 && await v.fab() === 1);
+		check('google accetta: segnali solo pubblicitari', await signal() === 'update,granted,granted,granted,denied', await signal());
+		check('google accetta: registro con scopi e senza stringa TCF', body.get('tcf') === '1,2,3,4,5,6,7,8,9,10,11,v755' && body.get('categories') === '' && !body.has('tcString'), body.toString());
+		check('google accetta: registrato', await until(async () => await v.pending() === null));
+		await v.open();
+		check('google accetta, ricarica: annunci senza nuovi avvisi', await until(() => v.asked('doubleclick')) && await message() === 0 && await v.banner() === 0 && await v.fab() === 1);
+		check('google accetta, ricarica: altri servizi fermi', !OTHERS.some(v.asked), v.requests);
+
+		await p.locator('#fairconsent .fab').click();
+		const text = await p.locator('#fairconsent dialog').innerText();
+		check('google preferenze: sezione annunci', text.includes('Annunci di Google') && text.includes('Ora sono consentiti'), text);
+		await p.getByRole('checkbox', { name: 'Statistiche' }).check();
+		await v.click('Salva le scelte');
+		check('google preferenze: statistiche attive, annunci invariati', await until(() => v.asked('googletagmanager.com')) && await signal() === 'update,granted,granted,granted,granted', await signal());
+
+		await p.locator('#fairconsent .fab').click();
+		await v.click('Rivedi la scelta sugli annunci');
+		check('google revoca dal messaggio: si riapre', await until(async () => await message() === 1) && await v.dialog() === 0 && await v.fab() === 0);
+		v.requests.length = 0;
+		await Promise.all([p.waitForEvent('load'), v.click('Non acconsento')]);
+		await p.waitForTimeout(1200);
+		check('google revoca dal messaggio: annunci fermi e cookie via', !v.asked('adsbygoogle') && !v.asked('doubleclick') && !(await names()).includes('__gads'), [v.requests, await names()]);
+		check('google revoca dal messaggio: statistiche ancora attive', v.asked('googletagmanager.com') && (await v.choice()).join() === 'statistics', await v.choice());
+		check('google revoca dal messaggio: nessuna nuova domanda', await message() === 0 && await v.banner() === 0 && await v.fab() === 1);
+	},
+	async rifiuta(b) {
+		const v = await visitor(b), p = v.page;
+		await v.click('Non acconsento');
+		check('google rifiuta: registrato', await until(async () => await v.pending() === null) && (await v.choice())?.length === 0);
+		await v.open();
+		await p.waitForTimeout(4500);
+		check('google rifiuta, ricarica: niente annunci, avvisi o richieste a Google', !v.asked('adsbygoogle') && !v.asked('doubleclick') && !v.asked('fundingchoices') && await v.banner() === 0 && await p.locator('#messaggio-google').count() === 0, v.requests);
+		await p.locator('#fairconsent .fab').click();
+		await Promise.all([p.waitForEvent('load'), v.click('Rivedi la scelta sugli annunci')]);
+		check('google rifiuta: può ripensarci', await until(async () => await p.locator('#messaggio-google').count() === 1));
+		await v.click('Acconsento');
+		check('google rifiuta: poi accetta e gli annunci partono', await until(() => v.asked('doubleclick')), v.requests);
+	},
+	async parziali(b) {
+		for (const [name, runs, want] of [['Solo scopo 1 e 7', true, 'update,granted,granted,denied'], ['Senza scopo 1', false, 'update,denied,denied,denied'], ['Senza Google', false, 'update,denied,denied,denied']]) {
+			const v = await visitor(b);
+			await v.click(name);
+			await v.page.waitForTimeout(500);
+			const got = await v.page.evaluate(() => { const s = Array.from(window.dataLayer).pop(); return [s[1], s[2].ad_storage, s[2].ad_user_data, s[2].ad_personalization].join(); });
+			check(`google "${name}": annunci ${runs ? 'partiti' : 'fermi'}`, v.asked('adsbygoogle') === runs, v.requests);
+			check(`google "${name}": segnali`, got === want, got);
+			await v.open();
+			await v.page.waitForTimeout(700);
+			check(`google "${name}", ricarica`, v.asked('adsbygoogle') === runs && await v.banner() === 0 && await v.page.locator('#messaggio-google').count() === 0, v.requests);
+		}
+	},
+	async rifiutaTutto(b) {
+		const v = await visitor(b), p = v.page;
+		await v.click('Acconsento');
+		await until(() => v.asked('doubleclick'));
+		await p.locator('#fairconsent .fab').click();
+		v.requests.length = 0;
+		await Promise.all([p.waitForEvent('load'), v.click('Rifiuta tutto')]);
+		await p.waitForTimeout(1500);
+		const names = await p.evaluate(() => document.cookie);
+		check('google rifiuta tutto: annunci fermi, via anche la scelta di Google', !v.asked('adsbygoogle') && !names.includes('__gads') && !names.includes('FCCDCF'), [v.requests, names]);
+		check('google rifiuta tutto: nessuna nuova domanda', await p.locator('#messaggio-google').count() === 0 && await v.banner() === 0);
+	},
+	async assente(b) {
+		for (const mode of ['blocked', 'unpublished']) {
+			const v = await visitor(b, mode), p = v.page;
+			check(`google ${mode}: torna il banner di FairConsent`, await until(async () => await v.banner() === 1));
+			await v.click('Accetta');
+			check(`google ${mode}: servizi attivi, annunci fermi`, await until(() => OTHERS.every(v.asked)) && !v.asked('adsbygoogle'), v.requests);
+			await p.locator('#fairconsent .fab').click();
+			check(`google ${mode}: le preferenze lo spiegano`, (await p.locator('#fairconsent dialog').innerText()).includes('non è disponibile'));
+			const r = await visitor(b, mode);
+			await until(async () => await r.banner() === 1);
+			await r.click('Rifiuta');
+			r.google = 'ok';
+			await r.open();
+			await r.page.waitForTimeout(1000);
+			check(`google ${mode}: chi rifiuta non viene richiesto quando il messaggio torna`, await r.page.locator('#messaggio-google').count() === 0 && !r.asked('adsbygoogle') && await r.banner() === 0, r.requests);
+		}
+	},
+	async lento(b) {
+		const v = await visitor(b, 'slow');
+		let two = false;
+		for (let i = 0; i < 60; i++) {
+			const [m, n] = [await v.page.locator('#messaggio-google').count(), await v.banner()];
+			two = two || (m > 0 && n > 0);
+			await v.page.waitForTimeout(100);
+		}
+		check('google lento: mai due avvisi insieme', !two && await v.page.locator('#messaggio-google').count() + await v.banner() === 1);
+	},
+	async fuori(b) {
+		const v = await visitor(b, 'outside');
+		check('google fuori area: banner di FairConsent, annunci fermi', await until(async () => await v.banner() === 1) && !v.asked('adsbygoogle'), v.requests);
+		await v.click('Accetta');
+		check('google fuori area: con il consenso marketing gli annunci partono', await until(() => v.asked('doubleclick')), v.requests);
+		await v.page.locator('#fairconsent .fab').click();
+		v.requests.length = 0;
+		await Promise.all([v.page.waitForEvent('load'), v.click('Rifiuta tutto')]);
+		await v.page.waitForTimeout(1000);
+		check('google fuori area: revoca', !v.asked('adsbygoogle') && !(await v.page.evaluate(() => document.cookie)).includes('__gads'), v.requests);
+	},
+	async daPrima(b) {
+		// Chi aveva rifiutato con la 2.6.0, ma con un vecchio sì ancora conservato da Google.
+		const v = await visitor(b, 'blocked');
+		await v.page.evaluate(() => {
+			const c = window.fairconsent;
+			c.write({ id: 'a'.repeat(32), rev: c.rev, t: String(Date.now()), c: [] });
+			document.cookie = 'FCCDCF=1.2.3.4.7.v;path=/';
+		});
+		v.google = 'ok';
+		await v.open();
+		await v.page.waitForTimeout(1000);
+		check('google, rifiuto dato con la 2.6.0: vale ancora', !v.asked('adsbygoogle') && await v.page.locator('#messaggio-google').count() === 0, v.requests);
+	},
+	async cacheTelefonoTastiera(b) {
+		const html = async () => (await (await fetch(URL_HOME)).text()).replace(/nonce[^,]*/g, '');
+		check('google cache: HTML uguale per tutti e senza dati personali', await html() === await html() && !(await html()).includes('"nonce"'));
+		const v = await visitor(b, 'ok', { viewport: { width: 375, height: 750 }, isMobile: true, hasTouch: true }), p = v.page;
+		await v.click('Acconsento');
+		await until(async () => await v.fab() === 1);
+		for (let i = 0; i < 60 && !await p.evaluate(() => document.activeElement?.id === 'fairconsent'); i++) await p.keyboard.press('Tab');
+		await p.keyboard.press('Enter');
+		check('google tastiera: la linguetta apre le preferenze', await v.dialog() === 1);
+		const size = await p.locator('#fairconsent dialog').evaluate((d) => [d.scrollWidth <= d.clientWidth, d.getBoundingClientRect().width <= innerWidth]);
+		check('google telefono: preferenze dentro lo schermo', size.join() === 'true,true', size);
+		const button = p.getByRole('button', { name: 'Rivedi la scelta sugli annunci' });
+		for (let i = 0; i < 30 && !await button.evaluate((n) => n.getRootNode().activeElement === n); i++) await p.keyboard.press('Tab');
+		await p.keyboard.press('Enter');
+		check('google tastiera: si riapre il messaggio', await until(async () => await p.locator('#messaggio-google').count() === 1));
+	},
+};
+
 let browser;
 try {
 	[browser] = await Promise.all([chromium.launch({ channel: 'chrome' }), ready()]);
 	// L'amministratore cambia le impostazioni: per ultimo, da solo.
 	const { amministratore, ...rest } = scenarios;
 	const run = ([name, fn]) => fn(browser).catch((e) => check(name, false, e.message));
-	await Promise.all(Object.entries(rest).map(run));
-	await run(['amministratore', amministratore]);
+	if (ADS) {
+		await run(['annunci', setup]);
+		await Promise.all(Object.entries(ads).map(run));
+	} else {
+		await Promise.all(Object.entries(rest).map(run));
+		await run(['amministratore', amministratore]);
+	}
 } catch (e) {
 	check('avvio', false, e.message);
 } finally {

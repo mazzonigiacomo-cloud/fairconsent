@@ -21,7 +21,7 @@ function fairconsent_catalogue(): array {
 	return array(
 		'gtm'         => array( 'Google Tag Manager', 'Google', 'statistics marketing', array( 'googletagmanager.com/gtm.js', 'googletagmanager.com/ns.html' ), array( 'googletagmanager.com/gtm.js' ), array(), $google ),
 		'google_ads'  => array( 'Google Ads', 'Google', 'marketing', array( 'googletagmanager.com/gtag/js?id=aw-', 'googletagmanager.com/gtag/js?id=dc-', 'googleadservices.com', 'doubleclick.net' ), array(), array( '_gcl_*' => 90, '_gcl_ls' => 'local' ), $google ),
-		'adsense'     => array( 'Google AdSense', 'Google', 'marketing', array( 'googlesyndication.com' ), array(), array( '__gads' => 390, '__gpi' => 390 ), $google ),
+		'adsense'     => array( 'Google AdSense', 'Google', 'marketing', array( 'googlesyndication.com', 'fundingchoicesmessages.google.com', 'adtrafficquality.google' ), array(), array( '__gads' => 390, '__gpi' => 390, '__eoi' => 180, 'FCCDCF' => 390, 'FCNEC' => 365 ), $google ),
 		'ga4'         => array( 'Google Analytics', 'Google', 'statistics', array( 'googletagmanager.com/gtag/js', 'google-analytics.com' ), array( 'google-analytics.com/analytics.js' ), $ga, $google ),
 		'meta_pixel'  => array( 'Meta Pixel', 'Meta', 'marketing', array( 'fbevents.js', 'facebook.com/tr' ), array( 'fbevents.js' ), array( '_fbp' => 90, '_fbc' => 90 ), $meta ),
 		'meta_embed'  => array( 'Facebook / Instagram', 'Meta', 'external', array( 'connect.facebook.net', 'facebook.com/plugins', '//www.facebook.com/v', 'instagram.com/embed', 'instagram.com/p/', 'instagram.com/reel/' ), array(), array(), $meta ),

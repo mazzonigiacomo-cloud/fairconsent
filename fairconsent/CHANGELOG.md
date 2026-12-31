@@ -1,5 +1,15 @@
 # Storico delle versioni
 
+## 2.7.0 - 2026-12-31
+- Siti con Google AdSense: in Servizi, «Consenso per gli annunci», si può far chiedere il consenso al messaggio di Google, che è certificato TCF. I visitatori vedono un solo avviso e gli annunci partono solo se accettano lì. L'opzione è spenta finché non la scegli.
+- Con quell'opzione gli altri servizi restano bloccati finché il visitatore non li attiva dalle preferenze, dove può anche rivedere o revocare la scelta sugli annunci. Se il messaggio non arriva torna il banner di FairConsent e gli annunci restano fermi.
+- Il registro indica le scelte fatte nel messaggio di Google e gli scopi accettati. Il pannello guida la configurazione in AdSense e segnala cosa manca.
+- fundingchoicesmessages.google.com e adtrafficquality.google fanno parte di AdSense: seguono la sua categoria e non sono più domini da valutare. La cookie policy elenca anche i loro cookie.
+- Il banner compare anche se il tema non scrive il tag head. Se non si riesce a inserirlo, il pannello lo segnala.
+- La privacy policy riconosce i campi descritti solo da «Inserisci il tuo nome» e simili. Per aggiornarla premi «Scansiona il sito».
+- I riquadri creati da Facebook dopo il consenso non risultano più un dominio sconosciuto.
+- Il pannello segnala anche i domini a cui il sito chiede dati con JavaScript (fetch e XHR). Se scegli di bloccarli, aspettano il consenso.
+
 ## 2.6.0 - 2026-12-31
 - Diciassette servizi nuovi nel catalogo: TheFork, Booking.com, GetYourGuide, FareHarbor, Bókun, Trustpilot, Elfsight, SoundCloud, video di TikTok, Smartsupp, LiveChat, Zendesk, Intercom, Klaviyo, ActiveCampaign, Matomo e Plausible.
 - Aspettano tutti il consenso: dove sono presenti il banner ricompare una volta. Se un modulo di prenotazione serve anche a chi rifiuta, cambia la sua categoria in Servizi.

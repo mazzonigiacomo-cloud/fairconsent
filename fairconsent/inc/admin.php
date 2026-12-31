@@ -82,6 +82,9 @@ function fairconsent_sanitize( $in ): array {
 		'categories'    => $categories,
 		'hosts'         => $hosts,
 		'custom'        => sanitize_textarea_field( $in['custom'] ?? '' ),
+		'ads_consent'   => 'google' === ( $in['ads_consent'] ?? '' ) ? 'google' : 'own',
+		'ads_publisher' => preg_match( '/^(?:ca-)?(pub-\d{10,20})\z/', $text( 'ads_publisher' ), $m ) ? $m[1] : '',
+		'ads_reject'    => empty( $in['ads_reject'] ) ? 0 : 1,
 		'purge'         => empty( $in['purge'] ) ? 0 : 1,
 	);
 }
@@ -193,8 +196,8 @@ function fairconsent_warnings(): array {
 	if ( array_intersect( FAIRCONSENT_FONT_HOSTS, (array) get_option( 'fairconsent_hosts', array() ) ) ) {
 		$out[] = array( 'note', __( 'Google Fonts runs without consent', 'fairconsent' ), __( 'Every visit sends the IP address to Google. Load the fonts from your own site: many themes and page builders have an option for it. Then press “Reset detected services”.', 'fairconsent' ), 'servizi', '' );
 	}
-	if ( isset( $active['adsense'] ) ) {
-		$out[] = array( 'todo', __( 'AdSense needs another banner', 'fairconsent' ), __( 'Google requires a certified (TCF) banner on sites that show its ads, and this plugin is not certified.', 'fairconsent' ), 'servizi', '' );
+	foreach ( isset( $active['adsense'] ) ? fairconsent_ads_problems() : array() as list( $title, $text ) ) {
+		$out[] = array( 'todo', $title, $text, 'servizi', '' );
 	}
 	if ( fairconsent_banner_hidden() ) {
 		$out[] = array( 'note', __( 'The banner is hidden from visitors', 'fairconsent' ), __( 'No service detected so far needs consent, so this is not an error. If the site is new, press “Scan the site”. To show it anyway choose “Always”.', 'fairconsent' ), 'banner', '' );

@@ -46,7 +46,7 @@
 
 	var CSS = ':host{all:initial}*{box-sizing:border-box;font-family:' + font + '}' +
 		'.box{background:' + S.bg + ';color:' + fg + ';font-size:16px;line-height:1.5;border:1px solid ' + fg + ';border-radius:' + round + '}' +
-		'h2{font-size:20px;margin:0 56px 8px 0}p{margin:0 0 12px}a{color:inherit}' +
+		'h2{font-size:20px;margin:0 56px 8px 0}h3{font-size:16px;margin:0 0 4px}p{margin:0 0 12px}a{color:inherit}' +
 		'button{min-height:44px;min-width:44px;padding:10px 18px;border:2px solid ' + edge + ';border-radius:' + S.corners + ';background:' + S.accent + ';color:' + ink + ';font-size:16px;font-weight:600;cursor:pointer}' +
 		'button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid ' + fg + ';outline-offset:3px}' +
 		'.x{position:absolute;top:12px;right:12px;padding:0;line-height:1}' +
@@ -120,8 +120,17 @@
 		show(button);
 	}
 
+	/* Annunci di Google con il suo messaggio: A resta anche quando guard.js azzera C.ads perché il visitatore è fuori dalle aree previste. */
+	var A = C.ads;
+
 	function idle() {
-		if (C.choice && !C.preview) fab();
+		if (A && A.shown) show(null);
+		else if (C.choice && !C.preview) fab();
+		/* Un solo avviso: quello di Google. Il banner compare solo se il messaggio non arriva. */
+		else if (C.ads && !A.off) {
+			if (!C.tc) show(null);
+			else if (!root.querySelector('.fab')) fab();
+		}
 		else if (C.preview || needed()) banner();
 		else show(null);
 	}
@@ -141,7 +150,7 @@
 			if (!fixed) boxes[c] = input;
 			var ul = el('ul');
 			C.svc.forEach(function (s) {
-				if (!(s.on || s.seen) || s.c.split(' ').indexOf(c) < 0) return;
+				if (!(s.on || s.seen) || s.c.split(' ').indexOf(c) < 0 || (C.ads && s.k === 'adsense')) return;
 				ul.appendChild(el('li', {}, [s.p ? el('a', { href: s.p, target: '_blank', rel: 'noopener', text: s.n }) : el('span', { text: s.n })]));
 			});
 			return el('div', { 'class': 'cat' }, [
@@ -156,7 +165,13 @@
 			el('p', { text: T.prefs_text }),
 			el('p', { text: T.status + ' ' + names }),
 			links()
-		].concat(list, [
+		].concat(list, C.ads ? [
+			el('div', { 'class': 'cat' }, [
+				el('h3', { text: T.ads }),
+				el('p', { text: T.ads_text + ' ' + (A.off ? T.ads_off : C.adsOn() ? T.ads_yes : T.ads_no) }),
+				A.off ? null : el('button', { type: 'button', text: T.ads_review, click: function () { dialog.close(); revise(); } })
+			])
+		] : [], [
 			el('div', { 'class': 'row' }, [
 				el('button', { type: 'button', text: T.save, click: function () { save(OPTIONAL.filter(function (c) { return boxes[c].checked; }), 'custom'); } }),
 				el('button', { type: 'button', text: T.accept_all, click: function () { save(OPTIONAL, 'accept_all'); } }),
@@ -166,6 +181,60 @@
 		])));
 		dialog.addEventListener('close', idle);
 		dialog.showModal();
+	}
+
+	/* Riapre il messaggio di Google. Se in questa pagina non è stato caricato serve ricominciare, con la richiesta di mostrarlo. */
+	function revise() {
+		if (C.tc && w.googlefc && w.googlefc.showRevocationMessage) {
+			w.googlefc.showRevocationMessage();
+			return;
+		}
+		try { sessionStorage.setItem('fairconsent_ask', '1'); } catch (e) {}
+		location.reload();
+	}
+	function asked() {
+		try { sessionStorage.removeItem('fairconsent_ask'); } catch (e) {}
+		A.ask = null;
+	}
+
+	/* La scelta fatta nel messaggio di Google: si registra come le altre, ma non dice nulla sulle categorie di FairConsent. */
+	function chosen(was) {
+		var consents = C.tc.purpose && C.tc.purpose.consents || {};
+		var yes = Object.keys(consents).filter(function (n) { return consents[n]; });
+		var google = !!(C.tc.vendor && C.tc.vendor.consents[755]);
+		save(C.choice ? C.choice.c : [], !yes.length ? 'google_reject' : yes.length > 10 && google ? 'google_accept' : 'google_custom', {
+			g: consents[1] && google ? 'y' : 'n', tcf: yes.concat(google ? 'v755' : []).join(','), was: was
+		});
+	}
+
+	function news(what, was) {
+		if (what === 'useractioncomplete') chosen(was);
+		else {
+			if (what === 'shown') {
+				asked();
+				show(null);
+			} else if (what === 'tcloaded' && A.ask) {
+				asked();
+				w.googlefc.showRevocationMessage();
+			} else if (!root.querySelector('dialog')) {
+				/* Voleva rivedere la scelta ma il messaggio non è arrivato: le preferenze spiegano perché. */
+				if (A.ask && what === 'off') preferences();
+				else idle();
+				asked();
+			}
+			release();
+		}
+		report(what);
+	}
+
+	/* Il pannello sa se l'integrazione funziona solo da ciò che vede il browser di un amministratore. */
+	function report(what) {
+		if (!C.nonce) return;
+		setTimeout(function () {
+			var state = A.conflict ? 'conflict' : { off: 'missing', outside: 'outside' }[what] || 'ok';
+			if (state !== A.state) fetch(C.ajax, { method: 'POST', credentials: 'same-origin', body: new URLSearchParams({ action: 'fairconsent_ads', _wpnonce: C.nonce, state: state, pub: A.pub }) }).catch(function () {});
+			A.state = state;
+		}, 500);
 	}
 
 	function newId() {
@@ -192,24 +261,34 @@
 		}).catch(function () {});
 	}
 
-	function save(categories, action) {
+	/* google: solo per la scelta fatta nel suo messaggio. */
+	function save(categories, action, google) {
 		if (C.preview) {
 			banner();
 			return;
 		}
 		var before = C.choice ? C.choice.c : [];
+		var ran = C.ads && (google ? google.was : C.adsOn());
+		var refused = /^(reject_all|close)$/.test(action);
+		var g = google ? google.g : C.ads && refused ? 'n' : C.choice && C.choice.g;
 		var id = C.choice ? C.choice.id : newId();
 		var time = String(Math.max(Date.now(), C.choice ? (+C.choice.t || 0) + 1 : 0));
 		C.choice = { id: id, rev: C.rev, t: time, c: categories };
+		if (g) C.choice.g = g;
 		C.write(C.choice);
 
-		var body = new URLSearchParams({ action: 'fairconsent_consent', id: id, rev: C.rev, choice: action, categories: categories.join(','), lang: C.lang, version: C.version, t: time }).toString();
+		var data = { action: 'fairconsent_consent', id: id, rev: C.rev, choice: action, categories: categories.join(','), lang: C.lang, version: C.version, t: time };
+		if (g) data.g = g;
+		if (google) data.tcf = google.tcf;
+		var body = new URLSearchParams(data).toString();
 		pending(body);
 		/* Senza localStorage non si riconosce una risposta in ritardo, che rimetterebbe una scelta superata: basta il cookie scritto qui. */
 		var sent = send(body, C.unstored);
 
 		C.signal('update');
-		if (before.some(function (c) { return categories.indexOf(c) < 0; })) {
+		/* Con un rifiuto dato qui sparisce anche la scelta conservata da Google; quella data nel suo messaggio resta, o la richiederebbe. */
+		C.forgetGoogle = refused;
+		if ((ran && !C.adsOn()) || before.some(function (c) { return categories.indexOf(c) < 0; })) {
 			/* Uno script già partito non si può fermare: via i suoi dati e si ricarica. */
 			forget();
 			Promise.race([sent, new Promise(function (r) { setTimeout(r, 1500); })]).then(function () {
@@ -218,6 +297,7 @@
 			});
 			return;
 		}
+		if (g === 'n') forget();
 		fab();
 		release();
 	}
@@ -225,8 +305,9 @@
 	/* Passa a remove i nomi dei servizi non consentiti. Quelli di FairConsent restano sempre: contengono la scelta e la sua prova. */
 	function sweep(names, remove) {
 		C.svc.forEach(function (s) {
-			if (C.allowed(s.c)) return;
+			if (C.can(s)) return;
 			s.ck.forEach(function (pattern) {
+				if (C.ads && pattern === 'FCCDCF' && !C.forgetGoogle) return;
 				var prefix = pattern.slice(-1) === '*' ? pattern.slice(0, -1) : null;
 				names.forEach(function (name) {
 					if (name.indexOf('fairconsent_') === 0 || (prefix === null ? name !== pattern : name.indexOf(prefix) !== 0)) return;
@@ -289,7 +370,7 @@
 	function placeholders() {
 		d.querySelectorAll('iframe[' + ATTR + ']').forEach(function (n) {
 			var s = C.blocks(n.getAttribute(ATTR));
-			if (!s || n.fairconsentBox || n.closest('noscript') || n.style.display === 'none' || n.width === '0') return;
+			if (!s || (C.ads && s.k === 'adsense') || n.fairconsentBox || n.closest('noscript') || n.style.display === 'none' || n.width === '0') return;
 			var cats = s.c.split(' ');
 			var box = el('div', { 'class': 'fairconsent-placeholder' });
 			shadow(box).appendChild(el('div', { 'class': 'box ph', lang: C.lang }, [
@@ -446,4 +527,9 @@
 	release();
 	boxes();
 	idle();
+	if (A) {
+		var early = A.news;
+		A.tell = news;
+		if (early) early.forEach(function (n) { news(n[0], n[1]); });
+	}
 })(window, document);

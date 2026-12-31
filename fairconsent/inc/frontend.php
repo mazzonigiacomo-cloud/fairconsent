@@ -90,6 +90,7 @@ function fairconsent_filter_html( string $html ): string {
 	}
 	$html = $tags->get_updated_html();
 
+	fairconsent_remember_publisher( $html, $code );
 	fairconsent_remember_detected( array_unique( array_filter( $found ) ) );
 	fairconsent_remember_hosts( array_map( 'fairconsent_external_host', $hosts ) );
 
@@ -241,6 +242,11 @@ function fairconsent_head_scripts(): string {
 		'str'     => $str,
 		'svc'     => $services,
 	);
+	if ( fairconsent_google_message() && ! $preview ) {
+		$config['ads'] = array( 'pub' => fairconsent_publisher() ) + ( $admin ? array( 'state' => fairconsent_ads_state() ) : array() );
+	} else {
+		$config['str'] = array_diff_key( $str, array_flip( array( 'ads', 'ads_text', 'ads_yes', 'ads_no', 'ads_off', 'ads_review' ) ) );
+	}
 	$scripts = array( 'banner' );
 	if ( $admin ) {
 		$config['nonce']   = wp_create_nonce( 'fairconsent_seen' );

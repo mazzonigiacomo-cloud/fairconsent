@@ -89,6 +89,10 @@ function fairconsent_policy(): string {
 		array( 'fairconsent_pending', $it ? 'fino alla registrazione della scelta' : 'until your choice is recorded', $it ? 'Riprova a registrare la scelta se il primo invio non riesce' : 'Retries recording your choice if the first attempt fails' ),
 		array( 'wordpress_*, wp-*', fairconsent_duration( 14, $it ), $it ? 'Accesso degli utenti registrati e preferenze' : 'Login of registered users and preferences' ),
 	);
+	$google = fairconsent_google_message();
+	if ( $google ) {
+		$technical[] = array( 'FCCDCF', fairconsent_duration( 390, $it ), $it ? 'Ricorda la scelta sugli annunci fatta nel messaggio di Google' : 'Remembers the choice on ads made in Google’s message' );
+	}
 	if ( class_exists( 'WooCommerce' ) ) {
 		$technical[] = array( 'woocommerce_*, wp_woocommerce_session_*', fairconsent_duration( 2, $it ), $it ? 'Carrello e acquisto' : 'Cart and checkout' );
 	}
@@ -108,12 +112,16 @@ function fairconsent_policy(): string {
 		if ( 'necessary' !== $category ) {
 			$html .= fairconsent_h( $str['cats'][ $category ][0] ) . fairconsent_p( $str['cats'][ $category ][1] );
 		}
-		foreach ( $group as $s ) {
+		foreach ( $group as $key => $s ) {
 			$html .= '<h3>' . esc_html( $s['name'] ) . '</h3><p>' . esc_html( ( $it ? 'Fornitore: ' : 'Provider: ' ) . $s['provider'] );
 			if ( $s['privacy'] ) {
 				$html .= ' &middot; <a href="' . esc_url( $s['privacy'] ) . '" rel="noopener">' . esc_html( $it ? 'Informativa del fornitore' : 'Provider’s privacy policy' ) . '</a>';
 			}
 			$html .= '</p>';
+			if ( $google && 'adsense' === $key ) {
+				$html .= fairconsent_p( fairconsent_ads_text( $it ) );
+				unset( $s['cookies']['FCCDCF'] ); // È già tra i tecnici.
+			}
 			$rows  = array();
 			foreach ( $s['cookies'] as $name => $days ) {
 				$rows[] = array( (string) $name, fairconsent_duration( $days, $it ), $str['cats'][ $category ][0] );
@@ -132,6 +140,10 @@ function fairconsent_policy(): string {
 	$html .= fairconsent_p( sprintf( $it
 		? 'Per dimostrare il consenso conserviamo per %d mesi un codice casuale, la data, le scelte fatte e la versione dell’avviso. Non registriamo il tuo indirizzo IP in questo registro.'
 		: 'To demonstrate consent, we keep a random code, the date, the choices made and the notice version for %d months. We do not store your IP address in this log.', (int) $settings['retention'] ) );
+
+	if ( $google ) {
+		$html .= fairconsent_p( $it ? 'Per gli annunci di Google conserviamo, per lo stesso tempo, anche gli scopi accettati nel suo messaggio.' : 'For Google ads we also keep, for the same period, the purposes accepted in its message.' );
+	}
 
 	$html .= fairconsent_rights_html( $it );
 

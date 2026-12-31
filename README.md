@@ -2,7 +2,7 @@
 
 Plugin WordPress per i cookie secondo GDPR e Linee guida del Garante (10 giugno 2021): banner, blocco preventivo, Google Consent Mode v2, registro dei consensi, cookie policy e privacy policy automatiche, in italiano e inglese.
 
-Non garantisce da solo la conformità di un sito e non è un CMP certificato Google/TCF: non usarlo su siti che ospitano annunci AdSense.
+Non garantisce da solo la conformità di un sito e non è un CMP certificato Google/TCF. Sui siti con annunci AdSense va collegato al messaggio di Google, che è certificato: Servizi > «Consenso per gli annunci», con la guida per AdSense.
 
 ## Installazione
 1. Scarica `fairconsent.zip` dall'ultima release e caricalo in Plugin > Aggiungi.
@@ -45,6 +45,7 @@ Banner e blocco si provano in Chrome, che deve essere installato:
 ```
 npm install
 npm run test:browser
+npm run test:annunci
 ```
 
 Licenza GPL-2.0-or-later.
