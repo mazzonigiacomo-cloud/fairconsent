@@ -1,5 +1,10 @@
 # Storico delle versioni
 
+## 2.5.0 - 2026-12-31
+- Otto servizi nuovi nel catalogo: Stripe, Klarna, Cloudflare Turnstile, hCaptcha, Microsoft Advertising, OpenStreetMap, Calendly e Tripadvisor.
+- Pagamenti e antispam non vengono bloccati. Microsoft Advertising, OpenStreetMap, Calendly e Tripadvisor aspettano il consenso: dove sono presenti il banner ricompare una volta.
+- Se avevi già scelto cosa fare di uno di questi domini, la tua scelta resta.
+
 ## 2.4.2 - 2026-12-31
 - PayPal è riconosciuto e descritto nella cookie policy. Non viene bloccato, così i pagamenti funzionano per tutti; si può bloccare in Servizi. Chi aveva già bloccato il suo dominio lo ritrova bloccato.
 

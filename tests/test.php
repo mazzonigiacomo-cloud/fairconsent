@@ -59,6 +59,36 @@ check( 'dominio PayPal già bloccato: resta bloccato', false !== strpos( faircon
 update_option( 'fairconsent_settings', fairconsent_sanitize( array( 'categories' => array( 'paypal' => fairconsent_settings()['categories']['paypal'] ?? 'necessary' ) ) ) );
 check( 'PayPal bloccato anche dopo un salvataggio', 'marketing' === fairconsent_services()['paypal']['category'] );
 delete_option( 'fairconsent_settings' );
+
+// Servizi della 2.5.0, con gli indirizzi visti caricandoli davvero.
+foreach ( array(
+	'stripe'        => array( 'necessary', 'https://js.stripe.com/v3/', 'https://m.stripe.network/inner.html' ),
+	'klarna'        => array( 'necessary', 'https://js.klarna.com/web-sdk/v1/klarna.js', 'https://x.klarnacdn.net/kp/lib/v1/api.js' ),
+	'turnstile'     => array( 'necessary', 'https://challenges.cloudflare.com/turnstile/v0/api.js' ),
+	'hcaptcha'      => array( 'necessary', 'https://js.hcaptcha.com/1/api.js', 'https://newassets.hcaptcha.com/captcha/v1/x' ),
+	'microsoft_ads' => array( 'marketing', 'https://bat.bing.com/bat.js', 'https://bat.bing.net/action/0' ),
+	'osm'           => array( 'external', 'https://www.openstreetmap.org/export/embed.html?bbox=1', 'https://tile.openstreetmap.org/13/4334/2900.png' ),
+	'calendly'      => array( 'external', 'https://assets.calendly.com/assets/external/widget.js', 'https://calendly.com/x' ),
+	'tripadvisor'   => array( 'external', 'https://www.jscache.com/wejs?wtype=x', 'https://www.tripadvisor.it/WidgetEmbed-selfserveprop?x=1', 'https://static.tacdn.com/js3/x.js' ),
+) as $key => $urls ) {
+	$category = array_shift( $urls );
+	$found    = array_unique( array_map( function ( $url ) {
+		return fairconsent_match_service( $url, fairconsent_services() );
+	}, $urls ) );
+	check( "catalogo: $key", array( $key ) === $found && $category === fairconsent_services()[ $key ]['category'] );
+}
+$widget = '<html><head></head><body><script src="https://js.stripe.com/v3/"></script><script src="https://bat.bing.com/bat.js"></script></body></html>';
+$out    = fairconsent_filter_html( $widget );
+check( 'Stripe libero, Microsoft Advertising bloccato', false !== strpos( $out, '<script src="https://js.stripe.com/v3/">' ) && false !== strpos( $out, 'data-fairconsent-src="https://bat.bing.com/bat.js"' ) );
+check( 'dati di Stripe e Microsoft Advertising in policy', 2 === preg_match_all( '~<td[^>]*>(__stripe_mid|_uetvid)</td>~', fairconsent_policy() ) );
+// Le scelte già fatte sui domini valgono per il servizio; tra due diverse vince il blocco.
+update_option( 'fairconsent_settings', array( 'hosts' => array( 'js.stripe.com' => 'marketing', 'm.stripe.network' => 'necessary', 'tile.openstreetmap.org' => 'necessary', 'clarity.ms' => 'necessary' ) ) );
+$now = wp_list_pluck( fairconsent_services(), 'category' );
+check( 'domini già scelti: valgono per i servizi nuovi', 'marketing' === $now['stripe'] && 'necessary' === $now['osm'] && 'external' === $now['calendly'] );
+check( 'domini già scelti: servizi vecchi invariati', 'statistics' === $now['clarity'] );
+update_option( 'fairconsent_settings', array( 'categories' => array( 'stripe' => 'external' ), 'hosts' => array( 'js.stripe.com' => 'marketing' ) ) );
+check( 'categoria scelta per il servizio: prevale', 'external' === fairconsent_services()['stripe']['category'] );
+delete_option( 'fairconsent_settings' );
 update_option( 'fairconsent_detected', array( 'ga4', 'youtube', 'recaptcha' ) );
 $second = fairconsent_sync_revision();
 

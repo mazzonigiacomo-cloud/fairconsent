@@ -2,6 +2,8 @@
 defined( 'ABSPATH' ) || exit;
 
 const FAIRCONSENT_CATEGORIES = array( 'external', 'statistics', 'marketing' );
+// Entrati nel catalogo quando i loro domini si potevano già valutare nel pannello (dalla 2.4.2). Aggiungere qui i prossimi.
+const FAIRCONSENT_LATE_SERVICES = array( 'paypal', 'stripe', 'klarna', 'turnstile', 'hcaptcha', 'microsoft_ads', 'osm', 'calendly', 'tripadvisor' );
 const FAIRCONSENT_FONT_HOSTS = array( 'fonts.googleapis.com', 'fonts.gstatic.com' );
 
 /**
@@ -31,6 +33,16 @@ function fairconsent_catalogue(): array {
 		'recaptcha'   => array( 'Google reCAPTCHA', 'Google', 'necessary', array( 'google.com/recaptcha', 'recaptcha.net', 'gstatic.com/recaptcha' ), array(), array( '_GRECAPTCHA' => 180 ), $google ),
 		// Non bloccato di proposito: serve a chi paga. Il dato salvato è quello visto caricando lo script ufficiale.
 		'paypal'      => array( 'PayPal', 'PayPal', 'necessary', array( 'paypal.com/', 'paypalobjects.com/' ), array( 'paypal.com/sdk/js' ), array( '__paypal_storage__' => 'local' ), 'https://www.paypal.com/it/legalhub/paypal/privacy-full' ),
+		// Come PayPal. Il cookie "m", di m.stripe.com, resta fuori: il nome è troppo generico.
+		'stripe'      => array( 'Stripe', 'Stripe', 'necessary', array( 'js.stripe.com/', 'm.stripe.network/', 'checkout.stripe.com/', 'hooks.stripe.com/' ), array( 'js.stripe.com' ), array( '__stripe_mid' => 365, '__stripe_sid' => 1 ), 'https://stripe.com/privacy' ),
+		'klarna'      => array( 'Klarna', 'Klarna', 'necessary', array( 'klarna.com/', 'klarnacdn.net/' ), array( 'js.klarna.com', 'x.klarnacdn.net' ), array(), 'https://www.klarna.com/it/privacy/' ),
+		// Come reCAPTCHA. Nelle prove non salvano nulla sul sito.
+		'turnstile'   => array( 'Cloudflare Turnstile', 'Cloudflare', 'necessary', array( 'challenges.cloudflare.com/' ), array( 'challenges.cloudflare.com/turnstile' ), array(), 'https://www.cloudflare.com/turnstile-privacy-policy/' ),
+		'hcaptcha'    => array( 'hCaptcha', 'Intuition Machines', 'necessary', array( 'hcaptcha.com/' ), array( 'js.hcaptcha.com' ), array(), 'https://www.hcaptcha.com/privacy' ),
+		'microsoft_ads' => array( 'Microsoft Advertising', 'Microsoft', 'marketing', array( 'bat.bing.com/', 'bat.bing.net/' ), array( 'bat.bing.com/bat.js' ), array( '_uetvid' => 390, '_uetsid' => null ), 'https://privacy.microsoft.com/privacystatement' ),
+		'osm'         => array( 'OpenStreetMap', 'OpenStreetMap Foundation', 'external', array( 'openstreetmap.org/' ), array( 'tile.openstreetmap.org' ), array(), 'https://osmfoundation.org/wiki/Privacy_Policy' ),
+		'calendly'    => array( 'Calendly', 'Calendly', 'external', array( 'calendly.com/' ), array( 'assets.calendly.com' ), array(), 'https://calendly.com/legal/privacy-notice' ),
+		'tripadvisor' => array( 'Tripadvisor', 'Tripadvisor', 'external', array( 'jscache.com/', 'www.tripadvisor.', 'tacdn.com/' ), array( 'jscache.com/wejs' ), array(), 'https://tripadvisor.mediaroom.com/IT-privacy-policy' ),
 		'spotify'     => array( 'Spotify', 'Spotify', 'external', array( 'open.spotify.com/embed' ), array(), array( 'sp_t' => 365 ), 'https://www.spotify.com/legal/privacy-policy/' ),
 		'x_embed'     => array( 'X (Twitter)', 'X Corp.', 'external', array( 'platform.twitter.com', 'platform.x.com' ), array(), array( 'guest_id' => 400 ), 'https://x.com/privacy' ),
 		'hotjar'      => array( 'Hotjar', 'Contentsquare', 'statistics', array( 'static.hotjar.com', 'script.hotjar.com' ), array( 'static.hotjar.com' ), array( '_hjSessionUser_*' => 365, '_hjSession_*' => 1, '_hjUserAttributes' => 'local' ), 'https://www.hotjar.com/legal/policies/privacy/' ),
@@ -48,6 +60,21 @@ function fairconsent_catalogue(): array {
 		'mailchimp'   => array( 'Mailchimp', 'Intuit Mailchimp', 'marketing', array( 'chimpstatic.com' ), array( 'chimpstatic.com' ), array( '_mcid' => null ), 'https://www.intuit.com/privacy/statement/' ),
 		'woo_attrib'  => array( 'WooCommerce Order Attribution', 'Titolare del sito', 'marketing', array( 'js/sourcebuster/', 'js/frontend/order-attribution' ), array(), array( 'sbjs_*' => 180 ), '' ),
 	);
+}
+
+/** Scelte fatte sui domini prima che il servizio entrasse nel catalogo: valgono per il servizio. Tra due diverse vince il blocco. */
+function fairconsent_host_choices( array $hosts ): array {
+	$out = array();
+	foreach ( array_intersect_key( $hosts ? fairconsent_catalogue() : array(), array_flip( FAIRCONSENT_LATE_SERVICES ) ) as $key => $row ) {
+		foreach ( $hosts as $host => $category ) {
+			foreach ( $row[3] as $needle ) {
+				if ( false !== strpos( "https://$host/", $needle ) && 'necessary' === ( $out[ $key ] ?? 'necessary' ) ) {
+					$out[ $key ] = $category;
+				}
+			}
+		}
+	}
+	return $out;
 }
 
 /** Tutti i servizi noti, con regole personalizzate, domini e categorie scelti nel pannello. */
