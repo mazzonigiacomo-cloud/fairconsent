@@ -172,8 +172,11 @@ function fairconsent_receive_seen(): void {
 		return fairconsent_external_host( "https://$host/" );
 	}, $hosts ) );
 	if ( isset( $_POST['forms'], $_POST['path'] ) ) {
-		fairconsent_remember_forms( (string) wp_unslash( $_POST['path'] ), absint( $_POST['forms'] ) );
-		fairconsent_remember_fields( (string) wp_unslash( $_POST['path'] ), (string) ( $_POST['lang'] ?? '' ), (array) json_decode( (string) wp_unslash( $_POST['fields'] ?? '' ), true ) );
+		$path = esc_url_raw( wp_unslash( $_POST['path'] ) );
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON: ogni voce si pulisce in fairconsent_remember_fields().
+		$fields = (array) json_decode( (string) wp_unslash( $_POST['fields'] ?? '' ), true );
+		fairconsent_remember_forms( $path, absint( $_POST['forms'] ) );
+		fairconsent_remember_fields( $path, sanitize_key( wp_unslash( $_POST['lang'] ?? '' ) ), $fields );
 	}
 	wp_send_json_success();
 }
@@ -184,6 +187,7 @@ function fairconsent_head_scripts(): string {
 	$preview  = $admin && isset( $_GET['fairconsent_preview'] );
 	if ( $preview ) {
 		// Anteprima del pannello: impostazioni non ancora salvate, visibili solo a chi le sta modificando.
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Ci pensa fairconsent_sanitize(), voce per voce.
 		$settings = fairconsent_sanitize( (array) wp_unslash( $_GET['fairconsent_settings'] ?? array() ) + $settings );
 	}
 	$lang     = fairconsent_lang();
@@ -222,7 +226,7 @@ function fairconsent_head_scripts(): string {
 	$scripts = array( 'banner' );
 	if ( $admin ) {
 		$config['nonce']   = wp_create_nonce( 'fairconsent_seen' );
-		$path              = esc_url_raw( (string) strtok( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ), '?' ) );
+		$path              = (string) strtok( esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ) ), '?' );
 		if ( ! get_option( 'permalink_structure' ) && is_singular() ) {
 			$path = '/?p=' . get_queried_object_id(); // Senza permalink ogni pagina ha lo stesso percorso.
 		}
@@ -301,5 +305,5 @@ function fairconsent_footer_links(): void {
 		$links[] = '<a href="' . esc_url( get_privacy_policy_url() ) . '">' . esc_html( $str['privacy'] ) . '</a>';
 	}
 	$links[] = fairconsent_review_link();
-	echo '<div class="fairconsent-footer" style="text-align:center;padding:12px;font-size:14px">' . implode( ' &middot; ', $links ) . '</div>';
+	echo '<div class="fairconsent-footer" style="text-align:center;padding:12px;font-size:14px">' . wp_kses_post( implode( ' &middot; ', $links ) ) . '</div>';
 }

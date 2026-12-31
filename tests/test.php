@@ -330,6 +330,11 @@ preg_match_all( '/name=["\']fairconsent_settings\[(\w+)\]/', $panel, $names );
 check( 'il pannello contiene ogni impostazione', ! array_diff( array_keys( fairconsent_settings() ), $names[1] ) );
 check( 'un comando per ogni servizio', count( fairconsent_catalogue() ) === substr_count( $panel, 'fairconsent_settings[declared][]' ) );
 check( 'il pannello mostra cosa manca', false !== strpos( $panel, 'Manca la cookie policy' ) && false === strpos( $panel, '<b>"X' ) );
+// Un attributo alla volta: le versioni recenti di WordPress li riordinano.
+foreach ( array( 'data-when="corners=manual"', 'min="6"', 'max="120"', 'form="fairconsent_export"', 'aria-label="Apri: ', 'background:#aa0000', 'rows="4"', 'value="&quot;X"', '<code>#fairconsent</code>' ) as $part ) {
+	check( "il filtro del pannello conserva $part", false !== strpos( $panel, $part ) );
+}
+check( 'il filtro del pannello conserva la scelta attuale', 1 === preg_match( '/<option [^>]*selected[^>]*>Solo quando serve/', $panel ) );
 
 $head = get_plugin_data( FAIRCONSENT_FILE, true, false );
 check( 'autore con link', false !== strpos( $head['Author'], 'href="https://www.giacomomazzoni.it/"' ) && 'Giacomo Mazzoni' === $head['AuthorName'] );

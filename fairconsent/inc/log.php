@@ -90,7 +90,7 @@ function fairconsent_receive(): void {
 	}
 	// L'IP non viene salvato: serve solo un'impronta temporanea contro gli invii a raffica.
 	// shortcut: dietro un proxy che non passa l'IP reale il limite è comune a tutti, da alzare sui siti molto visitati.
-	$key   = 'fairconsent_' . substr( wp_hash( $_SERVER['REMOTE_ADDR'] ?? '' ), 0, 20 );
+	$key   = 'fairconsent_' . substr( wp_hash( sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ?? '' ) ) ), 0, 20 );
 	$count = (int) get_transient( $key );
 	if ( $count >= 200 ) {
 		wp_send_json_error( null, 429 );
@@ -108,7 +108,7 @@ function fairconsent_receive(): void {
 	$value = array(
 		'id'  => $row['consent_id'],
 		'rev' => $row['revision'],
-		't'   => $row['chosen_at'] ? wp_unslash( $_POST['t'] ) : '0', // Testo: supera gli interi a 32 bit.
+		't'   => $row['chosen_at'] ? sanitize_key( wp_unslash( $_POST['t'] ?? '' ) ) : '0', // Testo: supera gli interi a 32 bit.
 		'c'   => $row['categories'] ? explode( ',', $row['categories'] ) : array(),
 	);
 	setrawcookie(
@@ -128,7 +128,7 @@ function fairconsent_receive(): void {
 function fairconsent_delete_old(): void {
 	global $wpdb;
 	$limit = gmdate( 'Y-m-d H:i:s', strtotime( '-' . (int) fairconsent_settings()['retention'] . ' months' ) );
-	$wpdb->query( $wpdb->prepare( 'DELETE FROM ' . fairconsent_table() . ' WHERE created_at < %s', $limit ) );
+	$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE created_at < %s', fairconsent_table(), $limit ) );
 }
 
 function fairconsent_export(): void {
@@ -150,7 +150,7 @@ function fairconsent_export(): void {
 	);
 	$last     = 0;
 	do {
-		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . fairconsent_table() . ' WHERE id > %d ORDER BY id LIMIT 1000', $last ), ARRAY_A );
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE id > %d ORDER BY id LIMIT 1000', fairconsent_table(), $last ), ARRAY_A );
 		foreach ( $rows as $row ) {
 			$last = (int) array_shift( $row );
 			$row[] = $services[ $row['revision'] ] ?? '';
