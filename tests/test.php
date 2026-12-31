@@ -175,6 +175,14 @@ check( 'solo necessari: banner nascosto e segnalato', fairconsent_banner_hidden(
 update_option( 'fairconsent_settings', fairconsent_sanitize( array( 'show' => 'always' ) ) );
 check( 'opzione Sempre', ! fairconsent_banner_hidden() && false !== strpos( fairconsent_head_scripts(), '"always":true' ) );
 update_option( 'fairconsent_settings', fairconsent_sanitize( array( 'show' => 'x' ) ) );
+// _cltk non è un cookie: nella policy ha la durata giusta e non fa riproporre il banner.
+$revisions = get_option( 'fairconsent_revisions' );
+$clarity   = function () { return array( 'clarity' ); };
+add_filter( 'pre_option_fairconsent_detected', $clarity );
+check( 'dato di Clarity descritto in policy', 1 === preg_match( '~<td[^>]*>_cltk</td><td[^>]*>(fino alla chiusura della scheda|until the tab is closed)</td>~', fairconsent_policy() ) );
+remove_filter( 'pre_option_fairconsent_detected', $clarity );
+check( 'dato di Clarity: revisione invariata', get_option( 'fairconsent_revisions' ) === $revisions );
+
 update_option( 'fairconsent_detected', array( 'recaptcha', 'youtube' ) );
 check( 'servizio da autorizzare: banner non nascosto', 'auto' === fairconsent_settings()['show'] && ! fairconsent_banner_hidden() );
 

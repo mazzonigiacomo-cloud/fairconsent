@@ -2,7 +2,9 @@
 
 ## 2.4.0 - 2026-12-31
 - Il pannello è anche in inglese e si può tradurre in altre lingue. Con WordPress in italiano resta in italiano.
-- Il pannello e il registro seguono i controlli di sicurezza richiesti dalla directory di WordPress.org.
+- Quando un visitatore revoca il consenso, spariscono anche i dati che i servizi salvano nel browser fuori dai cookie, come quello di Microsoft Clarity.
+- La cookie policy elenca anche questi dati, con la loro durata.
+- Il pannello e il registro controllano meglio i dati ricevuti.
 
 ## 2.3.4 - 2026-12-30
 - «Scansiona il sito», nella Panoramica, apre da solo le pagine e trova servizi, domini esterni e moduli da descrivere nelle policy.

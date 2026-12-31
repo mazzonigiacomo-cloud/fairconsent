@@ -39,7 +39,9 @@ async function visitor(browser) {
 	const v = { requests: [], ajax: null };
 	await context.route((url) => url.hostname !== '127.0.0.1', (route) => {
 		v.requests.push(route.request().url());
-		return route.fulfill({ status: 200, contentType: route.request().resourceType() === 'document' ? 'text/html' : 'text/javascript', body: '' });
+		// Come il vero Clarity: riusa la chiave se c'è già.
+		const body = route.request().url().includes('clarity.ms/tag') ? "try { sessionStorage.setItem('_cltk', sessionStorage.getItem('_cltk') || Math.random().toString(36)); } catch (e) {}" : '';
+		return route.fulfill({ status: 200, contentType: route.request().resourceType() === 'document' ? 'text/html' : 'text/javascript', body });
 	});
 	await context.route('**/admin-ajax.php', (route) => {
 		const body = new URLSearchParams(route.request().postData() || '');
@@ -111,6 +113,54 @@ const scenarios = {
 		const names = await v.page.evaluate(() => document.cookie);
 		check('revoca: cookie del servizio eliminato', !names.includes('_ga=') && names.includes('mio='), names);
 		check('revoca: servizi fermi', !SERVICES.some(v.asked), v.requests);
+	},
+	async revocaArchivi(b) {
+		const v = await visitor(b);
+		const p = v.page;
+		const data = () => p.evaluate(() => ({ ...localStorage, ...sessionStorage }));
+		await v.click('Accetta');
+		check('archivi: Clarity ha scritto la sua chiave', await until(async () => !!(await data())._cltk));
+		await p.evaluate(() => { localStorage._hjUserAttributes = localStorage._gcl_ls = localStorage.mio = sessionStorage.mia = '1'; });
+		const before = (await data())._cltk;
+
+		await p.getByRole('button', { name: 'Rivedi le tue scelte sui cookie' }).click();
+		await p.getByRole('checkbox', { name: 'Marketing' }).uncheck();
+		await Promise.all([p.waitForEvent('load'), v.click('Salva le scelte')]);
+		let now = await data();
+		check('archivi: senza marketing Clarity e Hotjar restano', now._cltk === before && now._hjUserAttributes === '1', now);
+		check('archivi: senza marketing Google Ads sparisce', !('_gcl_ls' in now), now);
+
+		await p.getByRole('button', { name: 'Rivedi le tue scelte sui cookie' }).click();
+		await Promise.all([p.waitForEvent('load'), v.click('Rifiuta tutto')]);
+		await p.waitForTimeout(500);
+		now = await data();
+		check('archivi: dati dei servizi rifiutati eliminati', !('_cltk' in now) && !('_hjUserAttributes' in now), now);
+		check('archivi: dati sconosciuti intatti', now.mio === '1' && now.mia === '1', now);
+		check('archivi: scelta di FairConsent rimasta', JSON.parse(now.fairconsent_choice || 'null')?.c.length === 0 && (await v.choice())?.length === 0, now);
+	},
+	async revocaRegolaLarga(b) {
+		const v = await visitor(b);
+		await v.click('Accetta');
+		await v.page.evaluate(() => { window.fairconsent.svc.push({ k: 'x', n: 'X', c: 'marketing', m: [], ck: ['*'], p: '', on: true }); });
+		await v.page.getByRole('button', { name: 'Rivedi le tue scelte sui cookie' }).click();
+		v.ajax = (route) => route.fulfill({ status: 500, body: '' });
+		await Promise.all([v.page.waitForEvent('load'), v.click('Rifiuta tutto')]);
+		check('regola larga: scelta e invio in attesa rimasti', (await v.choice())?.length === 0 && (await v.pending())?.includes('reject_all'), [await v.choice(), await v.pending()]);
+	},
+	async archiviBloccati(b) {
+		const v = await visitor(b);
+		await v.page.addInitScript(() => {
+			for (const name of ['localStorage', 'sessionStorage']) Object.defineProperty(window, name, { get() { throw new DOMException('bloccato', 'SecurityError'); } });
+		});
+		await v.open();
+		check('archivi bloccati: accesso negato', await v.page.evaluate(() => { try { return !window.sessionStorage; } catch (e) { return true; } }));
+		await v.click('Accetta');
+		await until(() => SERVICES.every(v.asked));
+		await v.page.getByRole('button', { name: 'Rivedi le tue scelte sui cookie' }).click();
+		await Promise.all([v.page.waitForEvent('load'), v.click('Rifiuta tutto')]);
+		await v.page.waitForTimeout(500);
+		const names = await v.page.evaluate(() => document.cookie);
+		check('archivi bloccati: revoca conclusa', (await v.choice())?.length === 0 && !names.includes('_ga='), names);
 	},
 	async registro(b) {
 		const v = await visitor(b);

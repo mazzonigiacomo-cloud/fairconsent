@@ -8,6 +8,12 @@ function fairconsent_duration( $days, bool $it ): string {
 	if ( null === $days ) {
 		return $it ? 'vedi informativa del fornitore' : 'see the provider’s policy';
 	}
+	if ( 'tab' === $days ) {
+		return $it ? 'fino alla chiusura della scheda' : 'until the tab is closed';
+	}
+	if ( 'local' === $days ) {
+		return $it ? 'finché non viene cancellato dal browser' : 'until it is deleted from the browser';
+	}
 	if ( 0 === $days ) {
 		return $it ? 'sessione' : 'session';
 	}
@@ -56,7 +62,7 @@ function fairconsent_policy(): string {
 	$str      = fairconsent_strings( fairconsent_lang() );
 	$settings = fairconsent_settings();
 	$table    = function ( array $rows ) use ( $it ) {
-		$head = $it ? array( 'Cookie', 'Durata indicativa', 'Finalità' ) : array( 'Cookie', 'Indicative duration', 'Purpose' );
+		$head = $it ? array( 'Cookie o altro dato', 'Durata indicativa', 'Finalità' ) : array( 'Cookie or other data', 'Indicative duration', 'Purpose' );
 		$cell = '<th scope="col" role="columnheader">';
 		$html = '<table class="fairconsent-table" role="table"><thead role="rowgroup"><tr role="row">' . $cell . implode( "</th>$cell", $head ) . '</th></tr></thead><tbody role="rowgroup">';
 		foreach ( $rows as $row ) {

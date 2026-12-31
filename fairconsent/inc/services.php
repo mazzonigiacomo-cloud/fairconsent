@@ -8,7 +8,8 @@ const FAIRCONSENT_FONT_HOSTS = array( 'fonts.googleapis.com', 'fonts.gstatic.com
  * Catalogo dei servizi. L'ordine conta: vince la prima corrispondenza.
  * match:  parti di URL (minuscole) da bloccare in script, iframe e immagini.
  * detect: testi che nell'HTML rivelano il servizio anche se è uno script a caricarlo.
- * cookies: nome => durata indicativa in giorni (0 = sessione).
+ * cookies: nome => durata indicativa in giorni (0 = sessione, null = la indica il fornitore).
+ *          Per i dati che non sono cookie: 'tab' = sessionStorage, 'local' = localStorage.
  */
 function fairconsent_catalogue(): array {
 	$google = 'https://policies.google.com/privacy';
@@ -17,7 +18,7 @@ function fairconsent_catalogue(): array {
 
 	return array(
 		'gtm'         => array( 'Google Tag Manager', 'Google', 'statistics marketing', array( 'googletagmanager.com/gtm.js', 'googletagmanager.com/ns.html' ), array( 'googletagmanager.com/gtm.js' ), array(), $google ),
-		'google_ads'  => array( 'Google Ads', 'Google', 'marketing', array( 'googletagmanager.com/gtag/js?id=aw-', 'googletagmanager.com/gtag/js?id=dc-', 'googleadservices.com', 'doubleclick.net' ), array(), array( '_gcl_*' => 90 ), $google ),
+		'google_ads'  => array( 'Google Ads', 'Google', 'marketing', array( 'googletagmanager.com/gtag/js?id=aw-', 'googletagmanager.com/gtag/js?id=dc-', 'googleadservices.com', 'doubleclick.net' ), array(), array( '_gcl_*' => 90, '_gcl_ls' => 'local' ), $google ),
 		'adsense'     => array( 'Google AdSense', 'Google', 'marketing', array( 'googlesyndication.com' ), array(), array( '__gads' => 390, '__gpi' => 390 ), $google ),
 		'ga4'         => array( 'Google Analytics', 'Google', 'statistics', array( 'googletagmanager.com/gtag/js', 'google-analytics.com' ), array( 'google-analytics.com/analytics.js' ), $ga, $google ),
 		'meta_pixel'  => array( 'Meta Pixel', 'Meta', 'marketing', array( 'fbevents.js', 'facebook.com/tr' ), array( 'fbevents.js' ), array( '_fbp' => 90, '_fbc' => 90 ), $meta ),
@@ -30,17 +31,17 @@ function fairconsent_catalogue(): array {
 		'recaptcha'   => array( 'Google reCAPTCHA', 'Google', 'necessary', array( 'google.com/recaptcha', 'recaptcha.net', 'gstatic.com/recaptcha' ), array(), array( '_GRECAPTCHA' => 180 ), $google ),
 		'spotify'     => array( 'Spotify', 'Spotify', 'external', array( 'open.spotify.com/embed' ), array(), array( 'sp_t' => 365 ), 'https://www.spotify.com/legal/privacy-policy/' ),
 		'x_embed'     => array( 'X (Twitter)', 'X Corp.', 'external', array( 'platform.twitter.com', 'platform.x.com' ), array(), array( 'guest_id' => 400 ), 'https://x.com/privacy' ),
-		'hotjar'      => array( 'Hotjar', 'Contentsquare', 'statistics', array( 'static.hotjar.com', 'script.hotjar.com' ), array( 'static.hotjar.com' ), array( '_hjSessionUser_*' => 365, '_hjSession_*' => 1 ), 'https://www.hotjar.com/legal/policies/privacy/' ),
-		'clarity'     => array( 'Microsoft Clarity', 'Microsoft', 'statistics', array( 'clarity.ms' ), array( 'clarity.ms/tag' ), array( '_clck' => 365, '_clsk' => 1 ), 'https://privacy.microsoft.com/privacystatement' ),
+		'hotjar'      => array( 'Hotjar', 'Contentsquare', 'statistics', array( 'static.hotjar.com', 'script.hotjar.com' ), array( 'static.hotjar.com' ), array( '_hjSessionUser_*' => 365, '_hjSession_*' => 1, '_hjUserAttributes' => 'local' ), 'https://www.hotjar.com/legal/policies/privacy/' ),
+		'clarity'     => array( 'Microsoft Clarity', 'Microsoft', 'statistics', array( 'clarity.ms' ), array( 'clarity.ms/tag' ), array( '_clck' => 365, '_clsk' => 1, '_cltk' => 'tab' ), 'https://privacy.microsoft.com/privacystatement' ),
 		'jetpack'     => array( 'Jetpack Stats', 'Automattic', 'statistics', array( 'stats.wp.com/e-', 'pixel.wp.com' ), array(), array(), 'https://automattic.com/privacy/' ),
 		'linkedin'    => array( 'LinkedIn Insight', 'LinkedIn', 'marketing', array( 'snap.licdn.com', 'px.ads.linkedin.com' ), array( 'snap.licdn.com' ), array( 'li_fat_id' => 30 ), 'https://www.linkedin.com/legal/privacy-policy' ),
 		'tiktok'      => array( 'TikTok Pixel', 'TikTok', 'marketing', array( 'analytics.tiktok.com' ), array( 'analytics.tiktok.com' ), array( '_ttp' => 390, '_tt_enable_cookie' => 390 ), 'https://www.tiktok.com/legal/privacy-policy-eea' ),
 		'pinterest'   => array( 'Pinterest Tag', 'Pinterest', 'marketing', array( 's.pinimg.com/ct', 'ct.pinterest.com' ), array( 's.pinimg.com/ct' ), array( '_pin_unauth' => 365 ), 'https://policy.pinterest.com/privacy-policy' ),
 		// Solo i caricatori: i moduli di iscrizione (hsforms.net, sibforms.com, list-manage.com) devono funzionare anche per chi rifiuta.
-		'tawk'        => array( 'Tawk.to', 'Tawk.to', 'external', array( 'embed.tawk.to' ), array( 'embed.tawk.to' ), array( 'twk_*' => 180, 'TawkConnectionTime' => 0 ), 'https://www.tawk.to/privacy-policy/' ),
+		'tawk'        => array( 'Tawk.to', 'Tawk.to', 'external', array( 'embed.tawk.to' ), array( 'embed.tawk.to' ), array( 'twk_uuid_*' => 180, 'twk_idm_key' => 0, 'TawkConnectionTime' => 0, 'twk_*' => 'local', 'tawk_sv' => 'tab', 'tawk_has_register_visitor' => 'tab' ), 'https://www.tawk.to/privacy-policy/' ),
 		'tidio'       => array( 'Tidio', 'Tidio', 'external', array( 'code.tidio.co', 'tidiochat.com' ), array( 'code.tidio.co' ), array(), 'https://www.tidio.com/privacy-policy/' ),
 		'crisp'       => array( 'Crisp', 'Crisp', 'external', array( 'client.crisp.chat' ), array( 'client.crisp.chat' ), array( 'crisp-client*' => 180 ), 'https://crisp.chat/en/privacy/' ),
-		'hubspot'     => array( 'HubSpot', 'HubSpot', 'marketing', array( 'hs-scripts.com', 'hs-analytics.net', 'hs-banner.com', 'hsadspixel.net', 'usemessages.com', 'js.hubspot.com' ), array( 'hs-scripts.com' ), array( '__hstc' => 180, 'hubspotutk' => 180, '__hssc' => 1, '__hssrc' => 0 ), 'https://legal.hubspot.com/privacy-policy' ),
+		'hubspot'     => array( 'HubSpot', 'HubSpot', 'marketing', array( 'hs-scripts.com', 'hs-analytics.net', 'hs-banner.com', 'hsadspixel.net', 'usemessages.com', 'js.hubspot.com' ), array( 'hs-scripts.com' ), array( '__hstc' => 180, 'hubspotutk' => 180, '__hssc' => 1, '__hssrc' => 0, '__hmpl' => null, 'hublytics_events_53' => null ), 'https://legal.hubspot.com/privacy-policy' ),
 		'brevo'       => array( 'Brevo', 'Brevo', 'marketing', array( 'cdn.brevo.com/js/', 'sibautomation.com', 'conversations-widget.brevo.com' ), array( 'cdn.brevo.com/js/', 'sibautomation.com', 'conversations-widget.brevo.com' ), array( 'sib_cuid' => 180 ), 'https://www.brevo.com/legal/privacypolicy/' ),
 		'mailchimp'   => array( 'Mailchimp', 'Intuit Mailchimp', 'marketing', array( 'chimpstatic.com' ), array( 'chimpstatic.com' ), array( '_mcid' => null ), 'https://www.intuit.com/privacy/statement/' ),
 		'woo_attrib'  => array( 'WooCommerce Order Attribution', 'Titolare del sito', 'marketing', array( 'js/sourcebuster/', 'js/frontend/order-attribution' ), array(), array( 'sbjs_*' => 180 ), '' ),

@@ -208,7 +208,7 @@
 
 		C.signal('update');
 		if (before.some(function (c) { return categories.indexOf(c) < 0; })) {
-			/* Uno script già partito non si può fermare: via i suoi cookie e si ricarica. */
+			/* Uno script già partito non si può fermare: via i suoi dati e si ricarica. */
 			forget();
 			Promise.race([sent, new Promise(function (r) { setTimeout(r, 1500); })]).then(function () {
 				forget();
@@ -220,20 +220,32 @@
 		release();
 	}
 
-	function forget() {
-		var names = d.cookie.split('; ').map(function (c) { return c.split('=')[0]; });
+	/* Passa a remove i nomi dei servizi non consentiti. Quelli di FairConsent restano sempre: contengono la scelta e la sua prova. */
+	function sweep(names, remove) {
 		C.svc.forEach(function (s) {
 			if (C.allowed(s.c)) return;
 			s.ck.forEach(function (pattern) {
 				var prefix = pattern.slice(-1) === '*' ? pattern.slice(0, -1) : null;
 				names.forEach(function (name) {
-					if (prefix === null ? name !== pattern : name.indexOf(prefix) !== 0) return;
-					var parts = location.hostname.split('.');
-					var gone = name + '=;path=/;max-age=0';
-					d.cookie = gone;
-					for (; parts.length > 1; parts.shift()) d.cookie = gone + ';domain=.' + parts.join('.');
+					if (name.indexOf('fairconsent_') === 0 || (prefix === null ? name !== pattern : name.indexOf(prefix) !== 0)) return;
+					remove(name);
 				});
 			});
+		});
+	}
+	function forget() {
+		sweep(d.cookie.split('; ').map(function (c) { return c.split('=')[0]; }), function (name) {
+			var parts = location.hostname.split('.');
+			var gone = name + '=;path=/;max-age=0';
+			d.cookie = gone;
+			for (; parts.length > 1; parts.shift()) d.cookie = gone + ';domain=.' + parts.join('.');
+		});
+		['sessionStorage', 'localStorage'].forEach(function (type) {
+			/* Se il browser blocca l'archivio, la revoca deve comunque finire. */
+			try {
+				var store = window[type];
+				sweep(Object.keys(store), function (name) { store.removeItem(name); });
+			} catch (e) {}
 		});
 	}
 
