@@ -2,7 +2,7 @@
 /**
  * Plugin Name: FairConsent
  * Description: Cookie banner, services blocked until consent, consent log, and cookie and privacy policy drafts that stay up to date.
- * Version: 2.4.1
+ * Version: 2.4.2
  * Author: Giacomo Mazzoni
  * Author URI: https://www.giacomomazzoni.it/
  * Requires at least: 6.2
@@ -16,7 +16,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const FAIRCONSENT_VERSION     = '2.4.1';
+const FAIRCONSENT_VERSION     = '2.4.2';
 const FAIRCONSENT_LAW_CHECKED = '2026-12-29'; // Data dell'ultima verifica delle norme inclusa in questa versione.
 const FAIRCONSENT_REPO        = 'https://github.com/mazzonigiacomo-cloud/fairconsent';
 const FAIRCONSENT_COOKIE      = 'fairconsent_consent';
@@ -33,7 +33,7 @@ add_action( 'init', function () {
 }, 0 );
 
 function fairconsent_settings(): array {
-	return wp_parse_args(
+	$settings = wp_parse_args(
 		get_option( 'fairconsent_settings', array() ),
 		array(
 			'owner_name'    => get_bloginfo( 'name' ),
@@ -65,4 +65,11 @@ function fairconsent_settings(): array {
 			'purge'         => 0,
 		)
 	);
+	// PayPal è nel catalogo dalla 2.4.2: chi ne aveva bloccato il dominio nel pannello lo ritrova bloccato.
+	foreach ( $settings['hosts'] as $host => $category ) {
+		if ( 'necessary' !== $category && preg_match( '/(^|\.)paypal(objects)?\.com\z/', $host ) ) {
+			$settings['categories'] += array( 'paypal' => $category );
+		}
+	}
+	return $settings;
 }

@@ -29,6 +29,8 @@ function fairconsent_catalogue(): array {
 		// Non bloccato di proposito: senza, i moduli non si inviano. Il pannello segnala il rischio.
 		// phpcs:ignore PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- Indirizzi da riconoscere: qui non si carica nulla.
 		'recaptcha'   => array( 'Google reCAPTCHA', 'Google', 'necessary', array( 'google.com/recaptcha', 'recaptcha.net', 'gstatic.com/recaptcha' ), array(), array( '_GRECAPTCHA' => 180 ), $google ),
+		// Non bloccato di proposito: serve a chi paga. Il dato salvato è quello visto caricando lo script ufficiale.
+		'paypal'      => array( 'PayPal', 'PayPal', 'necessary', array( 'paypal.com/', 'paypalobjects.com/' ), array( 'paypal.com/sdk/js' ), array( '__paypal_storage__' => 'local' ), 'https://www.paypal.com/it/legalhub/paypal/privacy-full' ),
 		'spotify'     => array( 'Spotify', 'Spotify', 'external', array( 'open.spotify.com/embed' ), array(), array( 'sp_t' => 365 ), 'https://www.spotify.com/legal/privacy-policy/' ),
 		'x_embed'     => array( 'X (Twitter)', 'X Corp.', 'external', array( 'platform.twitter.com', 'platform.x.com' ), array(), array( 'guest_id' => 400 ), 'https://x.com/privacy' ),
 		'hotjar'      => array( 'Hotjar', 'Contentsquare', 'statistics', array( 'static.hotjar.com', 'script.hotjar.com' ), array( 'static.hotjar.com' ), array( '_hjSessionUser_*' => 365, '_hjSession_*' => 1, '_hjUserAttributes' => 'local' ), 'https://www.hotjar.com/legal/policies/privacy/' ),

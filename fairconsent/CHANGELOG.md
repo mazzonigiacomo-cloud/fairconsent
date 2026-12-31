@@ -1,5 +1,8 @@
 # Storico delle versioni
 
+## 2.4.2 - 2026-12-31
+- PayPal è riconosciuto e descritto nella cookie policy. Non viene bloccato, così i pagamenti funzionano per tutti; si può bloccare in Servizi. Chi aveva già bloccato il suo dominio lo ritrova bloccato.
+
 ## 2.4.1 - 2026-12-31
 - Chi rifiuta subito dopo aver accettato non si ritrova più la vecchia scelta, anche se il browser blocca l'archivio dei siti e il server risponde in ritardo.
 

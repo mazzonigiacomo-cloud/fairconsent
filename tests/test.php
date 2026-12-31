@@ -47,6 +47,21 @@ check( 'reCAPTCHA bloccabile dal pannello', false !== strpos( fairconsent_filter
 delete_option( 'fairconsent_settings' );
 $second = fairconsent_sync_revision();
 
+// PayPal: libero di default, ma chi aveva già bloccato il suo dominio dal pannello lo ritrova bloccato.
+$paypal = '<html><head></head><body><script src="https://www.paypal.com/sdk/js?client-id=x"></script><img src="https://www.paypalobjects.com/b.gif"></body></html>';
+$out    = fairconsent_filter_html( $paypal );
+check( 'PayPal libero di default e rilevato', false !== strpos( $out, '<script src="https://www.paypal.com/sdk/js' ) && in_array( 'paypal', get_option( 'fairconsent_detected' ), true ) );
+check( 'PayPal in policy con il suo dato, banner non riproposto', 1 === preg_match( '~<td[^>]*>__paypal_storage__</td>~', fairconsent_policy() ) && fairconsent_sync_revision() === $second );
+update_option( 'fairconsent_settings', array( 'hosts' => array( 'www.paypal.com' => 'necessary' ) ) );
+check( 'dominio PayPal già necessario: resta libero', 'necessary' === fairconsent_services()['paypal']['category'] );
+update_option( 'fairconsent_settings', array( 'hosts' => array( 'www.paypal.com' => 'marketing' ) ) );
+check( 'dominio PayPal già bloccato: resta bloccato', false !== strpos( fairconsent_filter_html( $paypal ), 'data-fairconsent-src="https://www.paypal.com/sdk/js' ) );
+update_option( 'fairconsent_settings', fairconsent_sanitize( array( 'categories' => array( 'paypal' => fairconsent_settings()['categories']['paypal'] ?? 'necessary' ) ) ) );
+check( 'PayPal bloccato anche dopo un salvataggio', 'marketing' === fairconsent_services()['paypal']['category'] );
+delete_option( 'fairconsent_settings' );
+update_option( 'fairconsent_detected', array( 'ga4', 'youtube', 'recaptcha' ) );
+$second = fairconsent_sync_revision();
+
 $all = fairconsent_services();
 check( 'Ads distinto da Analytics', 'google_ads' === fairconsent_match_service( 'https://www.googletagmanager.com/gtag/js?id=AW-1', $all ) );
 check( 'regola personalizzata valida', 1 === count( fairconsent_custom_services( "cdn.x.it/t.js | X | marketing | https://x.it | _x\nrotta | Y | boh\nab | Z | marketing" ) ) );
