@@ -3,7 +3,7 @@ defined( 'ABSPATH' ) || exit;
 
 const FAIRCONSENT_CATEGORIES = array( 'external', 'statistics', 'marketing' );
 // Entrati nel catalogo quando i loro domini si potevano già valutare nel pannello (dalla 2.4.2). Aggiungere qui i prossimi.
-const FAIRCONSENT_LATE_SERVICES = array( 'paypal', 'stripe', 'klarna', 'turnstile', 'hcaptcha', 'microsoft_ads', 'osm', 'calendly', 'tripadvisor' );
+const FAIRCONSENT_LATE_SERVICES = array( 'paypal', 'stripe', 'klarna', 'turnstile', 'hcaptcha', 'microsoft_ads', 'osm', 'calendly', 'tripadvisor', 'thefork', 'booking', 'getyourguide', 'fareharbor', 'bokun', 'trustpilot', 'elfsight', 'soundcloud', 'tiktok_embed', 'smartsupp', 'livechat', 'zendesk', 'intercom', 'klaviyo', 'activecampaign', 'plausible' );
 const FAIRCONSENT_FONT_HOSTS = array( 'fonts.googleapis.com', 'fonts.gstatic.com' );
 
 /**
@@ -43,6 +43,17 @@ function fairconsent_catalogue(): array {
 		'osm'         => array( 'OpenStreetMap', 'OpenStreetMap Foundation', 'external', array( 'openstreetmap.org/' ), array( 'tile.openstreetmap.org' ), array(), 'https://osmfoundation.org/wiki/Privacy_Policy' ),
 		'calendly'    => array( 'Calendly', 'Calendly', 'external', array( 'calendly.com/' ), array( 'assets.calendly.com' ), array(), 'https://calendly.com/legal/privacy-notice' ),
 		'tripadvisor' => array( 'Tripadvisor', 'Tripadvisor', 'external', array( 'jscache.com/', 'www.tripadvisor.', 'tacdn.com/' ), array( 'jscache.com/wejs' ), array(), 'https://tripadvisor.mediaroom.com/IT-privacy-policy' ),
+		'thefork'     => array( 'TheFork', 'TheFork', 'external', array( 'widget.thefork.com/' ), array(), array(), 'https://www.thefork.co.uk/legal#privacy-and-cookie-statement' ),
+		// Con il www: senza, prenderebbe anche altri motori di prenotazione, come simplebooking.com.
+		'booking'     => array( 'Booking.com', 'Booking.com', 'external', array( 'www.booking.com/' ), array(), array( 'bkng' => 400 ), 'https://www.booking.com/content/privacy.html' ),
+		'getyourguide' => array( 'GetYourGuide', 'GetYourGuide', 'external', array( 'widget.getyourguide.com/', 'cdn.getyourguide.com/' ), array( 'widget.getyourguide.com' ), array(), 'https://www.getyourguide.com/c/privacy-policy' ),
+		// Scrive anche _fbp e _fbc: restano fuori, sono già del Pixel di Meta.
+		'fareharbor'  => array( 'FareHarbor', 'FareHarbor', 'external', array( 'fareharbor.com/' ), array( 'fareharbor.com/embeds' ), array( 'fareharbor-*' => 'local', 'fareharbor-utm-*' => 'tab' ), 'https://fareharbor.com/legal/privacy/' ),
+		'bokun'       => array( 'Bókun', 'Tripadvisor', 'external', array( 'bokun.io/' ), array( 'widgets.bokun.io' ), array( 'bokunSessionId_*' => 1 ), 'https://www.bokun.io/privacy-policy' ),
+		'trustpilot'  => array( 'Trustpilot', 'Trustpilot', 'external', array( 'widget.trustpilot.com/' ), array( 'widget.trustpilot.com' ), array(), 'https://it.corporate.trustpilot.com/legal/for-reviewers/privacy-policy-end-user' ),
+		'elfsight'    => array( 'Elfsight', 'Elfsight', 'external', array( 'elfsight.com/', 'elfsightcdn.com/' ), array( 'elfsightcdn.com', 'static.elfsight.com' ), array( 'elfsight_viewed_recently' => 1 ), 'https://elfsight.com/privacy-policy/' ),
+		'soundcloud'  => array( 'SoundCloud', 'SoundCloud', 'external', array( 'w.soundcloud.com/player' ), array(), array(), 'https://soundcloud.com/pages/privacy' ),
+		'tiktok_embed' => array( 'TikTok (video)', 'TikTok', 'external', array( 'tiktok.com/embed', 'tiktok.com/player/', 'ttwstatic.com/', 'tiktokcdn-eu.com/' ), array( 'tiktok.com/embed.js' ), array( 'ttwid' => 365, 'tt_chain_token' => 180, 'msToken' => 10, '__tt_embed__*' => 'tab' ), 'https://www.tiktok.com/legal/privacy-policy-eea' ),
 		'spotify'     => array( 'Spotify', 'Spotify', 'external', array( 'open.spotify.com/embed' ), array(), array( 'sp_t' => 365 ), 'https://www.spotify.com/legal/privacy-policy/' ),
 		'x_embed'     => array( 'X (Twitter)', 'X Corp.', 'external', array( 'platform.twitter.com', 'platform.x.com' ), array(), array( 'guest_id' => 400 ), 'https://x.com/privacy' ),
 		'hotjar'      => array( 'Hotjar', 'Contentsquare', 'statistics', array( 'static.hotjar.com', 'script.hotjar.com' ), array( 'static.hotjar.com' ), array( '_hjSessionUser_*' => 365, '_hjSession_*' => 1, '_hjUserAttributes' => 'local' ), 'https://www.hotjar.com/legal/policies/privacy/' ),
@@ -55,9 +66,18 @@ function fairconsent_catalogue(): array {
 		'tawk'        => array( 'Tawk.to', 'Tawk.to', 'external', array( 'embed.tawk.to' ), array( 'embed.tawk.to' ), array( 'twk_uuid_*' => 180, 'twk_idm_key' => 0, 'TawkConnectionTime' => 0, 'twk_*' => 'local', 'tawk_sv' => 'tab', 'tawk_has_register_visitor' => 'tab' ), 'https://www.tawk.to/privacy-policy/' ),
 		'tidio'       => array( 'Tidio', 'Tidio', 'external', array( 'code.tidio.co', 'tidiochat.com' ), array( 'code.tidio.co' ), array(), 'https://www.tidio.com/privacy-policy/' ),
 		'crisp'       => array( 'Crisp', 'Crisp', 'external', array( 'client.crisp.chat' ), array( 'client.crisp.chat' ), array( 'crisp-client*' => 180 ), 'https://crisp.chat/en/privacy/' ),
+		'smartsupp'   => array( 'Smartsupp', 'Smartsupp', 'external', array( 'smartsuppchat.com/', 'smartsuppcdn.com/' ), array( 'smartsuppchat.com/loader.js' ), array( 'ssupp.vid' => 180, 'ssupp.visits' => 180, 'ssupp_*' => 'local', '_ss.enableSounds' => 'local' ), 'https://help.smartsupp.com/en/articles/12647743-privacy-policy' ),
+		'livechat'    => array( 'LiveChat', 'Text', 'external', array( 'livechatinc.com/' ), array( 'cdn.livechatinc.com' ), array( '__lc_cid' => 730, '__lc_cst' => 730 ), 'https://www.livechat.com/legal/privacy-policy/' ),
+		'zendesk'     => array( 'Zendesk', 'Zendesk', 'external', array( 'static.zdassets.com/', 'ekr.zdassets.com/' ), array( 'static.zdassets.com' ), array( '__zlcmid' => 365, '__zlcstore' => 'local', 'ZD-*' => 'local' ), 'https://www.zendesk.com/company/agreements-and-terms/privacy-notice/' ),
+		'intercom'    => array( 'Intercom', 'Intercom', 'external', array( 'widget.intercom.io/', 'js.intercomcdn.com/' ), array( 'widget.intercom.io' ), array( 'intercom-id-*' => 'local', 'intercom-session-*' => 7, 'intercom-device-id-*' => 270 ), 'https://www.intercom.com/legal/privacy' ),
 		'hubspot'     => array( 'HubSpot', 'HubSpot', 'marketing', array( 'hs-scripts.com', 'hs-analytics.net', 'hs-banner.com', 'hsadspixel.net', 'usemessages.com', 'js.hubspot.com' ), array( 'hs-scripts.com' ), array( '__hstc' => 180, 'hubspotutk' => 180, '__hssc' => 1, '__hssrc' => 0, '__hmpl' => null, 'hublytics_events_53' => null ), 'https://legal.hubspot.com/privacy-policy' ),
 		'brevo'       => array( 'Brevo', 'Brevo', 'marketing', array( 'cdn.brevo.com/js/', 'sibautomation.com', 'conversations-widget.brevo.com' ), array( 'cdn.brevo.com/js/', 'sibautomation.com', 'conversations-widget.brevo.com' ), array( 'sib_cuid' => 180 ), 'https://www.brevo.com/legal/privacypolicy/' ),
 		'mailchimp'   => array( 'Mailchimp', 'Intuit Mailchimp', 'marketing', array( 'chimpstatic.com' ), array( 'chimpstatic.com' ), array( '_mcid' => null ), 'https://www.intuit.com/privacy/statement/' ),
+		'klaviyo'     => array( 'Klaviyo', 'Klaviyo', 'marketing', array( 'static.klaviyo.com/', 'static-tracking.klaviyo.com/' ), array( 'static.klaviyo.com' ), array( '__kla_id' => 730, 'klaviyoOnsite' => 'local', 'klaviyoPagesVisitCountV2' => 'tab' ), 'https://privacy.klaviyo.com/policies/?name=klaviyo-privacy-policy' ),
+		'activecampaign' => array( 'ActiveCampaign', 'ActiveCampaign', 'marketing', array( 'diffuser-cdn.app-us1.com/', 'prism.app-us1.com/', 'trackcmp.net/' ), array( 'diffuser-cdn.app-us1.com', 'trackcmp.net' ), array( 'prism_*' => 30 ), 'https://www.activecampaign.com/legal/privacy-policy' ),
+		// Di solito è installato sul sito stesso: si riconosce dal nome dei file.
+		'matomo'      => array( 'Matomo', 'Matomo', 'statistics', array( '/matomo.js', '/matomo.php', '/piwik.js', '/piwik.php' ), array( 'matomo.js', 'piwik.js' ), array( '_pk_id*' => 393, '_pk_ref*' => 180, '_pk_ses*' => 1, '_pk_cvar*' => 1, '_pk_hsr*' => 1 ), 'https://matomo.org/privacy-policy/' ),
+		'plausible'   => array( 'Plausible', 'Plausible', 'statistics', array( 'plausible.io/' ), array( 'plausible.io/js/' ), array(), 'https://plausible.io/data-policy' ),
 		'woo_attrib'  => array( 'WooCommerce Order Attribution', 'Titolare del sito', 'marketing', array( 'js/sourcebuster/', 'js/frontend/order-attribution' ), array(), array( 'sbjs_*' => 180 ), '' ),
 	);
 }
@@ -81,7 +101,10 @@ function fairconsent_host_choices( array $hosts ): array {
 function fairconsent_services(): array {
 	$settings = fairconsent_settings();
 	$out      = array();
-	foreach ( fairconsent_custom_services( $settings['custom'] ) + fairconsent_catalogue() + fairconsent_host_services( $settings['hosts'] ) as $key => $row ) {
+	$known    = fairconsent_catalogue();
+	// Matomo per ultimo: se il suo dominio è stato valutato nel pannello, vale quella scelta.
+	$early    = array_diff_key( $known, array( 'matomo' => 0 ) );
+	foreach ( fairconsent_custom_services( $settings['custom'] ) + $early + fairconsent_host_services( $settings['hosts'] ) + $known as $key => $row ) {
 		$service = array_combine( array( 'name', 'provider', 'category', 'match', 'detect', 'cookies', 'privacy' ), $row );
 		if ( isset( $settings['categories'][ $key ] ) ) {
 			$service['category'] = $settings['categories'][ $key ];

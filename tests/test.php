@@ -60,7 +60,7 @@ update_option( 'fairconsent_settings', fairconsent_sanitize( array( 'categories'
 check( 'PayPal bloccato anche dopo un salvataggio', 'marketing' === fairconsent_services()['paypal']['category'] );
 delete_option( 'fairconsent_settings' );
 
-// Servizi della 2.5.0, con gli indirizzi visti caricandoli davvero.
+// Servizi della 2.5.0 e della 2.6.0, con gli indirizzi visti caricandoli davvero.
 foreach ( array(
 	'stripe'        => array( 'necessary', 'https://js.stripe.com/v3/', 'https://m.stripe.network/inner.html' ),
 	'klarna'        => array( 'necessary', 'https://js.klarna.com/web-sdk/v1/klarna.js', 'https://x.klarnacdn.net/kp/lib/v1/api.js' ),
@@ -70,6 +70,24 @@ foreach ( array(
 	'osm'           => array( 'external', 'https://www.openstreetmap.org/export/embed.html?bbox=1', 'https://tile.openstreetmap.org/13/4334/2900.png' ),
 	'calendly'      => array( 'external', 'https://assets.calendly.com/assets/external/widget.js', 'https://calendly.com/x' ),
 	'tripadvisor'   => array( 'external', 'https://www.jscache.com/wejs?wtype=x', 'https://www.tripadvisor.it/WidgetEmbed-selfserveprop?x=1', 'https://static.tacdn.com/js3/x.js' ),
+	'thefork'       => array( 'external', 'https://widget.thefork.com/it/8da96c05' ),
+	'booking'       => array( 'external', 'https://www.booking.com/affiliate-program/v2/js/x.js' ),
+	'getyourguide'  => array( 'external', 'https://widget.getyourguide.com/dist/pa.umd.production.min.js', 'https://cdn.getyourguide.com/img/x.jpg' ),
+	'fareharbor'    => array( 'external', 'https://fareharbor.com/embeds/api/v1/?autolightframe=yes' ),
+	'bokun'         => array( 'external', 'https://widgets.bokun.io/assets/javascripts/apps/build/BokunWidgetsLoader.js?x=1', 'https://static.bokun.io/x.js' ),
+	'trustpilot'    => array( 'external', 'https://widget.trustpilot.com/bootstrap/v5/tp.widget.bootstrap.min.js' ),
+	'elfsight'      => array( 'external', 'https://elfsightcdn.com/platform.js', 'https://static.elfsight.com/platform/platform.js' ),
+	'soundcloud'    => array( 'external', 'https://w.soundcloud.com/player/?url=x' ),
+	'tiktok_embed'  => array( 'external', 'https://www.tiktok.com/embed.js', 'https://www.tiktok.com/player/v1/1', 'https://sf16-website-login.neutral.ttwstatic.com/x.js' ),
+	'tiktok'        => array( 'marketing', 'https://analytics.tiktok.com/i18n/pixel/events.js' ),
+	'smartsupp'     => array( 'external', 'https://www.smartsuppchat.com/loader.js?', 'https://widget-v3.smartsuppcdn.com/x.js' ),
+	'livechat'      => array( 'external', 'https://cdn.livechatinc.com/tracking.js' ),
+	'zendesk'       => array( 'external', 'https://static.zdassets.com/ekr/snippet.js?key=x' ),
+	'intercom'      => array( 'external', 'https://widget.intercom.io/widget/x', 'https://js.intercomcdn.com/x.js' ),
+	'klaviyo'       => array( 'marketing', 'https://static.klaviyo.com/onsite/js/klaviyo.js?company_id=x' ),
+	'activecampaign' => array( 'marketing', 'https://diffuser-cdn.app-us1.com/diffuser/diffuser.js', 'https://prism.app-us1.com/?a=1', 'https://trackcmp.net/visit?x' ),
+	'matomo'        => array( 'statistics', 'https://statistiche.y.it/matomo.js', '/wp-content/uploads/matomo/matomo.js', 'https://cdn.matomo.cloud/y.matomo.cloud/matomo.js', 'https://y.it/piwik.php?idsite=1' ),
+	'plausible'     => array( 'statistics', 'https://plausible.io/js/script.js' ),
 ) as $key => $urls ) {
 	$category = array_shift( $urls );
 	$found    = array_unique( array_map( function ( $url ) {
@@ -77,6 +95,16 @@ foreach ( array(
 	}, $urls ) );
 	check( "catalogo: $key", array( $key ) === $found && $category === fairconsent_services()[ $key ]['category'] );
 }
+$free = array_filter( array( 'https://www.simplebooking.com/a.js', 'https://azienda.activehosted.com/f/embed.php?id=1', 'https://y.it/automatomo.css' ), function ( $url ) {
+	return '' !== fairconsent_match_service( $url, fairconsent_services() );
+} );
+check( 'nomi simili e moduli di iscrizione restano liberi', array() === $free );
+// Matomo sta sul dominio del sito o del cliente: la scelta fatta su quel dominio vale di più.
+update_option( 'fairconsent_settings', array( 'hosts' => array( 'statistiche.y.it' => 'necessary', 'widget.trustpilot.com' => 'necessary' ) ) );
+check( 'Matomo: vale la scelta sul dominio', 'host_statistiche.y.it' === fairconsent_match_service( 'https://statistiche.y.it/matomo.js', fairconsent_services() ) );
+check( 'Matomo: gli altri domini aspettano', 'matomo' === fairconsent_match_service( 'https://altro.y.it/matomo.js', fairconsent_services() ) );
+check( 'dominio già scelto: vale anche per la 2.6.0', 'necessary' === fairconsent_services()['trustpilot']['category'] );
+delete_option( 'fairconsent_settings' );
 $widget = '<html><head></head><body><script src="https://js.stripe.com/v3/"></script><script src="https://bat.bing.com/bat.js"></script></body></html>';
 $out    = fairconsent_filter_html( $widget );
 check( 'Stripe libero, Microsoft Advertising bloccato', false !== strpos( $out, '<script src="https://js.stripe.com/v3/">' ) && false !== strpos( $out, 'data-fairconsent-src="https://bat.bing.com/bat.js"' ) );

@@ -1,5 +1,10 @@
 # Storico delle versioni
 
+## 2.6.0 - 2026-12-31
+- Diciassette servizi nuovi nel catalogo: TheFork, Booking.com, GetYourGuide, FareHarbor, Bókun, Trustpilot, Elfsight, SoundCloud, video di TikTok, Smartsupp, LiveChat, Zendesk, Intercom, Klaviyo, ActiveCampaign, Matomo e Plausible.
+- Aspettano tutti il consenso: dove sono presenti il banner ricompare una volta. Se un modulo di prenotazione serve anche a chi rifiuta, cambia la sua categoria in Servizi.
+- Se avevi già scelto cosa fare di uno di questi domini, la tua scelta resta.
+
 ## 2.5.0 - 2026-12-31
 - Otto servizi nuovi nel catalogo: Stripe, Klarna, Cloudflare Turnstile, hCaptcha, Microsoft Advertising, OpenStreetMap, Calendly e Tripadvisor.
 - Pagamenti e antispam non vengono bloccati. Microsoft Advertising, OpenStreetMap, Calendly e Tripadvisor aspettano il consenso: dove sono presenti il banner ricompare una volta.
