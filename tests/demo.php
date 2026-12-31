@@ -31,6 +31,9 @@ var s = document.createElement("script"); s.id = "dyn3"; s.setAttribute("src", "
 var u = document.createElement("script"); u.src = "https://ignoto.example/a.js"; document.head.appendChild(u);
 document.getElementById("dyn").insertAdjacentHTML("beforeend", "<link rel=stylesheet href=\'https://stile.example/testo.css\'><link rel=\'stylesheet\' href=https://testo.example/a.css>");
 ["https://ignoto.example/b.js?u=https://stile.example/", "https://stile.example:8443/c.js"].forEach(function (x) { var y = document.createElement("script"); y.src = x; document.head.appendChild(y); });
+window.esiti = [];
+var x = new XMLHttpRequest(); x.open("GET", "https://cambio.example/latest"); x.onload = function () { esiti.push("xhr ok"); }; x.onerror = function () { esiti.push("xhr errore"); }; x.send();
+fetch("https://posizione.example/json").then(function () { esiti.push("fetch ok"); }, function () { esiti.push("fetch errore"); });
 if (!document.cookie.includes("mio=")) document.cookie = "_ga=demo;path=/"; document.cookie = "mio=resta;path=/";
 </script>'; } );
 PHP

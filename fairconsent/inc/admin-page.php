@@ -224,7 +224,7 @@ function fairconsent_hosts_table(): void {
 	}
 	$chosen  = fairconsent_settings()['hosts'];
 	$options = array( '' => __( 'To review', 'fairconsent' ), 'necessary' => __( 'It is necessary', 'fairconsent' ), 'external' => __( 'Block: External content', 'fairconsent' ), 'statistics' => __( 'Block: Statistics', 'fairconsent' ), 'marketing' => __( 'Block: Marketing', 'fairconsent' ) );
-	echo '<p>' . esc_html__( 'The site loads scripts, frames or style sheets from these domains, which FairConsent does not recognise. Until you choose, they run without consent. “It is necessary” is only for what the service requested by the visitor needs, such as payment.', 'fairconsent' ) . '</p>';
+	echo '<p>' . esc_html__( 'The site loads scripts, frames, style sheets or data from these domains, which FairConsent does not recognise. Until you choose, they run without consent. “It is necessary” is only for what the service requested by the visitor needs, such as payment.', 'fairconsent' ) . '</p>';
 	echo '<table class="widefat striped fc-table"><caption class="screen-reader-text">' . esc_html__( 'External domains', 'fairconsent' ) . '</caption><thead><tr><th scope="col">' . esc_html__( 'Domain', 'fairconsent' ) . '</th><th scope="col">' . esc_html__( 'Choice', 'fairconsent' ) . '</th></tr></thead><tbody>';
 	foreach ( $hosts as $host ) {
 		printf( '<tr><th scope="row">%1$s</th><td><select name="fairconsent_settings[hosts][%1$s]" aria-label="%2$s">%3$s</select></td></tr>', esc_attr( $host ), esc_attr( sprintf( /* translators: %s: domain name */ __( 'Choice for %s', 'fairconsent' ), $host ) ), wp_kses( fairconsent_options( $options, $chosen[ $host ] ?? '' ), FAIRCONSENT_PANEL_HTML ) );

@@ -124,5 +124,32 @@
 	});
 	var insert = Element.prototype.insertAdjacentHTML;
 	Element.prototype.insertAdjacentHTML = function (where, html) { return insert.call(this, where, clean(html)); };
-	/* shortcut: document.write e fetch non sono intercettati, da aggiungere se un sito usa servizi che li richiedono. */
+
+	/* Richieste di dati (fetch e XHR): si ferma solo ciò che è stato deciso nel pannello, il resto si segnala all'amministratore. */
+	function stops(url) {
+		var s = service(url);
+		/* Le richieste fatte da un servizio già noto fanno parte di quel servizio. */
+		if (C.nonce && !s && !(String(new Error().stack).match(/https?:\/\/[^\s)]+/g) || []).some(function (from) { return service(from); })) C.others.push([null, String(url)]);
+		return !!s && /^(host|custom)_/.test(s.k) && !C.allowed(s.c);
+	}
+	var X = XMLHttpRequest.prototype, open = X.open, send = X.send;
+	X.open = function (method, url, async) {
+		this.fairconsentStop = stops(url) && (arguments.length > 2 && !async ? 'sync' : 'async');
+		return open.apply(this, arguments);
+	};
+	/* Per chi l'ha chiesta è come se la rete non rispondesse. */
+	X.send = function () {
+		var x = this;
+		if (!x.fairconsentStop) return send.apply(x, arguments);
+		if (x.fairconsentStop === 'sync') throw new DOMException('Blocked until consent', 'NetworkError');
+		setTimeout(function () {
+			['error', 'loadend'].forEach(function (type) { x.dispatchEvent(new ProgressEvent(type)); });
+		});
+	};
+	var ask = w.fetch;
+	w.fetch = function (input) {
+		if (stops(input && input.url || input)) return Promise.reject(new TypeError('Blocked until consent'));
+		return ask.apply(w, arguments);
+	};
+	/* shortcut: document.write, sendBeacon e WebSocket non sono intercettati, da aggiungere se un sito usa servizi che li richiedono. */
 })(window, document);

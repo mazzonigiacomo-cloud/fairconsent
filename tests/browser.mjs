@@ -46,7 +46,7 @@ async function visitor(browser) {
 		if (url.includes('clarity.ms/tag')) body = "try { sessionStorage.setItem('_cltk', sessionStorage.getItem('_cltk') || Math.random().toString(36)); } catch (e) {}";
 		// Il tag Google annota i segnali di consenso che trova quando parte.
 		if (url.includes('gtag/js')) body = "window.alTag = Array.from(window.dataLayer || [], function (a) { return a[0] + ' ' + a[1]; }).join();";
-		return route.fulfill({ status: 200, contentType: route.request().resourceType() === 'document' ? 'text/html' : 'text/javascript', body });
+		return route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*' }, contentType: route.request().resourceType() === 'document' ? 'text/html' : 'text/javascript', body });
 	});
 	await context.route('**/admin-ajax.php', (route) => {
 		const body = new URLSearchParams(route.request().postData() || '');
@@ -84,6 +84,7 @@ const scenarios = {
 		check('prima: riga con i link in fondo', (await v.footer()).join('|') === 'Privacy policy|Rivedi le tue scelte sui cookie', await v.footer());
 		check('prima: servizi fermi', !SERVICES.some(v.asked), v.requests);
 		check('prima: dominio da valutare caricato', v.asked('ignoto.example/a.js'), v.requests);
+		check('prima: richieste di dati verso domini da valutare partite', v.asked('cambio.example') && v.asked('posizione.example') && await until(async () => await v.page.evaluate(() => esiti.slice().sort().join()) === 'fetch ok,xhr ok'), v.requests);
 		check('prima: dominio bloccato citato nella query', v.asked('ignoto.example/b.js'), v.requests);
 	},
 	async accetta(b) {
@@ -412,11 +413,20 @@ const scenarios = {
 		const select = v.page.locator('select[name="fairconsent_settings[hosts][ignoto.example]"]');
 		check('amministratore: dominio nel pannello', await select.isVisible());
 		check('amministratore: foglio di stile da testo HTML nel pannello', await v.page.locator('select[name="fairconsent_settings[hosts][testo.example]"]').isVisible());
+		for (const host of ['cambio.example', 'posizione.example']) {
+			const data = v.page.locator(`select[name="fairconsent_settings[hosts][${host}]"]`);
+			check(`amministratore: ${host} chiamato da JavaScript nel pannello`, await data.count() === 1);
+			await data.selectOption('external');
+		}
 		await select.selectOption('marketing');
 		await v.click('Salva modifiche');
 		await v.page.waitForLoadState();
 		const w = await visitor(b);
+		check('amministratore: richieste di dati bloccate, il sito riceve un errore', !w.asked('cambio.example') && !w.asked('posizione.example') && await until(async () => await w.page.evaluate(() => esiti.slice().sort().join()) === 'fetch errore,xhr errore'), w.requests);
 		check('amministratore: dominio bloccato ai visitatori', !w.asked('ignoto.example'), w.requests);
+		await w.click('Accetta');
+		await w.open();
+		check('amministratore: richieste di dati libere dopo il consenso', await until(() => w.asked('cambio.example') && w.asked('posizione.example')), w.requests);
 		await v.page.goto(base + 'wp-admin/options-general.php?page=fairconsent#fc-panoramica');
 		check('amministratore: moduli segnalati', (await v.page.locator('.fc-list').innerText()).includes('Casella privacy aggiunta ai moduli'));
 		await v.page.goto(base + 'wp-admin/options-general.php?page=fairconsent#fc-documenti');

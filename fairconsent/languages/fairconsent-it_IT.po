@@ -403,8 +403,8 @@ msgstr "Nessun dominio sconosciuto finora."
 msgid "No service detected so far."
 msgstr "Nessun servizio rilevato finora."
 
-msgid "The site loads scripts, frames or style sheets from these domains, which FairConsent does not recognise. Until you choose, they run without consent. “It is necessary” is only for what the service requested by the visitor needs, such as payment."
-msgstr "Il sito carica script, riquadri o fogli di stile da questi domini, che FairConsent non riconosce. Finché non scegli, partono senza consenso. «È necessario» vale solo per ciò che serve al servizio chiesto dal visitatore, per esempio il pagamento."
+msgid "The site loads scripts, frames, style sheets or data from these domains, which FairConsent does not recognise. Until you choose, they run without consent. “It is necessary” is only for what the service requested by the visitor needs, such as payment."
+msgstr "Il sito carica script, riquadri, fogli di stile o dati da questi domini, che FairConsent non riconosce. Finché non scegli, partono senza consenso. «È necessario» vale solo per ciò che serve al servizio chiesto dal visitatore, per esempio il pagamento."
 
 msgid "One per line: <code>part of the address | name | external, statistics or marketing | privacy link | cookies separated by commas</code>"
 msgstr "Uno per riga: <code>parte dell'indirizzo | nome | external, statistics o marketing | link privacy | cookie separati da virgola</code>"
