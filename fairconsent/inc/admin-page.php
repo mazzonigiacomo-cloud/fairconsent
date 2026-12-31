@@ -13,6 +13,7 @@ const FAIRCONSENT_PANEL_HTML = array(
 	'option'   => array( 'class' => true, 'value' => true, 'selected' => true ),
 	'p'        => array( 'class' => true ),
 	'select'   => array( 'id' => true, 'name' => true, 'class' => true ),
+	'strong'   => array(),
 	'span'     => array( 'class' => true ),
 	'textarea' => array( 'id' => true, 'name' => true, 'rows' => true, 'class' => true ),
 );
@@ -57,23 +58,23 @@ function fairconsent_admin_page(): void {
 		return 'todo' === $w[0];
 	} );
 	$tabs = array(
-		'panoramica' => array( 'Panoramica', 'dashicons-dashboard' ),
+		'panoramica' => array( __( 'Overview', 'fairconsent' ), 'dashicons-dashboard' ),
 		'banner'     => array( 'Banner', 'dashicons-welcome-widgets-menus' ),
-		'servizi'    => array( 'Servizi', 'dashicons-admin-plugins' ),
-		'documenti'  => array( 'Documenti', 'dashicons-media-text' ),
-		'registro'   => array( 'Registro consensi', 'dashicons-list-view' ),
-		'versioni'   => array( 'Versioni', 'dashicons-backup' ),
+		'servizi'    => array( __( 'Services', 'fairconsent' ), 'dashicons-admin-plugins' ),
+		'documenti'  => array( __( 'Documents', 'fairconsent' ), 'dashicons-media-text' ),
+		'registro'   => array( __( 'Consent log', 'fairconsent' ), 'dashicons-list-view' ),
+		'versioni'   => array( __( 'Versions', 'fairconsent' ), 'dashicons-backup' ),
 	);
 	?>
 	<div class="wrap fc">
 		<h1><img src="<?php echo esc_url( plugins_url( 'assets/icon.svg', FAIRCONSENT_FILE ) ); ?>" alt="" width="32" height="32"> FairConsent</h1>
 		<hr class="wp-header-end">
 		<div class="fc-shell">
-			<nav class="fc-nav" aria-label="Sezioni di FairConsent">
+			<nav class="fc-nav" aria-label="<?php esc_attr_e( 'FairConsent sections', 'fairconsent' ); ?>">
 				<?php foreach ( $tabs as $id => $tab ) : ?>
 					<a href="#fc-<?php echo esc_attr( $id ); ?>"><span class="dashicons <?php echo esc_attr( $tab[1] ); ?>" aria-hidden="true"></span><?php echo esc_html( $tab[0] ); ?>
 						<?php if ( 'panoramica' === $id && $todo ) : ?>
-							<span class="fc-count" aria-label="<?php echo esc_attr( count( $todo ) . ' da completare' ); ?>"><?php echo count( $todo ); ?></span>
+							<span class="fc-count" aria-label="<?php echo esc_attr( sprintf( /* translators: %d: number of things to do */ __( '%d to complete', 'fairconsent' ), count( $todo ) ) ); ?>"><?php echo count( $todo ); ?></span>
 						<?php endif; ?>
 					</a>
 				<?php endforeach; ?>
@@ -88,7 +89,7 @@ function fairconsent_admin_page(): void {
 					fairconsent_tab_documents();
 					fairconsent_tab_log();
 					?>
-					<div class="fc-save"><button class="button button-primary button-large">Salva modifiche</button><span role="status"></span></div>
+					<div class="fc-save"><button class="button button-primary button-large"><?php esc_html_e( 'Save changes', 'fairconsent' ); ?></button><span role="status"></span></div>
 				</form>
 				<?php fairconsent_tab_versions(); ?>
 			</div>
@@ -109,37 +110,37 @@ function fairconsent_tab_overview( array $warnings, int $todo ): void {
 	$forms    = (array) get_option( 'fairconsent_fields', array() );
 	$date     = wp_date( 'j F Y', strtotime( FAIRCONSENT_LAW_CHECKED ) );
 	$link     = function ( $url ) {
-		return $url ? '<a href="' . esc_url( $url ) . '">Pubblicata</a>' : 'Da creare';
+		return $url ? '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Published', 'fairconsent' ) . '</a>' : __( 'To be created', 'fairconsent' );
 	};
 	$facts    = array(
-		'Banner'                  => fairconsent_banner_hidden() ? 'Nascosto, nessun consenso da chiedere' : 'Visibile alla prima visita',
-		'Servizi sul sito'        => $services ? esc_html( implode( ', ', wp_list_pluck( $services, 'name' ) ) ) : 'Nessuno rilevato',
-		'Moduli sul sito'         => $forms ? esc_html( fairconsent_page_list( array_keys( $forms ) ) ) : 'Nessuno trovato',
+		__( 'Banner', 'fairconsent' ) => fairconsent_banner_hidden() ? __( 'Hidden, no consent to ask for', 'fairconsent' ) : __( 'Shown on the first visit', 'fairconsent' ),
+		__( 'Services in use', 'fairconsent' ) => $services ? esc_html( implode( ', ', wp_list_pluck( $services, 'name' ) ) ) : __( 'None detected', 'fairconsent' ),
+		__( 'Forms found', 'fairconsent' ) => $forms ? esc_html( fairconsent_page_list( array_keys( $forms ) ) ) : __( 'None found', 'fairconsent' ),
 		'Cookie policy'           => $link( fairconsent_policy_url() ),
 		'Privacy policy'          => $link( get_privacy_policy_url() ),
-		'Revisione del consenso'  => (string) fairconsent_sync_revision(),
-		'Cache'                   => 'Si svuota da sola con WP Rocket, LiteSpeed, W3 Total Cache, WP Super Cache e WP Fastest Cache. Quella di hosting o CDN va svuotata a mano.',
-		'Norme verificate il'     => esc_html( $date ),
-		'Versione del plugin'     => esc_html( FAIRCONSENT_VERSION ),
+		__( 'Consent revision', 'fairconsent' ) => (string) fairconsent_sync_revision(),
+		'Cache'                   => __( 'Cleared automatically with WP Rocket, LiteSpeed, W3 Total Cache, WP Super Cache and WP Fastest Cache. Clear hosting or CDN caches yourself.', 'fairconsent' ),
+		__( 'Rules last checked on', 'fairconsent' ) => esc_html( $date ),
+		__( 'Plugin version', 'fairconsent' ) => esc_html( FAIRCONSENT_VERSION ),
 	);
 	?>
 	<section data-tab="panoramica" class="fc-overview">
 		<div>
 			<div class="fc-scan" data-urls="<?php echo esc_attr( wp_json_encode( fairconsent_scan_urls() ) ); ?>">
-				<button type="button" class="button button-primary" disabled>Scansiona il sito</button>
-				<p class="fc-help">Apre da sola la home, le pagine e gli ultimi contenuti, e cerca servizi, domini esterni e moduli da descrivere nelle policy. Non invia moduli. Tieni aperta questa scheda fino alla fine.</p>
+				<button type="button" class="button button-primary" disabled><?php esc_html_e( 'Scan the site', 'fairconsent' ); ?></button>
+				<p class="fc-help"><?php esc_html_e( 'Opens the home page, the pages and the latest content by itself, looking for services, external domains and forms to describe in the policies. It does not submit forms. Keep this tab open until it finishes.', 'fairconsent' ); ?></p>
 				<p role="status"></p>
 			</div>
-			<h2><?php echo esc_html( $todo ? ( 1 === $todo ? 'Una cosa da completare' : "$todo cose da completare" ) : 'La configurazione è completa' ); ?></h2>
+			<h2><?php echo esc_html( $todo ? ( sprintf( /* translators: %d: number of things to do */ _n( '%d thing to complete', '%d things to complete', $todo, 'fairconsent' ), $todo ) ) : __( 'Setup is complete', 'fairconsent' ) ); ?></h2>
 			<?php if ( ! $warnings ) : ?>
-				<p>Non c'è nulla da segnalare. Ricontrolla qui quando aggiungi al sito un nuovo servizio.</p>
+				<p><?php esc_html_e( 'Nothing to report. Check here again when you add a new service to the site.', 'fairconsent' ); ?></p>
 			<?php endif; ?>
 			<ul class="fc-list">
 				<?php foreach ( $warnings as list( $type, $title, $text, $tab, $action ) ) : ?>
 					<li class="fc-<?php echo esc_attr( $type ); ?>">
 						<span class="dashicons <?php echo 'todo' === $type ? 'dashicons-warning' : 'dashicons-info-outline'; ?>" aria-hidden="true"></span>
-						<div><strong><?php echo esc_html( $title ); ?></strong><p><span class="screen-reader-text"><?php echo 'todo' === $type ? 'Da completare.' : 'Da valutare.'; ?></span> <?php echo esc_html( $text ); ?></p></div>
-						<?php echo wp_kses( $action ? fairconsent_action_button( $action, 'Crea e pubblica' ) : '<a class="button" href="#fc-' . esc_attr( $tab ) . '" aria-label="' . esc_attr( "Apri: $title" ) . '">Apri</a>', FAIRCONSENT_PANEL_HTML ); ?>
+						<div><strong><?php echo esc_html( $title ); ?></strong><p><span class="screen-reader-text"><?php echo 'todo' === $type ? esc_html__( 'To do.', 'fairconsent' ) : esc_html__( 'To review.', 'fairconsent' ); ?></span> <?php echo esc_html( $text ); ?></p></div>
+						<?php echo wp_kses( $action ? fairconsent_action_button( $action, __( 'Create and publish', 'fairconsent' ) ) : '<a class="button" href="#fc-' . esc_attr( $tab ) . '" aria-label="' . esc_attr( sprintf( /* translators: %s: title of the notice */ __( 'Open: %s', 'fairconsent' ), $title ) ) . '">' . esc_html__( 'Open', 'fairconsent' ) . '</a>', FAIRCONSENT_PANEL_HTML ); ?>
 					</li>
 				<?php endforeach; ?>
 			</ul>
@@ -157,7 +158,7 @@ function fairconsent_tab_banner(): void {
 	$s     = fairconsent_settings();
 	$site  = (array) get_option( 'fairconsent_site_colors', array() );
 	$found = '';
-	foreach ( array( 'accent' => 'pulsanti', 'bg' => 'sfondo', 'fg' => 'testo' ) as $key => $label ) {
+	foreach ( array( 'accent' => __( 'buttons', 'fairconsent' ), 'bg' => __( 'background', 'fairconsent' ), 'fg' => __( 'text', 'fairconsent' ) ) as $key => $label ) {
 		if ( isset( $site[ $key ] ) ) {
 			$found .= sprintf( '<span class="fc-swatch"><i style="background:%s"></i>%s</span>', esc_attr( $site[ $key ] ), esc_html( $label ) );
 		}
@@ -165,29 +166,29 @@ function fairconsent_tab_banner(): void {
 	?>
 	<section data-tab="banner">
 		<h2>Banner</h2>
-		<p>Accetta, Rifiuta, Personalizza e la X hanno sempre lo stesso stile, e il testo resta leggibile con qualunque colore: lo chiede il Garante.</p>
+		<p><?php esc_html_e( 'Accept, Reject, Customise and the X always share the same style, and the text stays readable with any colour, as the Italian data protection authority asks.', 'fairconsent' ); ?></p>
 		<div class="fc-design">
 			<div>
 				<?php
-				fairconsent_choose( 'show', 'Mostra il banner', array( 'auto' => 'Solo quando serve', 'always' => 'Sempre, alla prima visita' ) );
-				fairconsent_choose( 'layout', 'Posizione', array( 'box' => 'Riquadro in basso al centro', 'bar' => 'Barra a tutta larghezza', 'corner' => 'Riquadro nell\'angolo', 'center' => 'Al centro dello schermo' ) );
-				fairconsent_choose( 'position', 'Lato', array( 'left' => 'Sinistra', 'right' => 'Destra' ), 'Vale per la linguetta con il biscotto, che compare dopo la scelta, e per il riquadro nell\'angolo.' );
-				fairconsent_choose( 'colors', 'Colori', array( 'auto' => 'Come il sito', 'manual' => 'Scelti da me' ) );
+				fairconsent_choose( 'show', __( 'Show the banner', 'fairconsent' ), array( 'auto' => __( 'Only when needed', 'fairconsent' ), 'always' => __( 'Always, on the first visit', 'fairconsent' ) ) );
+				fairconsent_choose( 'layout', __( 'Position', 'fairconsent' ), array( 'box' => __( 'Box, bottom centre', 'fairconsent' ), 'bar' => __( 'Full-width bar', 'fairconsent' ), 'corner' => __( 'Box in the corner', 'fairconsent' ), 'center' => __( 'Centre of the screen', 'fairconsent' ) ) );
+				fairconsent_choose( 'position', __( 'Side', 'fairconsent' ), array( 'left' => __( 'Left', 'fairconsent' ), 'right' => __( 'Right', 'fairconsent' ) ), __( 'Applies to the cookie tab shown after a choice, and to the box in the corner.', 'fairconsent' ) );
+				fairconsent_choose( 'colors', __( 'Colours', 'fairconsent' ), array( 'auto' => __( 'Same as the site', 'fairconsent' ), 'manual' => __( 'Chosen by me', 'fairconsent' ) ) );
 				?>
-				<div class="fc-row" data-when="colors=auto"><span>Colori letti dal sito</span><div><?php echo wp_kses( $found ? $found : 'Si leggono quando visiti la home da amministratore.', FAIRCONSENT_PANEL_HTML ); ?></div></div>
+				<div class="fc-row" data-when="colors=auto"><span><?php esc_html_e( 'Colours read from the site', 'fairconsent' ); ?></span><div><?php echo wp_kses( $found ? $found : __( 'They are read when you visit the home page as an administrator.', 'fairconsent' ), FAIRCONSENT_PANEL_HTML ); ?></div></div>
 				<?php
-				fairconsent_field( 'accent', 'Pulsanti', 'color', '', '', 'data-when="colors=manual"' );
-				fairconsent_field( 'bg', 'Sfondo', 'color', '', '', 'data-when="colors=manual"' );
-				fairconsent_field( 'fg', 'Testo', 'color', '', '', 'data-when="colors=manual"' );
-				fairconsent_choose( 'corners', 'Angoli dei pulsanti', array( 'auto' => 'Come i pulsanti del sito', 'manual' => 'Scelti da me' ) );
-				fairconsent_field( 'radius', 'Arrotondamento (px)', 'number', 'min="0" max="50"', '', 'data-when="corners=manual"' );
+				fairconsent_field( 'accent', __( 'Buttons', 'fairconsent' ), 'color', '', '', 'data-when="colors=manual"' );
+				fairconsent_field( 'bg', __( 'Background', 'fairconsent' ), 'color', '', '', 'data-when="colors=manual"' );
+				fairconsent_field( 'fg', __( 'Text', 'fairconsent' ), 'color', '', '', 'data-when="colors=manual"' );
+				fairconsent_choose( 'corners', __( 'Button corners', 'fairconsent' ), array( 'auto' => __( 'Same as the site buttons', 'fairconsent' ), 'manual' => __( 'Chosen by me', 'fairconsent' ) ) );
+				fairconsent_field( 'radius', __( 'Rounding (px)', 'fairconsent' ), 'number', 'min="0" max="50"', '', 'data-when="corners=manual"' );
 				?>
-				<div class="fc-row"><span>Carattere</span><div><label class="fc-check"><input type="checkbox" name="fairconsent_settings[font]" value="1" <?php checked( $s['font'] ); ?>> Usa il carattere del sito</label></div></div>
+				<div class="fc-row"><span><?php esc_html_e( 'Font', 'fairconsent' ); ?></span><div><label class="fc-check"><input type="checkbox" name="fairconsent_settings[font]" value="1" <?php checked( $s['font'] ); ?>> <?php esc_html_e( 'Use the site font', 'fairconsent' ); ?></label></div></div>
 			</div>
 			<div class="fc-preview" data-home="<?php echo esc_url( home_url( '/' ) ); ?>">
-				<div class="fc-preview-bar"><strong>Anteprima, prima di salvare</strong>
-					<span class="button-group"><button type="button" class="button active" data-width="1200" aria-pressed="true">Computer</button><button type="button" class="button" data-width="375" aria-pressed="false">Telefono</button></span></div>
-				<div class="fc-stage"><iframe title="Anteprima del banner sulla home"></iframe></div>
+				<div class="fc-preview-bar"><strong><?php esc_html_e( 'Preview, before saving', 'fairconsent' ); ?></strong>
+					<span class="button-group"><button type="button" class="button active" data-width="1200" aria-pressed="true"><?php esc_html_e( 'Desktop', 'fairconsent' ); ?></button><button type="button" class="button" data-width="375" aria-pressed="false"><?php esc_html_e( 'Phone', 'fairconsent' ); ?></button></span></div>
+				<div class="fc-stage"><iframe title="<?php esc_attr_e( 'Banner preview on the home page', 'fairconsent' ); ?>"></iframe></div>
 			</div>
 		</div>
 	</section>
@@ -197,18 +198,18 @@ function fairconsent_tab_banner(): void {
 function fairconsent_services_table( array $rows, string $caption ): void {
 	$s        = fairconsent_settings();
 	$detected = (array) get_option( 'fairconsent_detected', array() );
-	$labels   = array_map( 'current', fairconsent_strings( 'it' )['cats'] ) + array( 'statistics marketing' => 'Statistiche + Marketing' );
-	echo '<table class="widefat striped fc-table"><caption class="screen-reader-text">' . esc_html( $caption ) . '</caption><thead><tr><th scope="col">Servizio</th><th scope="col">Rilevato</th><th scope="col">Segnato a mano</th><th scope="col">Categoria</th></tr></thead><tbody>';
+	$labels   = array_map( 'current', fairconsent_strings( fairconsent_lang() )['cats'] ) + array( 'statistics marketing' => __( 'Statistics + Marketing', 'fairconsent' ) );
+	echo '<table class="widefat striped fc-table"><caption class="screen-reader-text">' . esc_html( $caption ) . '</caption><thead><tr><th scope="col">' . esc_html__( 'Service', 'fairconsent' ) . '</th><th scope="col">' . esc_html__( 'Detected', 'fairconsent' ) . '</th><th scope="col">' . esc_html__( 'Marked by hand', 'fairconsent' ) . '</th><th scope="col">' . esc_html__( 'Category', 'fairconsent' ) . '</th></tr></thead><tbody>';
 	foreach ( $rows as $key => $row ) {
 		printf(
 			'<tr><th scope="row">%1$s<small>%2$s</small></th><td>%3$s</td><td><input type="checkbox" name="fairconsent_settings[declared][]" value="%4$s" aria-label="%5$s" %6$s></td><td><select name="fairconsent_settings[categories][%4$s]" aria-label="%7$s">%8$s</select></td></tr>',
 			esc_html( $row[0] ),
-			esc_html( $row[1] ),
-			in_array( $key, $detected, true ) ? 'Sì' : 'No',
+			esc_html( 'Titolare del sito' === $row[1] ? __( 'Site owner', 'fairconsent' ) : $row[1] ),
+			in_array( $key, $detected, true ) ? esc_html__( 'Yes', 'fairconsent' ) : esc_html__( 'No', 'fairconsent' ),
 			esc_attr( $key ),
-			esc_attr( $row[0] . ' segnato a mano' ),
+			esc_attr( sprintf( /* translators: %s: service name */ __( '%s marked by hand', 'fairconsent' ), $row[0] ) ),
 			checked( in_array( $key, $s['declared'], true ), true, false ),
-			esc_attr( 'Categoria di ' . $row[0] ),
+			esc_attr( sprintf( /* translators: %s: service name */ __( 'Category of %s', 'fairconsent' ), $row[0] ) ),
 			wp_kses( fairconsent_options( $labels, $s['categories'][ $key ] ?? $row[2] ), FAIRCONSENT_PANEL_HTML )
 		);
 	}
@@ -218,15 +219,15 @@ function fairconsent_services_table( array $rows, string $caption ): void {
 function fairconsent_hosts_table(): void {
 	$hosts = fairconsent_listed_hosts();
 	if ( ! $hosts ) {
-		echo '<p class="fc-empty">Nessun dominio sconosciuto finora.</p>';
+		echo '<p class="fc-empty">' . esc_html__( 'No unknown domain so far.', 'fairconsent' ) . '</p>';
 		return;
 	}
 	$chosen  = fairconsent_settings()['hosts'];
-	$options = array( '' => 'Da valutare', 'necessary' => 'È necessario', 'external' => 'Blocca: Contenuti esterni', 'statistics' => 'Blocca: Statistiche', 'marketing' => 'Blocca: Marketing' );
-	echo '<p>Il sito carica script, riquadri o fogli di stile da questi domini, che FairConsent non riconosce. Finché non scegli, partono senza consenso. «È necessario» vale solo per ciò che serve al servizio chiesto dal visitatore, per esempio il pagamento.</p>';
-	echo '<table class="widefat striped fc-table"><caption class="screen-reader-text">Domini esterni</caption><thead><tr><th scope="col">Dominio</th><th scope="col">Scelta</th></tr></thead><tbody>';
+	$options = array( '' => __( 'To review', 'fairconsent' ), 'necessary' => __( 'It is necessary', 'fairconsent' ), 'external' => __( 'Block: External content', 'fairconsent' ), 'statistics' => __( 'Block: Statistics', 'fairconsent' ), 'marketing' => __( 'Block: Marketing', 'fairconsent' ) );
+	echo '<p>' . esc_html__( 'The site loads scripts, frames or style sheets from these domains, which FairConsent does not recognise. Until you choose, they run without consent. “It is necessary” is only for what the service requested by the visitor needs, such as payment.', 'fairconsent' ) . '</p>';
+	echo '<table class="widefat striped fc-table"><caption class="screen-reader-text">' . esc_html__( 'External domains', 'fairconsent' ) . '</caption><thead><tr><th scope="col">' . esc_html__( 'Domain', 'fairconsent' ) . '</th><th scope="col">' . esc_html__( 'Choice', 'fairconsent' ) . '</th></tr></thead><tbody>';
 	foreach ( $hosts as $host ) {
-		printf( '<tr><th scope="row">%1$s</th><td><select name="fairconsent_settings[hosts][%1$s]" aria-label="%2$s">%3$s</select></td></tr>', esc_attr( $host ), esc_attr( "Scelta per $host" ), wp_kses( fairconsent_options( $options, $chosen[ $host ] ?? '' ), FAIRCONSENT_PANEL_HTML ) );
+		printf( '<tr><th scope="row">%1$s</th><td><select name="fairconsent_settings[hosts][%1$s]" aria-label="%2$s">%3$s</select></td></tr>', esc_attr( $host ), esc_attr( sprintf( /* translators: %s: domain name */ __( 'Choice for %s', 'fairconsent' ), $host ) ), wp_kses( fairconsent_options( $options, $chosen[ $host ] ?? '' ), FAIRCONSENT_PANEL_HTML ) );
 	}
 	echo '</tbody></table>';
 }
@@ -236,26 +237,26 @@ function fairconsent_tab_services(): void {
 	$present   = array_intersect_key( $catalogue, fairconsent_active_services() );
 	?>
 	<section data-tab="servizi">
-		<h2>Servizi</h2>
-		<p>I servizi si rilevano da soli quando una pagina viene visitata. Dopo l'installazione premi «Scansiona il sito» nella Panoramica: così si trovano anche video e mappe caricati dai page builder.</p>
-		<h3>Presenti sul sito</h3>
+		<h2><?php esc_html_e( 'Services', 'fairconsent' ); ?></h2>
+		<p><?php esc_html_e( 'Services are detected when a page is visited. After installing, press “Scan the site” in the Overview to also find videos and maps loaded by page builders.', 'fairconsent' ); ?></p>
+		<h3><?php esc_html_e( 'On this site', 'fairconsent' ); ?></h3>
 		<?php
 		if ( $present ) {
-			fairconsent_services_table( $present, 'Servizi presenti sul sito' );
+			fairconsent_services_table( $present, __( 'Services on the site', 'fairconsent' ) );
 		} else {
-			echo '<p class="fc-empty">Nessun servizio rilevato finora.</p>';
+			echo '<p class="fc-empty">' . esc_html__( 'No service detected so far.', 'fairconsent' ) . '</p>';
 		}
 		?>
-		<p><?php echo wp_kses( fairconsent_action_button( 'fairconsent_reset_detected', 'Azzera servizi rilevati' ), FAIRCONSENT_PANEL_HTML ); ?></p>
+		<p><?php echo wp_kses( fairconsent_action_button( 'fairconsent_reset_detected', __( 'Reset detected services', 'fairconsent' ) ), FAIRCONSENT_PANEL_HTML ); ?></p>
 		<details>
-			<summary>Altri servizi riconosciuti (<?php echo count( $catalogue ) - count( $present ); ?>)</summary>
-			<p>Spunta «Segnato a mano» per quelli che usi ma non risultano, per esempio dentro Tag Manager. Un servizio nuovo che richiede il consenso fa ricomparire il banner a tutti.</p>
-			<?php fairconsent_services_table( array_diff_key( $catalogue, $present ), 'Altri servizi riconosciuti' ); ?>
+			<summary><?php esc_html_e( 'Other recognised services', 'fairconsent' ); ?> (<?php echo count( $catalogue ) - count( $present ); ?>)</summary>
+			<p><?php esc_html_e( 'Tick “Marked by hand” for the ones you use that are not listed as detected, for example inside Tag Manager. A new service that needs consent shows the banner again to everyone.', 'fairconsent' ); ?></p>
+			<?php fairconsent_services_table( array_diff_key( $catalogue, $present ), __( 'Other recognised services', 'fairconsent' ) ); ?>
 		</details>
-		<h3>Domini esterni</h3>
+		<h3><?php esc_html_e( 'External domains', 'fairconsent' ); ?></h3>
 		<?php fairconsent_hosts_table(); ?>
-		<h3><label for="cc-custom">Servizi non in elenco</label></h3>
-		<p>Uno per riga: <code>parte dell'indirizzo | nome | external, statistics o marketing | link privacy | cookie separati da virgola</code></p>
+		<h3><label for="cc-custom"><?php esc_html_e( 'Services not in the list', 'fairconsent' ); ?></label></h3>
+		<p><?php echo wp_kses( __( 'One per line: <code>part of the address | name | external, statistics or marketing | privacy link | cookies separated by commas</code>', 'fairconsent' ), FAIRCONSENT_PANEL_HTML ); ?></p>
 		<textarea id="cc-custom" name="fairconsent_settings[custom]" rows="4" class="large-text code"><?php echo esc_textarea( fairconsent_settings()['custom'] ); ?></textarea>
 	</section>
 	<?php
@@ -267,42 +268,42 @@ function fairconsent_tab_documents(): void {
 	$unknown    = array_diff( fairconsent_active_plugin_folders(), array_keys( fairconsent_known_plugins() ) );
 	?>
 	<section data-tab="documenti">
-		<h2>Documenti</h2>
-		<p>Cookie policy e privacy policy si compongono da sole con questi dati, i plugin attivi e i servizi rilevati.</p>
-		<h3>Titolare del trattamento</h3>
+		<h2><?php esc_html_e( 'Documents', 'fairconsent' ); ?></h2>
+		<p><?php esc_html_e( 'The cookie policy and the privacy policy are drafted from these details, the active plugins and the detected services. Review them before relying on them.', 'fairconsent' ); ?></p>
+		<h3><?php esc_html_e( 'Data controller', 'fairconsent' ); ?></h3>
 		<?php
-		fairconsent_field( 'owner_name', 'Nome o ragione sociale' );
-		fairconsent_field( 'owner_address', 'Indirizzo' );
+		fairconsent_field( 'owner_name', __( 'Name or company name', 'fairconsent' ) );
+		fairconsent_field( 'owner_address', __( 'Address', 'fairconsent' ) );
 		fairconsent_field( 'owner_email', 'Email', 'email' );
-		fairconsent_field( 'dpo', 'DPO, se nominato' );
-		echo '<h3>Pagine</h3>';
-		$pages  = wp_dropdown_pages( array( 'echo' => 0, 'name' => 'fairconsent_settings[policy_page]', 'id' => 'cc-policy', 'selected' => (int) $s['policy_page'], 'show_option_none' => 'Nessuna', 'option_none_value' => 0 ) );
-		$create = fairconsent_policy_url() ? '' : ' ' . fairconsent_action_button( 'fairconsent_create_policy', 'Crea e pubblica' );
-		fairconsent_row( 'cc-policy', 'Cookie policy', $pages . $create, 'La pagina deve contenere <code>[fairconsent_cookie_policy]</code>.' );
+		fairconsent_field( 'dpo', __( 'DPO, if appointed', 'fairconsent' ) );
+		echo '<h3>' . esc_html__( 'Pages', 'fairconsent' ) . '</h3>';
+		$pages  = wp_dropdown_pages( array( 'echo' => 0, 'name' => 'fairconsent_settings[policy_page]', 'id' => 'cc-policy', 'selected' => (int) $s['policy_page'], 'show_option_none' => esc_html__( 'None', 'fairconsent' ), 'option_none_value' => 0 ) );
+		$create = fairconsent_policy_url() ? '' : ' ' . fairconsent_action_button( 'fairconsent_create_policy', __( 'Create and publish', 'fairconsent' ) );
+		fairconsent_row( 'cc-policy', 'Cookie policy', $pages . $create, __( 'The page must contain <code>[fairconsent_cookie_policy]</code>.', 'fairconsent' ) );
 		$privacy = get_privacy_policy_url();
 		?>
 		<div class="fc-row"><span>Privacy policy</span><div>
-			<?php echo wp_kses( $privacy ? '<a href="' . esc_url( $privacy ) . '">Apri la pagina</a>' : fairconsent_action_button( 'fairconsent_create_privacy', 'Crea e pubblica' ), FAIRCONSENT_PANEL_HTML ); ?>
-			<p class="fc-help">Si aggiorna da sola se contiene <code>[fairconsent_privacy_policy]</code>. La pagina si sceglie in <a href="<?php echo esc_url( admin_url( 'options-privacy.php' ) ); ?>">Impostazioni &gt; Privacy</a>.</p></div></div>
-		<?php fairconsent_choose( 'footer_links', 'Riga di link in fondo alla pagina', array( 'all' => 'Policy e preferenze', 'review' => 'Solo le preferenze', 'off' => 'Nessuna riga' ), 'Con «Solo le preferenze» o «Nessuna riga» i link alle policy devono essere già nel footer del sito; il link alle preferenze si aggiunge con <code>[fairconsent_preferences text="Preferenze cookie"]</code> o con un link normale all\'indirizzo <code>#fairconsent</code>.' ); ?>
-		<h3>Moduli del sito</h3>
-		<?php fairconsent_choose( 'privacy_box', 'Casella «Ho letto la privacy policy»', array( 'auto' => 'Aggiungi dove manca', 'off' => 'Segnala soltanto' ), 'Obbligatoria per inviare. Riguarda i moduli con email, telefono o messaggio, esclusi commenti, accesso e acquisto. È una presa visione, non un consenso: per newsletter e marketing serve una casella a parte.' ); ?>
-		<h3>Attività descritte nella privacy policy</h3>
-		<p>I moduli e i dati che chiedono si riconoscono con «Scansiona il sito», nella Panoramica, o quando visiti da amministratore le pagine che li contengono: si leggono le etichette dei campi, mai ciò che viene scritto. Correggi qui ciò che non si può rilevare.</p>
+			<?php echo wp_kses( $privacy ? '<a href="' . esc_url( $privacy ) . '">' . esc_html__( 'Open the page', 'fairconsent' ) . '</a>' : fairconsent_action_button( 'fairconsent_create_privacy', __( 'Create and publish', 'fairconsent' ) ), FAIRCONSENT_PANEL_HTML ); ?>
+			<p class="fc-help"><?php echo wp_kses( sprintf( /* translators: %s: address of the privacy settings */ __( 'It updates itself if it contains <code>[fairconsent_privacy_policy]</code>. Choose the page in <a href="%s">Settings &gt; Privacy</a>.', 'fairconsent' ), esc_url( admin_url( 'options-privacy.php' ) ) ), FAIRCONSENT_PANEL_HTML ); ?></p></div></div>
+		<?php fairconsent_choose( 'footer_links', __( 'Row of links at the bottom of the page', 'fairconsent' ), array( 'all' => __( 'Policies and preferences', 'fairconsent' ), 'review' => __( 'Preferences only', 'fairconsent' ), 'off' => __( 'No row', 'fairconsent' ) ), __( 'With “Preferences only” or “No row” the site footer must already link to the policies. Add the preferences link with <code>[fairconsent_preferences text="Cookie preferences"]</code> or with a normal link to <code>#fairconsent</code>.', 'fairconsent' ) ); ?>
+		<h3><?php esc_html_e( 'Forms on the site', 'fairconsent' ); ?></h3>
+		<?php fairconsent_choose( 'privacy_box', __( '“I have read the privacy policy” checkbox', 'fairconsent' ), array( 'auto' => __( 'Add where missing', 'fairconsent' ), 'off' => __( 'Only report it', 'fairconsent' ) ), __( 'Required to submit. Covers forms with an email, phone or message field, except comments, login and checkout. It confirms the policy was read and is not consent: newsletters and marketing need a separate checkbox.', 'fairconsent' ) ); ?>
+		<h3><?php esc_html_e( 'Activities described in the privacy policy', 'fairconsent' ); ?></h3>
+		<p><?php esc_html_e( 'Forms and the data they ask for are recognised with “Scan the site”, in the Overview, or when you visit their pages as an administrator. Only field labels are read, never what people type. Correct here what cannot be detected.', 'fairconsent' ); ?></p>
 		<?php
-		foreach ( FAIRCONSENT_ACTIVITIES as $key => $label ) {
-			$status = isset( $activities[ $key ] ) ? trim( 'Inclusa. ' . implode( ', ', $activities[ $key ]['tools'] ) ) : 'Non inclusa.';
+		foreach ( fairconsent_activity_labels() as $key => $label ) {
+			$status = isset( $activities[ $key ] ) ? trim( __( 'Included.', 'fairconsent' ) . ' ' . implode( ', ', $activities[ $key ]['tools'] ) ) : __( 'Not included.', 'fairconsent' );
 			if ( isset( $activities[ $key ]['data'] ) ) {
-				$status .= ' Dati trovati: ' . fairconsent_fields_text( $activities[ $key ]['data'], true );
+				$status .= ' ' . __( 'Data found:', 'fairconsent' ) . ' ' . fairconsent_fields_text( $activities[ $key ]['data'], 'it' === fairconsent_lang() );
 			}
-			fairconsent_row( "cc-act-$key", $label, sprintf( '<select id="cc-act-%1$s" name="fairconsent_settings[activities][%1$s]">%2$s</select> <span class="fc-status">%3$s</span>', esc_attr( $key ), fairconsent_options( array( '' => 'Automatico', 'yes' => 'Presente', 'no' => 'Assente' ), $s['activities'][ $key ] ?? '' ), esc_html( $status ) ) );
+			fairconsent_row( "cc-act-$key", $label, sprintf( '<select id="cc-act-%1$s" name="fairconsent_settings[activities][%1$s]">%2$s</select> <span class="fc-status">%3$s</span>', esc_attr( $key ), fairconsent_options( array( '' => __( 'Automatic', 'fairconsent' ), 'yes' => __( 'Present', 'fairconsent' ), 'no' => __( 'Absent', 'fairconsent' ) ), $s['activities'][ $key ] ?? '' ), esc_html( $status ) ) );
 		}
-		fairconsent_field( 'hosting', 'Fornitore di hosting' );
-		fairconsent_field( 'forms_retention', 'Conserva le richieste per (mesi)', 'number', 'min="1" max="120"', 'Deve corrispondere a ciò che fai davvero.' );
-		fairconsent_row( 'cc-extra', 'Altri trattamenti', '<textarea id="cc-extra" name="fairconsent_settings[privacy_extra]" rows="4" class="large-text">' . esc_textarea( $s['privacy_extra'] ) . '</textarea>', 'Testo libero, uguale in tutte le lingue.' );
+		fairconsent_field( 'hosting', __( 'Hosting provider', 'fairconsent' ) );
+		fairconsent_field( 'forms_retention', __( 'Keep requests for (months)', 'fairconsent' ), 'number', 'min="1" max="120"', __( 'It must match what you actually do.', 'fairconsent' ) );
+		fairconsent_row( 'cc-extra', __( 'Other processing', 'fairconsent' ), '<textarea id="cc-extra" name="fairconsent_settings[privacy_extra]" rows="4" class="large-text">' . esc_textarea( $s['privacy_extra'] ) . '</textarea>', __( 'Free text, the same in every language.', 'fairconsent' ) );
 		if ( $unknown ) :
 			?>
-			<p class="fc-empty">Plugin attivi non riconosciuti: <strong><?php echo esc_html( implode( ', ', $unknown ) ); ?></strong>. Se raccolgono dati personali, descrivili in «Altri trattamenti». La <a href="<?php echo esc_url( admin_url( 'options-privacy.php?tab=policyguide' ) ); ?>">guida di WordPress</a> raccoglie i testi suggeriti da alcuni di loro.</p>
+			<p class="fc-empty"><?php echo wp_kses( sprintf( /* translators: 1: plugin names, 2: address of the guide */ __( 'Active plugins not recognised: <strong>%1$s</strong>. If they collect personal data, describe it in “Other processing”. The <a href="%2$s">WordPress guide</a> gathers the texts suggested by some of them.', 'fairconsent' ), esc_html( implode( ', ', $unknown ) ), esc_url( admin_url( 'options-privacy.php?tab=policyguide' ) ) ), FAIRCONSENT_PANEL_HTML ); ?></p>
 		<?php endif; ?>
 	</section>
 	<?php
@@ -319,23 +320,24 @@ function fairconsent_tab_log(): void {
 	};
 	?>
 	<section data-tab="registro">
-		<h2>Registro consensi</h2>
-		<p>È la prova delle scelte dei visitatori. Contiene un codice casuale, la data e la scelta fatta, mai l'indirizzo IP.</p>
-		<h3>Scelte degli ultimi 30 giorni</h3>
+		<h2><?php esc_html_e( 'Consent log', 'fairconsent' ); ?></h2>
+		<p><?php esc_html_e( 'It is the record of visitors’ choices. It holds a random code, the date and the choice made, never the IP address.', 'fairconsent' ); ?></p>
+		<h3><?php esc_html_e( 'Choices in the last 30 days', 'fairconsent' ); ?></h3>
 		<dl class="fc-numbers">
-			<div><dt>Accettano tutto</dt><dd><?php echo esc_html( $n( 'accept_all' ) ); ?></dd></div>
-			<div><dt>Rifiutano o chiudono</dt><dd><?php echo esc_html( $n( 'reject_all', 'close' ) ); ?></dd></div>
-			<div><dt>Scelgono in parte</dt><dd><?php echo esc_html( $n( 'custom', 'embed' ) ); ?></dd></div>
-			<div><dt>Totale nel registro</dt><dd><?php echo esc_html( number_format_i18n( $total ) ); ?></dd></div>
+			<div><dt><?php esc_html_e( 'Accept all', 'fairconsent' ); ?></dt><dd><?php echo esc_html( $n( 'accept_all' ) ); ?></dd></div>
+			<div><dt><?php esc_html_e( 'Reject or close', 'fairconsent' ); ?></dt><dd><?php echo esc_html( $n( 'reject_all', 'close' ) ); ?></dd></div>
+			<div><dt><?php esc_html_e( 'Choose in part', 'fairconsent' ); ?></dt><dd><?php echo esc_html( $n( 'custom', 'embed' ) ); ?></dd></div>
+			<div><dt><?php esc_html_e( 'Total in the log', 'fairconsent' ); ?></dt><dd><?php echo esc_html( number_format_i18n( $total ) ); ?></dd></div>
 		</dl>
-		<p><?php echo wp_kses( fairconsent_action_button( 'fairconsent_export', 'Esporta registro (CSV)' ), FAIRCONSENT_PANEL_HTML ); ?></p>
-		<h3>Conservazione</h3>
-		<?php fairconsent_field( 'retention', 'Conserva i consensi per (mesi)', 'number', 'min="6" max="120"', 'I più vecchi si eliminano da soli ogni giorno.' ); ?>
-		<div class="fc-row"><span>Disinstallazione</span><div><label class="fc-check"><input type="checkbox" name="fairconsent_settings[purge]" value="1" <?php checked( fairconsent_settings()['purge'] ); ?>> Elimina anche registro e impostazioni</label><p class="fc-help">Perderesti la prova dei consensi: esporta prima il registro.</p></div></div>
+		<p><?php echo wp_kses( fairconsent_action_button( 'fairconsent_export', __( 'Export log (CSV)', 'fairconsent' ) ), FAIRCONSENT_PANEL_HTML ); ?></p>
+		<h3><?php esc_html_e( 'Retention', 'fairconsent' ); ?></h3>
+		<?php fairconsent_field( 'retention', __( 'Keep consents for (months)', 'fairconsent' ), 'number', 'min="6" max="120"', __( 'Older ones are deleted automatically every day.', 'fairconsent' ) ); ?>
+		<div class="fc-row"><span><?php esc_html_e( 'Uninstall', 'fairconsent' ); ?></span><div><label class="fc-check"><input type="checkbox" name="fairconsent_settings[purge]" value="1" <?php checked( fairconsent_settings()['purge'] ); ?>> <?php esc_html_e( 'Also delete the log and the settings', 'fairconsent' ); ?></label><p class="fc-help"><?php esc_html_e( 'You would lose the record of consents: export the log first.', 'fairconsent' ); ?></p></div></div>
 	</section>
 	<?php
 }
 
 function fairconsent_tab_versions(): void {
-	echo '<section data-tab="versioni"><h2>Versioni</h2>' . wp_kses_post( fairconsent_changelog_html( file_get_contents( dirname( FAIRCONSENT_FILE ) . '/CHANGELOG.md' ) ) ) . '</section>';
+	$file = 'it' === fairconsent_lang() ? 'CHANGELOG.md' : 'changelog-en.txt';
+	echo '<section data-tab="versioni"><h2>' . esc_html__( 'Versions', 'fairconsent' ) . '</h2>' . wp_kses_post( fairconsent_changelog_html( file_get_contents( dirname( FAIRCONSENT_FILE ) . "/$file" ) ) ) . '</section>';
 }

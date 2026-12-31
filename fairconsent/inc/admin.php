@@ -11,10 +11,22 @@ add_action( 'admin_enqueue_scripts', function ( $hook ) {
 	if ( 'settings_page_fairconsent' === $hook ) {
 		wp_enqueue_style( 'fairconsent-admin', plugins_url( 'assets/admin.css', FAIRCONSENT_FILE ), array(), FAIRCONSENT_VERSION );
 		wp_enqueue_script( 'fairconsent-admin', plugins_url( 'assets/admin.js', FAIRCONSENT_FILE ), array(), FAIRCONSENT_VERSION, true );
+		wp_localize_script( 'fairconsent-admin', 'fairconsentAdmin', array(
+			'unsaved' => __( 'There are unsaved changes.', 'fairconsent' ),
+			/* translators: numbers of pages, or list of pages */
+			'progress' => __( 'Pages read: %1$d of %2$d.', 'fairconsent' ),
+			/* translators: numbers of pages, or list of pages */
+			'started' => __( 'Scan started: %d pages.', 'fairconsent' ),
+			/* translators: numbers of pages, or list of pages */
+			'done' => __( 'Scan complete: %1$d pages read out of %2$d.', 'fairconsent' ),
+			/* translators: numbers of pages, or list of pages */
+			'failed' => __( 'Pages not read, to be visited by hand: %s.', 'fairconsent' ),
+			'save' => __( 'Save the changes to see the results.', 'fairconsent' ),
+		) );
 	}
 } );
 add_filter( 'plugin_action_links_' . plugin_basename( FAIRCONSENT_FILE ), function ( $links ) {
-	return array_merge( array( '<a href="' . esc_url( admin_url( 'options-general.php?page=fairconsent' ) ) . '">Impostazioni</a>' ), $links );
+	return array_merge( array( '<a href="' . esc_url( admin_url( 'options-general.php?page=fairconsent' ) ) . '">' . esc_html__( 'Settings', 'fairconsent' ) . '</a>' ), $links );
 } );
 add_action( 'admin_post_fairconsent_create_policy', 'fairconsent_create_policy' );
 add_action( 'admin_post_fairconsent_create_privacy', 'fairconsent_create_privacy' );
@@ -49,7 +61,7 @@ function fairconsent_sanitize( $in ): array {
 		'owner_email'   => sanitize_email( $in['owner_email'] ?? '' ),
 		'dpo'           => $text( 'dpo' ),
 		'hosting'       => $text( 'hosting' ),
-		'activities'    => array_intersect_key( array_intersect( (array) ( $in['activities'] ?? array() ), array( 'yes', 'no' ) ), FAIRCONSENT_ACTIVITIES ),
+		'activities'    => array_intersect_key( array_intersect( (array) ( $in['activities'] ?? array() ), array( 'yes', 'no' ) ), fairconsent_activity_labels() ),
 		'forms_retention' => min( 120, max( 1, absint( $in['forms_retention'] ?? 12 ) ) ),
 		'privacy_extra' => sanitize_textarea_field( $in['privacy_extra'] ?? '' ),
 		'privacy_box'   => 'off' === ( $in['privacy_box'] ?? '' ) ? 'off' : 'auto',
@@ -76,7 +88,7 @@ function fairconsent_sanitize( $in ): array {
 
 function fairconsent_admin_guard( string $action ): void {
 	if ( ! current_user_can( 'manage_options' ) ) {
-		wp_die( 'Non autorizzato.', 403 );
+		wp_die( esc_html__( 'Not allowed.', 'fairconsent' ), 403 );
 	}
 	check_admin_referer( $action );
 }
@@ -112,7 +124,7 @@ function fairconsent_create_privacy(): void {
 
 /** Le prime cinque pagine e quante altre: un modulo nel footer sta in tutte. */
 function fairconsent_page_list( array $pages ): string {
-	return implode( ', ', array_slice( $pages, 0, 5 ) ) . ( count( $pages ) > 5 ? ' e altre ' . ( count( $pages ) - 5 ) : '' );
+	return implode( ', ', array_slice( $pages, 0, 5 ) ) . ( count( $pages ) > 5 ? ' ' . sprintf( /* translators: %d: number of further pages */ __( 'and %d more', 'fairconsent' ), count( $pages ) - 5 ) : '' );
 }
 
 /** Pagine lette dalla scansione: home, pagine e ultimi contenuti di ogni tipo pubblico. */
@@ -152,46 +164,46 @@ function fairconsent_warnings(): array {
 	$active = fairconsent_active_services();
 	$out    = array();
 	if ( ! $s['owner_name'] || ! $s['owner_address'] || ! $s['owner_email'] ) {
-		$out[] = array( 'todo', 'Completa i dati del titolare', 'Compaiono nella cookie policy e nella privacy policy.', 'documenti', '' );
+		$out[] = array( 'todo', __( 'Complete the data controller details', 'fairconsent' ), __( 'They appear in the cookie policy and in the privacy policy.', 'fairconsent' ), 'documenti', '' );
 	}
 	if ( ! fairconsent_policy_url() ) {
-		$out[] = array( 'todo', 'Manca la cookie policy', 'Creala qui, oppure scegli una pagina esistente nella scheda Documenti.', 'documenti', 'fairconsent_create_policy' );
+		$out[] = array( 'todo', __( 'The cookie policy is missing', 'fairconsent' ), __( 'Create it here, or choose an existing page in the Documents tab.', 'fairconsent' ), 'documenti', 'fairconsent_create_policy' );
 	}
 	if ( ! get_privacy_policy_url() ) {
-		$out[] = array( 'todo', 'Manca la privacy policy', 'Creala qui, oppure impostala in Impostazioni > Privacy.', 'documenti', 'fairconsent_create_privacy' );
+		$out[] = array( 'todo', __( 'The privacy policy is missing', 'fairconsent' ), __( 'Create it here, or set it in Settings > Privacy.', 'fairconsent' ), 'documenti', 'fairconsent_create_privacy' );
 	} elseif ( ! has_shortcode( (string) get_post_field( 'post_content', (int) get_option( 'wp_page_for_privacy_policy' ) ), 'fairconsent_privacy_policy' ) ) {
-		$out[] = array( 'note', 'La privacy policy non si aggiorna da sola', 'Per renderla automatica inserisci [fairconsent_privacy_policy] nella pagina al posto del testo.', 'documenti', '' );
+		$out[] = array( 'note', __( 'The privacy policy does not update itself', 'fairconsent' ), __( 'To make it automatic, replace the text of the page with [fairconsent_privacy_policy].', 'fairconsent' ), 'documenti', '' );
 	}
 	$forms = array_keys( (array) get_option( 'fairconsent_forms', array() ) );
 	if ( $forms ) {
 		$pages = fairconsent_page_list( $forms );
 		$out[] = fairconsent_adds_privacy_box()
-			? array( 'note', 'Casella privacy aggiunta ai moduli', "Mancava nei moduli di: $pages. FairConsent la aggiunge da solo, ma la spunta non compare nei messaggi che ricevi: per averla anche lì inserisci la casella nel modulo.", 'documenti', '' )
-			: array( 'todo', 'Manca la casella privacy nei moduli', "Pagine: $pages. " . ( get_privacy_policy_url() ? 'Inseriscila nei moduli oppure scegli «Aggiungi dove manca» nella scheda Documenti.' : 'FairConsent può aggiungerla da solo, ma prima serve la privacy policy.' ), 'documenti', '' );
+			? array( 'note', __( 'Privacy checkbox added to forms', 'fairconsent' ), sprintf( /* translators: %s: list of pages */ __( 'Missing in the forms on: %s. FairConsent adds it by itself, but the tick does not appear in the messages you receive: to have it there too, put the checkbox in the form.', 'fairconsent' ), $pages ), 'documenti', '' )
+			: array( 'todo', __( 'Forms without a privacy checkbox', 'fairconsent' ), sprintf( /* translators: %s: list of pages */ __( 'Pages: %s.', 'fairconsent' ), $pages ) . ' ' . ( get_privacy_policy_url() ? __( 'Add it to the forms or choose “Add where missing” in the Documents tab.', 'fairconsent' ) : __( 'FairConsent can add it by itself, but it needs the privacy policy first.', 'fairconsent' ) ), 'documenti', '' );
 	}
 	$pending = fairconsent_pending_hosts();
 	if ( $pending ) {
-		$out[] = array( 'todo', 1 === count( $pending ) ? 'Un dominio da valutare' : count( $pending ) . ' domini da valutare', 'Il sito carica contenuti da: ' . implode( ', ', $pending ) . '. Finché non scegli, partono senza consenso.', 'servizi', '' );
+		$out[] = array( 'todo', sprintf( /* translators: %d: number of domains */ _n( '%d domain to review', '%d domains to review', count( $pending ), 'fairconsent' ), count( $pending ) ), sprintf( /* translators: %s: list of domains */ __( 'The site loads content from: %s. Until you choose, it runs without consent.', 'fairconsent' ), implode( ', ', $pending ) ), 'servizi', '' );
 	}
 	if ( array_intersect( FAIRCONSENT_FONT_HOSTS, (array) get_option( 'fairconsent_hosts', array() ) ) ) {
-		$out[] = array( 'note', 'Google Fonts parte senza consenso', 'Ogni visita comunica l\'indirizzo IP a Google. Carica i caratteri dal tuo sito: molti temi e page builder hanno un\'opzione apposita. Poi premi «Azzera servizi rilevati».', 'servizi', '' );
+		$out[] = array( 'note', __( 'Google Fonts runs without consent', 'fairconsent' ), __( 'Every visit sends the IP address to Google. Load the fonts from your own site: many themes and page builders have an option for it. Then press “Reset detected services”.', 'fairconsent' ), 'servizi', '' );
 	}
 	if ( isset( $active['adsense'] ) ) {
-		$out[] = array( 'todo', 'AdSense richiede un altro banner', 'Google vuole un banner certificato (TCF) sui siti che ospitano i suoi annunci, e questo plugin non lo è.', 'servizi', '' );
+		$out[] = array( 'todo', __( 'AdSense needs another banner', 'fairconsent' ), __( 'Google requires a certified (TCF) banner on sites that show its ads, and this plugin is not certified.', 'fairconsent' ), 'servizi', '' );
 	}
 	if ( fairconsent_banner_hidden() ) {
-		$out[] = array( 'note', 'Il banner è nascosto ai visitatori', 'Finora nessun servizio rilevato richiede il consenso: non è un errore. Se il sito è nuovo, premi «Scansiona il sito». Per mostrarlo comunque scegli «Sempre».', 'banner', '' );
+		$out[] = array( 'note', __( 'The banner is hidden from visitors', 'fairconsent' ), __( 'No service detected so far needs consent, so this is not an error. If the site is new, press “Scan the site”. To show it anyway choose “Always”.', 'fairconsent' ), 'banner', '' );
 	}
 	if ( isset( $active['gtm'] ) ) {
-		$out[] = array( 'note', 'Tag Manager può contenere altri servizi', 'Non si possono rilevare da soli: segnali come presenti nella scheda Servizi.', 'servizi', '' );
+		$out[] = array( 'note', __( 'Tag Manager may contain other services', 'fairconsent' ), __( 'They cannot be detected: mark them as present in the Services tab.', 'fairconsent' ), 'servizi', '' );
 	}
 	foreach ( $active as $key => $service ) {
 		if ( 'recaptcha' === $key ) {
 			$out[] = 'necessary' === $service['category']
-				? array( 'note', 'reCAPTCHA parte senza consenso', 'Così i moduli funzionano per tutti, ma è una scelta contestabile perché invia dati a Google. Per la massima prudenza passa a un honeypot, oppure spostalo in «Contenuti esterni».', 'servizi', '' )
-				: array( 'note', 'reCAPTCHA è bloccato fino al consenso', 'Chi rifiuta potrebbe non riuscire a inviare i moduli.', 'servizi', '' );
+				? array( 'note', __( 'reCAPTCHA runs without consent', 'fairconsent' ), __( 'Forms work for everyone this way, but the choice can be challenged because it sends data to Google. To be safest, switch to a honeypot or move it to “External content”.', 'fairconsent' ), 'servizi', '' )
+				: array( 'note', __( 'reCAPTCHA is blocked until consent', 'fairconsent' ), __( 'People who reject may be unable to submit forms.', 'fairconsent' ), 'servizi', '' );
 		} elseif ( 'necessary' === $service['category'] && 0 !== strpos( $key, 'host_' ) ) {
-			$out[] = array( 'note', $service['name'] . ' parte senza consenso', 'È impostato come necessario: assicurati di poterlo giustificare.', 'servizi', '' );
+			$out[] = array( 'note', sprintf( /* translators: %s: service name */ __( '%s runs without consent', 'fairconsent' ), $service['name'] ), __( 'It is set as necessary: make sure you can justify it.', 'fairconsent' ), 'servizi', '' );
 		}
 	}
 	return $out;

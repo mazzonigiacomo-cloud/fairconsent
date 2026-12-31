@@ -1,4 +1,9 @@
 ( function ( d ) {
+	var T = window.fairconsentAdmin;
+	/* Riempie i segnaposto delle traduzioni: %s, %d, %1$d. */
+	function put( text, ...values ) {
+		return text.replace( /%(?:(\d)\$)?[sd]/g, function ( m, n ) { return values[ n ? n - 1 : 0 ]; } );
+	}
 	var form = d.getElementById( 'fairconsent-form' );
 	var links = d.querySelectorAll( '.fc-nav a' );
 	var sections = d.querySelectorAll( '.fc section' );
@@ -68,7 +73,7 @@
 	} );
 	form.addEventListener( 'input', function ( e ) {
 		dirty = true;
-		save.querySelector( '[role=status]' ).textContent = 'Ci sono modifiche non salvate.';
+		save.querySelector( '[role=status]' ).textContent = T.unsaved;
 		conditions();
 		if ( LOOK.some( function ( n ) { return field( n ) === e.target; } ) ) {
 			clearTimeout( timer );
@@ -130,14 +135,14 @@
 			while ( next < urls.length ) {
 				var url = urls[ next++ ];
 				if ( ! await read( url ) ) failed.push( url.replace( /^https?:\/\/[^/]+/, '' ) );
-				report.textContent = 'Pagine lette: ' + ++done + ' di ' + urls.length + '.';
+				report.textContent = put( T.progress, ++done, urls.length );
 			}
 		}
-		report.textContent = 'Scansione avviata: ' + urls.length + ' pagine.';
+		report.textContent = put( T.started, urls.length );
 		await Promise.all( [ worker(), worker(), worker(), worker() ] );
-		var text = 'Scansione completata: ' + ( urls.length - failed.length ) + ' pagine lette su ' + urls.length + '.' + ( failed.length ? ' Pagine non lette, da visitare a mano: ' + failed.join( ', ' ) + '.' : '' );
+		var text = put( T.done, urls.length - failed.length, urls.length ) + ( failed.length ? ' ' + put( T.failed, failed.join( ', ' ) ) : '' );
 		if ( dirty ) {
-			report.textContent = text + ' Salva le modifiche per vedere i risultati.';
+			report.textContent = text + ' ' + T.save;
 			return;
 		}
 		sessionStorage.setItem( 'fairconsent_scan', text );

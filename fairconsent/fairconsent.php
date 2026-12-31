@@ -1,20 +1,22 @@
 <?php
 /**
  * Plugin Name: FairConsent
- * Description: Banner cookie, blocco preventivo, registro dei consensi, cookie policy e privacy policy automatiche secondo GDPR e Linee guida del Garante.
- * Version: 2.3.4
+ * Description: Cookie banner, services blocked until consent, consent log, and cookie and privacy policy drafts that stay up to date.
+ * Version: 2.4.0
  * Author: Giacomo Mazzoni
  * Author URI: https://www.giacomomazzoni.it/
  * Requires at least: 6.2
  * Requires PHP: 7.4
  * License: GPL-2.0-or-later
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Update URI: https://github.com/mazzonigiacomo-cloud/fairconsent
  * Text Domain: fairconsent
+ * Domain Path: /languages
  */
 
 defined( 'ABSPATH' ) || exit;
 
-const FAIRCONSENT_VERSION     = '2.3.4';
+const FAIRCONSENT_VERSION     = '2.4.0';
 const FAIRCONSENT_LAW_CHECKED = '2026-12-29'; // Data dell'ultima verifica delle norme inclusa in questa versione.
 const FAIRCONSENT_REPO        = 'https://github.com/mazzonigiacomo-cloud/fairconsent';
 const FAIRCONSENT_COOKIE      = 'fairconsent_consent';
@@ -24,6 +26,11 @@ const FAIRCONSENT_FILE        = __FILE__;
 foreach ( array( 'services', 'strings', 'cache', 'frontend', 'log', 'policy', 'privacy', 'admin', 'admin-page', 'updater' ) as $fairconsent_part ) {
 	require __DIR__ . "/inc/$fairconsent_part.php";
 }
+
+// Serve a WordPress prima della 6.8, che non trova da solo le traduzioni incluse.
+add_action( 'init', function () {
+	load_plugin_textdomain( 'fairconsent', false, dirname( plugin_basename( FAIRCONSENT_FILE ) ) . '/languages' );
+}, 0 );
 
 function fairconsent_settings(): array {
 	return wp_parse_args(

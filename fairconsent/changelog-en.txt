@@ -1,0 +1,5 @@
+# Changelog
+
+## 2.4.0 - 2026-12-31
+- First version prepared for the WordPress.org directory.
+- The settings panel is available in English and Italian and can be translated.

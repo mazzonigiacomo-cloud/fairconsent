@@ -1,6 +1,7 @@
 <?php
 // Uso: vedi README.md. Gira dentro WordPress Playground con il plugin attivo.
 require '/wordpress/wp-load.php';
+load_textdomain( 'fairconsent', WP_PLUGIN_DIR . '/fairconsent/languages/fairconsent-it_IT.mo' ); // Il pannello si controlla in italiano.
 $fails = 0;
 function check( string $name, bool $ok ) {
 	global $fails;
@@ -202,7 +203,7 @@ fairconsent_purge_caches();
 check( 'cache svuotata', 1 === $GLOBALS['purged'] );
 update_option( 'fairconsent_hosts', array( 'js.y.it', 'fonts.googleapis.com' ) );
 $titles = implode( '|', array_column( fairconsent_warnings(), 1 ) );
-check( 'avvisi: dominio e Google Fonts', false !== strpos( $titles, 'Un dominio da valutare' ) && false !== strpos( $titles, 'Google Fonts' ) );
+check( 'avvisi: dominio e Google Fonts', false !== strpos( $titles, '1 dominio da valutare' ) && false !== strpos( $titles, 'Google Fonts' ) );
 update_option( 'fairconsent_settings', fairconsent_sanitize( array( 'hosts' => array( 'js.y.it' => 'necessary' ) ) ) );
 check( 'dominio valutato: nessun avviso', false === strpos( implode( '|', array_column( fairconsent_warnings(), 1 ) ), 'js.y.it' ) && array() === fairconsent_pending_hosts() );
 
@@ -335,6 +336,14 @@ foreach ( array( 'data-when="corners=manual"', 'min="6"', 'max="120"', 'form="fa
 	check( "il filtro del pannello conserva $part", false !== strpos( $panel, $part ) );
 }
 check( 'il filtro del pannello conserva la scelta attuale', 1 === preg_match( '/<option [^>]*selected[^>]*>Solo quando serve/', $panel ) );
+
+unload_textdomain( 'fairconsent', true );
+ob_start();
+fairconsent_admin_page();
+$panel = wp_strip_all_tags( ob_get_clean() );
+check( 'pannello in inglese', false !== strpos( $panel, 'Scan the site' ) && false !== strpos( $panel, 'The cookie policy is missing' ) );
+preg_match_all( '/[^.\n]*(?:[àèéìòù«»]|\b(?:il|della|del|che|con|una|sito|senza)\b)[^.\n]*/u', $panel, $left );
+check( 'pannello in inglese senza testi italiani: ' . implode( ' | ', array_map( 'trim', $left[0] ) ), ! $left[0] );
 
 $head = get_plugin_data( FAIRCONSENT_FILE, true, false );
 check( 'autore con link', false !== strpos( $head['Author'], 'href="https://www.giacomomazzoni.it/"' ) && 'Giacomo Mazzoni' === $head['AuthorName'] );

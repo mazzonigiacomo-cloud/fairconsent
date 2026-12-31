@@ -1,5 +1,9 @@
 # Storico delle versioni
 
+## 2.4.0 - 2026-12-31
+- Il pannello è anche in inglese e si può tradurre in altre lingue. Con WordPress in italiano resta in italiano.
+- Il pannello e il registro seguono i controlli di sicurezza richiesti dalla directory di WordPress.org.
+
 ## 2.3.4 - 2026-12-30
 - «Scansiona il sito», nella Panoramica, apre da solo le pagine e trova servizi, domini esterni e moduli da descrivere nelle policy.
 - La privacy policy automatica riconosce i moduli presenti nelle pagine, anche quelli di Bricks o del tema, ed elenca i dati che chiedono davvero. Si leggono solo le etichette dei campi, quando un amministratore visita la pagina.

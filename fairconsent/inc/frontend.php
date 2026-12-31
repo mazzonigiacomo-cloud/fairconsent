@@ -245,7 +245,16 @@ function fairconsent_head_scripts(): string {
 	$html = "<script $keep>window.fairconsent=" . wp_json_encode( $config, JSON_HEX_TAG | JSON_UNESCAPED_UNICODE ) . ";\n"
 		. file_get_contents( dirname( FAIRCONSENT_FILE ) . '/assets/guard.js' ) . "</script>\n";
 	foreach ( $scripts as $script ) {
-		$html .= "<script $keep defer src=\"" . esc_url( plugins_url( "assets/$script.js", FAIRCONSENT_FILE ) . '?ver=' . FAIRCONSENT_VERSION ) . "\"></script>\n";
+		// Non in coda con gli altri: devono stare subito dopo il blocco, prima di ciò che temi e plugin mettono in testa.
+		$html .= wp_get_script_tag( array(
+			'src'              => plugins_url( "assets/$script.js", FAIRCONSENT_FILE ) . '?ver=' . FAIRCONSENT_VERSION,
+			'defer'            => true,
+			'data-no-optimize' => '1',
+			'data-no-defer'    => '1',
+			'data-no-minify'   => '1',
+			'data-cfasync'     => 'false',
+			'nowprocket'       => true,
+		) );
 	}
 	return $html;
 }

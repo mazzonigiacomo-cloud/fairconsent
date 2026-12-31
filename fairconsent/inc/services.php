@@ -21,11 +21,12 @@ function fairconsent_catalogue(): array {
 		'adsense'     => array( 'Google AdSense', 'Google', 'marketing', array( 'googlesyndication.com' ), array(), array( '__gads' => 390, '__gpi' => 390 ), $google ),
 		'ga4'         => array( 'Google Analytics', 'Google', 'statistics', array( 'googletagmanager.com/gtag/js', 'google-analytics.com' ), array( 'google-analytics.com/analytics.js' ), $ga, $google ),
 		'meta_pixel'  => array( 'Meta Pixel', 'Meta', 'marketing', array( 'fbevents.js', 'facebook.com/tr' ), array( 'fbevents.js' ), array( '_fbp' => 90, '_fbc' => 90 ), $meta ),
-		'meta_embed'  => array( 'Facebook e Instagram', 'Meta', 'external', array( 'connect.facebook.net', 'facebook.com/plugins', 'instagram.com/embed', 'instagram.com/p/', 'instagram.com/reel/' ), array(), array(), $meta ),
+		'meta_embed'  => array( 'Facebook / Instagram', 'Meta', 'external', array( 'connect.facebook.net', 'facebook.com/plugins', 'instagram.com/embed', 'instagram.com/p/', 'instagram.com/reel/' ), array(), array(), $meta ),
 		'youtube'     => array( 'YouTube', 'Google', 'external', array( 'youtube.com/embed', 'youtube-nocookie.com', 'youtube.com/iframe_api', 'youtube.com/player_api' ), array( 'youtube_url&quot;:&quot;http' ), array( 'VISITOR_INFO1_LIVE' => 180, 'YSC' => 0 ), $google ),
 		'vimeo'       => array( 'Vimeo', 'Vimeo', 'external', array( 'player.vimeo.com' ), array( 'vimeo_url&quot;:&quot;http' ), array( 'vuid' => 400 ), 'https://vimeo.com/privacy' ),
 		'maps'        => array( 'Google Maps', 'Google', 'external', array( 'google.com/maps', 'maps.google.', 'maps.googleapis.com' ), array(), array( 'NID' => 180 ), $google ),
 		// Non bloccato di proposito: senza, i moduli non si inviano. Il pannello segnala il rischio.
+		// phpcs:ignore PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- Indirizzi da riconoscere: qui non si carica nulla.
 		'recaptcha'   => array( 'Google reCAPTCHA', 'Google', 'necessary', array( 'google.com/recaptcha', 'recaptcha.net', 'gstatic.com/recaptcha' ), array(), array( '_GRECAPTCHA' => 180 ), $google ),
 		'spotify'     => array( 'Spotify', 'Spotify', 'external', array( 'open.spotify.com/embed' ), array(), array( 'sp_t' => 365 ), 'https://www.spotify.com/legal/privacy-policy/' ),
 		'x_embed'     => array( 'X (Twitter)', 'X Corp.', 'external', array( 'platform.twitter.com', 'platform.x.com' ), array(), array( 'guest_id' => 400 ), 'https://x.com/privacy' ),

@@ -134,14 +134,14 @@ function fairconsent_delete_old(): void {
 function fairconsent_export(): void {
 	global $wpdb;
 	if ( ! current_user_can( 'manage_options' ) ) {
-		wp_die( 'Non autorizzato.', 403 );
+		wp_die( esc_html__( 'Not allowed.', 'fairconsent' ), 403 );
 	}
 	check_admin_referer( 'fairconsent_export' );
 	nocache_headers();
 	header( 'Content-Type: text/csv; charset=utf-8' );
-	header( 'Content-Disposition: attachment; filename=consensi-' . gmdate( 'Y-m-d' ) . '.csv' );
+	header( 'Content-Disposition: attachment; filename=fairconsent-' . gmdate( 'Y-m-d' ) . '.csv' );
 	$out = fopen( 'php://output', 'w' );
-	fputcsv( $out, array( 'id_consenso', 'data_utc', 'azione', 'categorie', 'revisione', 'lingua', 'versione_plugin', 'data_scelta_utc', 'servizi_della_revisione' ), ',', '"', '' );
+	fputcsv( $out, array( __( 'consent_id', 'fairconsent' ), __( 'date_utc', 'fairconsent' ), __( 'action', 'fairconsent' ), __( 'categories', 'fairconsent' ), __( 'revision', 'fairconsent' ), __( 'language', 'fairconsent' ), __( 'plugin_version', 'fairconsent' ), __( 'choice_date_utc', 'fairconsent' ), __( 'revision_services', 'fairconsent' ) ), ',', '"', '' );
 	$services = array_map(
 		function ( $revision ) {
 			return implode( ' ', array_keys( $revision['services'] ) );

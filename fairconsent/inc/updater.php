@@ -56,7 +56,7 @@ function fairconsent_update_details( $result, $action, $args ) {
 	}
 	$release = fairconsent_fetch_release();
 	if ( ! $release ) {
-		return new WP_Error( 'fairconsent', 'Dettagli non disponibili: GitHub non risponde.' );
+		return new WP_Error( 'fairconsent', __( 'Details not available: GitHub is not responding.', 'fairconsent' ) );
 	}
 	return (object) array(
 		'name'          => 'FairConsent',

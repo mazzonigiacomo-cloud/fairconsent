@@ -53,16 +53,18 @@ function fairconsent_active_plugin_folders(): array {
 	return array_values( array_unique( array_diff( array_map( 'dirname', $files ), array( '.', dirname( plugin_basename( FAIRCONSENT_FILE ) ) ) ) ) );
 }
 
-const FAIRCONSENT_ACTIVITIES = array(
-	'forms'      => 'Moduli di contatto',
-	'comments'   => 'Commenti',
-	'accounts'   => 'Account utente',
-	'shop'       => 'Acquisti e pagamenti',
-	'booking'    => 'Prenotazioni',
-	'newsletter' => 'Newsletter',
-	'chat'       => 'Chat e messaggi',
-	'security'   => 'Sicurezza e antispam',
-);
+function fairconsent_activity_labels(): array {
+	return array(
+		'forms'      => __( 'Contact forms', 'fairconsent' ),
+		'comments'   => __( 'Comments', 'fairconsent' ),
+		'accounts'   => __( 'User accounts', 'fairconsent' ),
+		'shop'       => __( 'Purchases and payments', 'fairconsent' ),
+		'booking'    => __( 'Bookings', 'fairconsent' ),
+		'newsletter' => __( 'Newsletter', 'fairconsent' ),
+		'chat'       => __( 'Chat and messages', 'fairconsent' ),
+		'security'   => __( 'Security and antispam', 'fairconsent' ),
+	);
+}
 
 /** Tipi di campo riconosciuti nei moduli; gli altri si citano con la loro etichetta. */
 const FAIRCONSENT_FIELDS = array( '@name', '@surname', '@email', '@phone', '@message', '@url', '@file', '@other', '@newsletter' );
@@ -143,7 +145,7 @@ function fairconsent_activities(): array {
 	}
 	$choices = fairconsent_settings()['activities'];
 	$out     = array();
-	foreach ( array_keys( FAIRCONSENT_ACTIVITIES ) as $key ) {
+	foreach ( array_keys( fairconsent_activity_labels() ) as $key ) {
 		$choice = $choices[ $key ] ?? '';
 		if ( 'no' === $choice || ( 'yes' !== $choice && ! isset( $found[ $key ] ) ) ) {
 			continue;

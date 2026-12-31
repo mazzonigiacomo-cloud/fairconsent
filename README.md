@@ -20,6 +20,12 @@ Se il sito usa solo strumenti necessari il banner resta nascosto: il pannello lo
 1. Aggiorna `Version` e `FAIRCONSENT_VERSION`, `CHANGELOG.md` e, se hai ricontrollato le norme, `FAIRCONSENT_LAW_CHECKED`.
 2. Esegui i test, fai il commit, poi `node tools/release.mjs --publish`. I siti vedono l'aggiornamento entro circa 12 ore.
 
+## Traduzioni
+I testi del pannello sono in inglese nel codice e in italiano in `fairconsent/languages/fairconsent-it_IT.po`. Dopo ogni modifica esegui `node tools/mo.mjs`: compila il file e segnala i testi senza traduzione.
+
+## Versione per WordPress.org
+`node tools/lite.mjs` crea in `dist-lite/` lo stesso plugin senza gli aggiornamenti da GitHub e con `readme.txt`. Non pubblica nulla. La versione va aggiornata anche in `tools/lite/readme.txt`.
+
 ## Test
 Serve Node.js. Il risultato è in `tests/result-8.txt`; aggiungi `--php=7.4 --wp=6.2` per le versioni minime (`result-7.txt`).
 

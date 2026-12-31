@@ -1,0 +1,609 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: FairConsent\n"
+"Language: it_IT\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+msgid "Overview"
+msgstr "Panoramica"
+
+msgid "Services"
+msgstr "Servizi"
+
+msgid "Documents"
+msgstr "Documenti"
+
+msgid "Consent log"
+msgstr "Registro consensi"
+
+msgid "Versions"
+msgstr "Versioni"
+
+msgid "To be created"
+msgstr "Da creare"
+
+msgid "Hidden, no consent to ask for"
+msgstr "Nascosto, nessun consenso da chiedere"
+
+msgid "Shown on the first visit"
+msgstr "Visibile alla prima visita"
+
+msgid "None detected"
+msgstr "Nessuno rilevato"
+
+msgid "None found"
+msgstr "Nessuno trovato"
+
+msgid "Cleared automatically with WP Rocket, LiteSpeed, W3 Total Cache, WP Super Cache and WP Fastest Cache. Clear hosting or CDN caches yourself."
+msgstr "Si svuota da sola con WP Rocket, LiteSpeed, W3 Total Cache, WP Super Cache e WP Fastest Cache. Quella di hosting o CDN va svuotata a mano."
+
+msgid "Create and publish"
+msgstr "Crea e pubblica"
+
+msgid "Setup is complete"
+msgstr "La configurazione è completa"
+
+msgid "To do."
+msgstr "Da completare."
+
+msgid "To review."
+msgstr "Da valutare."
+
+msgid "buttons"
+msgstr "pulsanti"
+
+msgid "background"
+msgstr "sfondo"
+
+msgid "text"
+msgstr "testo"
+
+msgid "Show the banner"
+msgstr "Mostra il banner"
+
+msgid "Only when needed"
+msgstr "Solo quando serve"
+
+msgid "Always, on the first visit"
+msgstr "Sempre, alla prima visita"
+
+msgid "Position"
+msgstr "Posizione"
+
+msgid "Box, bottom centre"
+msgstr "Riquadro in basso al centro"
+
+msgid "Full-width bar"
+msgstr "Barra a tutta larghezza"
+
+msgid "Box in the corner"
+msgstr "Riquadro nell'angolo"
+
+msgid "Centre of the screen"
+msgstr "Al centro dello schermo"
+
+msgid "Side"
+msgstr "Lato"
+
+msgid "Left"
+msgstr "Sinistra"
+
+msgid "Right"
+msgstr "Destra"
+
+msgid "Applies to the cookie tab shown after a choice, and to the box in the corner."
+msgstr "Vale per la linguetta con il biscotto, che compare dopo la scelta, e per il riquadro nell'angolo."
+
+msgid "Colours"
+msgstr "Colori"
+
+msgid "Same as the site"
+msgstr "Come il sito"
+
+msgid "Chosen by me"
+msgstr "Scelti da me"
+
+msgid "They are read when you visit the home page as an administrator."
+msgstr "Si leggono quando visiti la home da amministratore."
+
+msgid "Buttons"
+msgstr "Pulsanti"
+
+msgid "Background"
+msgstr "Sfondo"
+
+msgid "Text"
+msgstr "Testo"
+
+msgid "Button corners"
+msgstr "Angoli dei pulsanti"
+
+msgid "Same as the site buttons"
+msgstr "Come i pulsanti del sito"
+
+msgid "Rounding (px)"
+msgstr "Arrotondamento (px)"
+
+msgid "Statistics + Marketing"
+msgstr "Statistiche + Marketing"
+
+msgid "To review"
+msgstr "Da valutare"
+
+msgid "It is necessary"
+msgstr "È necessario"
+
+msgid "Block: External content"
+msgstr "Blocca: Contenuti esterni"
+
+msgid "Block: Statistics"
+msgstr "Blocca: Statistiche"
+
+msgid "Block: Marketing"
+msgstr "Blocca: Marketing"
+
+msgid "Services on the site"
+msgstr "Servizi presenti sul sito"
+
+msgid "Other recognised services"
+msgstr "Altri servizi riconosciuti"
+
+msgid "Reset detected services"
+msgstr "Azzera servizi rilevati"
+
+msgid "Name or company name"
+msgstr "Nome o ragione sociale"
+
+msgid "Address"
+msgstr "Indirizzo"
+
+msgid "DPO, if appointed"
+msgstr "DPO, se nominato"
+
+msgid "None"
+msgstr "Nessuna"
+
+msgid "The page must contain <code>[fairconsent_cookie_policy]</code>."
+msgstr "La pagina deve contenere <code>[fairconsent_cookie_policy]</code>."
+
+msgid "Row of links at the bottom of the page"
+msgstr "Riga di link in fondo alla pagina"
+
+msgid "Policies and preferences"
+msgstr "Policy e preferenze"
+
+msgid "Preferences only"
+msgstr "Solo le preferenze"
+
+msgid "No row"
+msgstr "Nessuna riga"
+
+msgid "With “Preferences only” or “No row” the site footer must already link to the policies. Add the preferences link with <code>[fairconsent_preferences text=\"Cookie preferences\"]</code> or with a normal link to <code>#fairconsent</code>."
+msgstr "Con «Solo le preferenze» o «Nessuna riga» i link alle policy devono essere già nel footer del sito; il link alle preferenze si aggiunge con <code>[fairconsent_preferences text=\"Preferenze cookie\"]</code> o con un link normale all'indirizzo <code>#fairconsent</code>."
+
+msgid "“I have read the privacy policy” checkbox"
+msgstr "Casella «Ho letto la privacy policy»"
+
+msgid "Add where missing"
+msgstr "Aggiungi dove manca"
+
+msgid "Only report it"
+msgstr "Segnala soltanto"
+
+msgid "Required to submit. Covers forms with an email, phone or message field, except comments, login and checkout. It confirms the policy was read and is not consent: newsletters and marketing need a separate checkbox."
+msgstr "Obbligatoria per inviare. Riguarda i moduli con email, telefono o messaggio, esclusi commenti, accesso e acquisto. È una presa visione, non un consenso: per newsletter e marketing serve una casella a parte."
+
+msgid "Not included."
+msgstr "Non inclusa."
+
+msgid "Automatic"
+msgstr "Automatico"
+
+msgid "Present"
+msgstr "Presente"
+
+msgid "Absent"
+msgstr "Assente"
+
+msgid "Hosting provider"
+msgstr "Fornitore di hosting"
+
+msgid "Keep requests for (months)"
+msgstr "Conserva le richieste per (mesi)"
+
+msgid "It must match what you actually do."
+msgstr "Deve corrispondere a ciò che fai davvero."
+
+msgid "Other processing"
+msgstr "Altri trattamenti"
+
+msgid "Free text, the same in every language."
+msgstr "Testo libero, uguale in tutte le lingue."
+
+msgid "Export log (CSV)"
+msgstr "Esporta registro (CSV)"
+
+msgid "Keep consents for (months)"
+msgstr "Conserva i consensi per (mesi)"
+
+msgid "Older ones are deleted automatically every day."
+msgstr "I più vecchi si eliminano da soli ogni giorno."
+
+msgid "Published"
+msgstr "Pubblicata"
+
+msgid "Save changes"
+msgstr "Salva modifiche"
+
+msgid "Scan the site"
+msgstr "Scansiona il sito"
+
+msgid "Opens the home page, the pages and the latest content by itself, looking for services, external domains and forms to describe in the policies. It does not submit forms. Keep this tab open until it finishes."
+msgstr "Apre da sola la home, le pagine e gli ultimi contenuti, e cerca servizi, domini esterni e moduli da descrivere nelle policy. Non invia moduli. Tieni aperta questa scheda fino alla fine."
+
+msgid "Nothing to report. Check here again when you add a new service to the site."
+msgstr "Non c'è nulla da segnalare. Ricontrolla qui quando aggiungi al sito un nuovo servizio."
+
+msgid "Accept, Reject, Customise and the X always share the same style, and the text stays readable with any colour, as the Italian data protection authority asks."
+msgstr "Accetta, Rifiuta, Personalizza e la X hanno sempre lo stesso stile, e il testo resta leggibile con qualunque colore: lo chiede il Garante."
+
+msgid "Colours read from the site"
+msgstr "Colori letti dal sito"
+
+msgid "Font"
+msgstr "Carattere"
+
+msgid "Preview, before saving"
+msgstr "Anteprima, prima di salvare"
+
+msgid "Desktop"
+msgstr "Computer"
+
+msgid "Phone"
+msgstr "Telefono"
+
+msgid "Services are detected when a page is visited. After installing, press “Scan the site” in the Overview to also find videos and maps loaded by page builders."
+msgstr "I servizi si rilevano da soli quando una pagina viene visitata. Dopo l'installazione premi «Scansiona il sito» nella Panoramica: così si trovano anche video e mappe caricati dai page builder."
+
+msgid "On this site"
+msgstr "Presenti sul sito"
+
+msgid "Tick “Marked by hand” for the ones you use that are not listed as detected, for example inside Tag Manager. A new service that needs consent shows the banner again to everyone."
+msgstr "Spunta «Segnato a mano» per quelli che usi ma non risultano, per esempio dentro Tag Manager. Un servizio nuovo che richiede il consenso fa ricomparire il banner a tutti."
+
+msgid "External domains"
+msgstr "Domini esterni"
+
+msgid "Services not in the list"
+msgstr "Servizi non in elenco"
+
+msgid "The cookie policy and the privacy policy are drafted from these details, the active plugins and the detected services. Review them before relying on them."
+msgstr "Cookie policy e privacy policy si compongono da sole con questi dati, i plugin attivi e i servizi rilevati."
+
+msgid "Data controller"
+msgstr "Titolare del trattamento"
+
+msgid "Forms on the site"
+msgstr "Moduli del sito"
+
+msgid "Activities described in the privacy policy"
+msgstr "Attività descritte nella privacy policy"
+
+msgid "Forms and the data they ask for are recognised with “Scan the site”, in the Overview, or when you visit their pages as an administrator. Only field labels are read, never what people type. Correct here what cannot be detected."
+msgstr "I moduli e i dati che chiedono si riconoscono con «Scansiona il sito», nella Panoramica, o quando visiti da amministratore le pagine che li contengono: si leggono le etichette dei campi, mai ciò che viene scritto. Correggi qui ciò che non si può rilevare."
+
+msgid "It is the record of visitors’ choices. It holds a random code, the date and the choice made, never the IP address."
+msgstr "È la prova delle scelte dei visitatori. Contiene un codice casuale, la data e la scelta fatta, mai l'indirizzo IP."
+
+msgid "Choices in the last 30 days"
+msgstr "Scelte degli ultimi 30 giorni"
+
+msgid "Accept all"
+msgstr "Accettano tutto"
+
+msgid "Reject or close"
+msgstr "Rifiutano o chiudono"
+
+msgid "Choose in part"
+msgstr "Scelgono in parte"
+
+msgid "Total in the log"
+msgstr "Totale nel registro"
+
+msgid "Retention"
+msgstr "Conservazione"
+
+msgid "Uninstall"
+msgstr "Disinstallazione"
+
+msgid "You would lose the record of consents: export the log first."
+msgstr "Perderesti la prova dei consensi: esporta prima il registro."
+
+msgid "Banner"
+msgstr "Banner"
+
+msgid "Services in use"
+msgstr "Servizi sul sito"
+
+msgid "Forms found"
+msgstr "Moduli sul sito"
+
+msgid "Consent revision"
+msgstr "Revisione del consenso"
+
+msgid "Rules last checked on"
+msgstr "Norme verificate il"
+
+msgid "Plugin version"
+msgstr "Versione del plugin"
+
+msgid "FairConsent sections"
+msgstr "Sezioni di FairConsent"
+
+msgid "%d to complete"
+msgstr "%d da completare"
+
+msgid "Open: %s"
+msgstr "Apri: %s"
+
+msgid "Open"
+msgstr "Apri"
+
+msgid "Open the page"
+msgstr "Apri la pagina"
+
+msgid "Use the site font"
+msgstr "Usa il carattere del sito"
+
+msgid "Banner preview on the home page"
+msgstr "Anteprima del banner sulla home"
+
+msgid "Service"
+msgstr "Servizio"
+
+msgid "Detected"
+msgstr "Rilevato"
+
+msgid "Marked by hand"
+msgstr "Segnato a mano"
+
+msgid "Category"
+msgstr "Categoria"
+
+msgid "Domain"
+msgstr "Dominio"
+
+msgid "Choice"
+msgstr "Scelta"
+
+msgid "Yes"
+msgstr "Sì"
+
+msgid "No"
+msgstr "No"
+
+msgid "Site owner"
+msgstr "Titolare del sito"
+
+msgid "%s marked by hand"
+msgstr "%s segnato a mano"
+
+msgid "Category of %s"
+msgstr "Categoria di %s"
+
+msgid "Choice for %s"
+msgstr "Scelta per %s"
+
+msgid "No unknown domain so far."
+msgstr "Nessun dominio sconosciuto finora."
+
+msgid "No service detected so far."
+msgstr "Nessun servizio rilevato finora."
+
+msgid "The site loads scripts, frames or style sheets from these domains, which FairConsent does not recognise. Until you choose, they run without consent. “It is necessary” is only for what the service requested by the visitor needs, such as payment."
+msgstr "Il sito carica script, riquadri o fogli di stile da questi domini, che FairConsent non riconosce. Finché non scegli, partono senza consenso. «È necessario» vale solo per ciò che serve al servizio chiesto dal visitatore, per esempio il pagamento."
+
+msgid "One per line: <code>part of the address | name | external, statistics or marketing | privacy link | cookies separated by commas</code>"
+msgstr "Uno per riga: <code>parte dell'indirizzo | nome | external, statistics o marketing | link privacy | cookie separati da virgola</code>"
+
+msgid "Pages"
+msgstr "Pagine"
+
+msgid "It updates itself if it contains <code>[fairconsent_privacy_policy]</code>. Choose the page in <a href=\"%s\">Settings &gt; Privacy</a>."
+msgstr "Si aggiorna da sola se contiene <code>[fairconsent_privacy_policy]</code>. La pagina si sceglie in <a href=\"%s\">Impostazioni &gt; Privacy</a>."
+
+msgid "Included."
+msgstr "Inclusa."
+
+msgid "Data found:"
+msgstr "Dati trovati:"
+
+msgid "Active plugins not recognised: <strong>%1$s</strong>. If they collect personal data, describe it in “Other processing”. The <a href=\"%2$s\">WordPress guide</a> gathers the texts suggested by some of them."
+msgstr "Plugin attivi non riconosciuti: <strong>%1$s</strong>. Se raccolgono dati personali, descrivili in «Altri trattamenti». La <a href=\"%2$s\">guida di WordPress</a> raccoglie i testi suggeriti da alcuni di loro."
+
+msgid "Also delete the log and the settings"
+msgstr "Elimina anche registro e impostazioni"
+
+msgid "Settings"
+msgstr "Impostazioni"
+
+msgid "Not allowed."
+msgstr "Non autorizzato."
+
+msgid "and %d more"
+msgstr "e altre %d"
+
+msgid "Complete the data controller details"
+msgstr "Completa i dati del titolare"
+
+msgid "They appear in the cookie policy and in the privacy policy."
+msgstr "Compaiono nella cookie policy e nella privacy policy."
+
+msgid "The cookie policy is missing"
+msgstr "Manca la cookie policy"
+
+msgid "Create it here, or choose an existing page in the Documents tab."
+msgstr "Creala qui, oppure scegli una pagina esistente nella scheda Documenti."
+
+msgid "The privacy policy is missing"
+msgstr "Manca la privacy policy"
+
+msgid "Create it here, or set it in Settings > Privacy."
+msgstr "Creala qui, oppure impostala in Impostazioni > Privacy."
+
+msgid "The privacy policy does not update itself"
+msgstr "La privacy policy non si aggiorna da sola"
+
+msgid "To make it automatic, replace the text of the page with [fairconsent_privacy_policy]."
+msgstr "Per renderla automatica inserisci [fairconsent_privacy_policy] nella pagina al posto del testo."
+
+msgid "Privacy checkbox added to forms"
+msgstr "Casella privacy aggiunta ai moduli"
+
+msgid "Forms without a privacy checkbox"
+msgstr "Manca la casella privacy nei moduli"
+
+msgid "Add it to the forms or choose “Add where missing” in the Documents tab."
+msgstr "Inseriscila nei moduli oppure scegli «Aggiungi dove manca» nella scheda Documenti."
+
+msgid "FairConsent can add it by itself, but it needs the privacy policy first."
+msgstr "FairConsent può aggiungerla da solo, ma prima serve la privacy policy."
+
+msgid "Google Fonts runs without consent"
+msgstr "Google Fonts parte senza consenso"
+
+msgid "Every visit sends the IP address to Google. Load the fonts from your own site: many themes and page builders have an option for it. Then press “Reset detected services”."
+msgstr "Ogni visita comunica l'indirizzo IP a Google. Carica i caratteri dal tuo sito: molti temi e page builder hanno un'opzione apposita. Poi premi «Azzera servizi rilevati»."
+
+msgid "AdSense needs another banner"
+msgstr "AdSense richiede un altro banner"
+
+msgid "Google requires a certified (TCF) banner on sites that show its ads, and this plugin is not certified."
+msgstr "Google vuole un banner certificato (TCF) sui siti che ospitano i suoi annunci, e questo plugin non lo è."
+
+msgid "The banner is hidden from visitors"
+msgstr "Il banner è nascosto ai visitatori"
+
+msgid "No service detected so far needs consent, so this is not an error. If the site is new, press “Scan the site”. To show it anyway choose “Always”."
+msgstr "Finora nessun servizio rilevato richiede il consenso: non è un errore. Se il sito è nuovo, premi «Scansiona il sito». Per mostrarlo comunque scegli «Sempre»."
+
+msgid "Tag Manager may contain other services"
+msgstr "Tag Manager può contenere altri servizi"
+
+msgid "They cannot be detected: mark them as present in the Services tab."
+msgstr "Non si possono rilevare da soli: segnali come presenti nella scheda Servizi."
+
+msgid "reCAPTCHA runs without consent"
+msgstr "reCAPTCHA parte senza consenso"
+
+msgid "Forms work for everyone this way, but the choice can be challenged because it sends data to Google. To be safest, switch to a honeypot or move it to “External content”."
+msgstr "Così i moduli funzionano per tutti, ma è una scelta contestabile perché invia dati a Google. Per la massima prudenza passa a un honeypot, oppure spostalo in «Contenuti esterni»."
+
+msgid "reCAPTCHA is blocked until consent"
+msgstr "reCAPTCHA è bloccato fino al consenso"
+
+msgid "People who reject may be unable to submit forms."
+msgstr "Chi rifiuta potrebbe non riuscire a inviare i moduli."
+
+msgid "It is set as necessary: make sure you can justify it."
+msgstr "È impostato come necessario: assicurati di poterlo giustificare."
+
+msgid "%s runs without consent"
+msgstr "%s parte senza consenso"
+
+msgid "Missing in the forms on: %s. FairConsent adds it by itself, but the tick does not appear in the messages you receive: to have it there too, put the checkbox in the form."
+msgstr "Mancava nei moduli di: %s. FairConsent la aggiunge da solo, ma la spunta non compare nei messaggi che ricevi: per averla anche lì inserisci la casella nel modulo."
+
+msgid "Pages: %s."
+msgstr "Pagine: %s."
+
+msgid "The site loads content from: %s. Until you choose, it runs without consent."
+msgstr "Il sito carica contenuti da: %s. Finché non scegli, partono senza consenso."
+
+msgid "There are unsaved changes."
+msgstr "Ci sono modifiche non salvate."
+
+msgid "Pages read: %1$d of %2$d."
+msgstr "Pagine lette: %1$d di %2$d."
+
+msgid "Scan started: %d pages."
+msgstr "Scansione avviata: %d pagine."
+
+msgid "Scan complete: %1$d pages read out of %2$d."
+msgstr "Scansione completata: %1$d pagine lette su %2$d."
+
+msgid "Pages not read, to be visited by hand: %s."
+msgstr "Pagine non lette, da visitare a mano: %s."
+
+msgid "Save the changes to see the results."
+msgstr "Salva le modifiche per vedere i risultati."
+
+msgid "Contact forms"
+msgstr "Moduli di contatto"
+
+msgid "Comments"
+msgstr "Commenti"
+
+msgid "User accounts"
+msgstr "Account utente"
+
+msgid "Purchases and payments"
+msgstr "Acquisti e pagamenti"
+
+msgid "Bookings"
+msgstr "Prenotazioni"
+
+msgid "Newsletter"
+msgstr "Newsletter"
+
+msgid "Chat and messages"
+msgstr "Chat e messaggi"
+
+msgid "Security and antispam"
+msgstr "Sicurezza e antispam"
+
+msgid "consent_id"
+msgstr "id_consenso"
+
+msgid "date_utc"
+msgstr "data_utc"
+
+msgid "action"
+msgstr "azione"
+
+msgid "categories"
+msgstr "categorie"
+
+msgid "revision"
+msgstr "revisione"
+
+msgid "language"
+msgstr "lingua"
+
+msgid "plugin_version"
+msgstr "versione_plugin"
+
+msgid "choice_date_utc"
+msgstr "data_scelta_utc"
+
+msgid "revision_services"
+msgstr "servizi_della_revisione"
+
+msgid "Details not available: GitHub is not responding."
+msgstr "Dettagli non disponibili: GitHub non risponde."
+
+msgid "Cookie banner, services blocked until consent, consent log, and cookie and privacy policy drafts that stay up to date."
+msgstr "Banner cookie, blocco dei servizi fino al consenso, registro dei consensi e bozze aggiornate di cookie policy e privacy policy."
+
+msgid "%d thing to complete"
+msgid_plural "%d things to complete"
+msgstr[0] "%d cosa da completare"
+msgstr[1] "%d cose da completare"
+
+msgid "%d domain to review"
+msgid_plural "%d domains to review"
+msgstr[0] "%d dominio da valutare"
+msgstr[1] "%d domini da valutare"

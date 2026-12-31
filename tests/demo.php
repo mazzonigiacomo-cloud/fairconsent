@@ -5,7 +5,7 @@ update_option( 'fairconsent_settings', array( 'hosts' => array( 'stile.example' 
 update_option( 'wp_page_for_privacy_policy', wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Privacy' ) ) );
 file_put_contents( WPMU_PLUGIN_DIR . '/demo.php', <<<'PHP'
 <?php
-add_filter( 'locale', function ( $l ) { return is_admin() || isset( $_GET['en'] ) ? $l : 'it_IT'; } );
+add_filter( 'locale', function ( $l ) { return isset( $_GET['en'] ) ? $l : 'it_IT'; } );
 add_action( 'wp_head', function () { echo '<script async src="https://www.googletagmanager.com/gtag/js?id=G-DEMO"></script><link id="stile" rel="stylesheet" href="https://stile.example/a.css">'; } );
 add_action( 'wp_head', function () { echo '<style>body{background:#fff8ec!important;color:#3b2a1a!important;font-family:Georgia,serif!important}.demo-btn{border-radius:18px 0;padding:10px 20px;color:#fff}.wp-block-search__button,.demo-btn{background:oklch(0.5 0.13 150)!important}</style>'; } );
 add_action( 'wp_footer', function () { echo '<p style="text-align:center"><a class="demo-btn btn" href="#">Prenota</a> <a class="demo-btn btn" href="#">Menu</a></p>'; } );
