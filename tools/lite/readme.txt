@@ -67,6 +67,17 @@ The blocker has to run before any other script in the page. If it waited in the 
 
 It stays in the database, because it is your record of consents. Tick "Also delete the log and the settings" first if you want it removed.
 
+== Screenshots ==
+
+1. The banner: Accept, Reject and Customise look the same.
+2. The preferences, with the services used by the site.
+3. A blocked video, with a button to allow it, and the cookie tab to change your mind.
+4. The cookie policy draft.
+5. Overview: the site scan and what is left to review.
+6. Banner settings, with a live preview.
+7. Detected services and external domains.
+8. The consent log.
+
 == Changelog ==
 
 = 2.4.0 =

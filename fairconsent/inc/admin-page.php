@@ -337,6 +337,20 @@ function fairconsent_tab_log(): void {
 	<?php
 }
 
+/** Il changelog in HTML: un titolo per versione e un elenco delle novità. Il titolo generale si salta. */
+function fairconsent_changelog_html( string $markdown ): string {
+	$html = '';
+	foreach ( array_slice( preg_split( '/^## /m', $markdown ), 1 ) as $release ) {
+		$lines = array_filter( array_map( 'trim', explode( "\n", $release ) ) );
+		$html .= '<h3>' . esc_html( array_shift( $lines ) ) . '</h3><ul>';
+		foreach ( $lines as $line ) {
+			$html .= '<li>' . esc_html( ltrim( $line, '- ' ) ) . '</li>';
+		}
+		$html .= '</ul>';
+	}
+	return $html;
+}
+
 function fairconsent_tab_versions(): void {
 	$file = 'it' === fairconsent_lang() ? 'CHANGELOG.md' : 'changelog-en.txt';
 	echo '<section data-tab="versioni"><h2>' . esc_html__( 'Versions', 'fairconsent' ) . '</h2>' . wp_kses_post( fairconsent_changelog_html( file_get_contents( dirname( FAIRCONSENT_FILE ) . "/$file" ) ) ) . '</section>';

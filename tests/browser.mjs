@@ -3,7 +3,9 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { chromium } from 'playwright-core';
 
-const PORT = 9402;
+// Cartella del plugin da provare: per la Lite, dist-lite/fairconsent.
+const PLUGIN = process.argv[2] || 'fairconsent';
+const PORT = PLUGIN === 'fairconsent' ? 9402 : 9406;
 const URL_HOME = `http://127.0.0.1:${PORT}/?p=1`;
 const SERVICES = ['googletagmanager.com', 'youtube.com', 'player.vimeo.com', 'google.com/maps', 'static.hotjar.com', 'stile.example/a.css', 'stile.example:8443', 'stile.example/testo.css'];
 let fails = 0;
@@ -12,7 +14,7 @@ const check = (name, ok, detail = '') => {
 	console.log(`${ok ? 'ok   ' : 'FAIL '}${name}${ok ? '' : ' ' + JSON.stringify(detail)}`);
 };
 
-const args = ['-y', '@wp-playground/cli@3.1.73', 'server', `--port=${PORT}`, '--mount-dir', './fairconsent', '/wordpress/wp-content/plugins/fairconsent', '--mount-dir', './tests', '/tests', '--blueprint=tests/demo.json'];
+const args = ['-y', '@wp-playground/cli@3.1.73', 'server', `--port=${PORT}`, '--mount-dir', `./${PLUGIN}`, '/wordpress/wp-content/plugins/fairconsent', '--mount-dir', './tests', '/tests', '--blueprint=tests/demo.json'];
 const win = process.platform === 'win32';
 const server = spawn(`npx ${args.join(' ')}`, { shell: true, stdio: 'ignore', detached: !win });
 const stop = () => {

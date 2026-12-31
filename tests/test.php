@@ -123,24 +123,25 @@ check( 'registro della 2.1 aggiornato senza perdite', $rows === $wpdb->get_var( 
 check( 'registro con data della scelta', in_array( 'chosen_at', $wpdb->get_col( 'SHOW COLUMNS FROM ' . fairconsent_table() ), true ) );
 check( 'nessuna colonna IP', ! preg_grep( '/ip$|agent/', $wpdb->get_col( 'SHOW COLUMNS FROM ' . fairconsent_table() ) ) );
 
-$release = array( 'version' => '1.2.0', 'tested' => '6.9', 'requires' => '6.2', 'requires_php' => '7.4', 'package' => 'https://evil.example/x.zip' );
-check( 'pacchetto solo dal repository', FAIRCONSENT_REPO . '/releases/download/v1.2.0/fairconsent.zip' === fairconsent_parse_release( $release )['package'] );
-check( 'release malformate ignorate', null === fairconsent_parse_release( null ) && null === fairconsent_parse_release( array( 'version' => '../x' ) + $release ) );
+if ( function_exists( 'fairconsent_parse_release' ) ) { // La Lite si aggiorna da WordPress.org.
+	$release = array( 'version' => '1.2.0', 'tested' => '6.9', 'requires' => '6.2', 'requires_php' => '7.4', 'package' => 'https://evil.example/x.zip' );
+	check( 'pacchetto solo dal repository', FAIRCONSENT_REPO . '/releases/download/v1.2.0/fairconsent.zip' === fairconsent_parse_release( $release )['package'] );
+	check( 'release malformate ignorate', null === fairconsent_parse_release( null ) && null === fairconsent_parse_release( array( 'version' => '../x' ) + $release ) );
 
-// Percorso completo di WordPress, con le risposte di rete simulate.
-add_filter( 'pre_http_request', function ( $pre, $args, $url ) use ( $release ) {
-	$body = false !== strpos( $url, 'update.json' ) ? array( 'version' => '9.0.0' ) + $release : array( 'plugins' => array(), 'no_update' => array(), 'translations' => array() );
-	return array( 'headers' => array(), 'body' => wp_json_encode( $body ), 'response' => array( 'code' => 200, 'message' => 'OK' ), 'cookies' => array(), 'filename' => null );
-}, 10, 3 );
-delete_site_transient( 'update_plugins' );
-wp_update_plugins();
-$offer = get_site_transient( 'update_plugins' )->response['fairconsent/fairconsent.php'] ?? null;
-check( 'WordPress propone l\'aggiornamento', $offer && '9.0.0' === $offer->new_version );
-check( 'icona negli aggiornamenti', $offer && is_file( str_replace( plugins_url(), WP_PLUGIN_DIR, $offer->icons['svg'] ) ) );
-require_once ABSPATH . 'wp-admin/includes/plugin-install.php';
-$info = plugins_api( 'plugin_information', array( 'slug' => 'fairconsent' ) );
-check( 'dettagli della versione', ! is_wp_error( $info ) && '9.0.0' === $info->version );
-
+	// Percorso completo di WordPress, con le risposte di rete simulate.
+	add_filter( 'pre_http_request', function ( $pre, $args, $url ) use ( $release ) {
+		$body = false !== strpos( $url, 'update.json' ) ? array( 'version' => '9.0.0' ) + $release : array( 'plugins' => array(), 'no_update' => array(), 'translations' => array() );
+		return array( 'headers' => array(), 'body' => wp_json_encode( $body ), 'response' => array( 'code' => 200, 'message' => 'OK' ), 'cookies' => array(), 'filename' => null );
+	}, 10, 3 );
+	delete_site_transient( 'update_plugins' );
+	wp_update_plugins();
+	$offer = get_site_transient( 'update_plugins' )->response['fairconsent/fairconsent.php'] ?? null;
+	check( 'WordPress propone l\'aggiornamento', $offer && '9.0.0' === $offer->new_version );
+	check( 'icona negli aggiornamenti', $offer && is_file( str_replace( plugins_url(), WP_PLUGIN_DIR, $offer->icons['svg'] ) ) );
+	require_once ABSPATH . 'wp-admin/includes/plugin-install.php';
+	$info = plugins_api( 'plugin_information', array( 'slug' => 'fairconsent' ) );
+	check( 'dettagli della versione', ! is_wp_error( $info ) && '9.0.0' === $info->version );
+}
 check( 'changelog in HTML', '<h3>1.0.0 - x</h3><ul><li>Uno &lt;b&gt;</li><li>Due</li></ul>' === fairconsent_changelog_html( "# Storico\r\n\r\n## 1.0.0 - x\r\n- Uno <b>\r\n- Due\r\n" ) );
 
 $clean = fairconsent_sanitize( array( 'accent' => 'red;}', 'retention' => '1', 'categories' => array( 'ga4' => 'marketing', 'youtube' => 'external', 'x' => 'marketing' ) ) );

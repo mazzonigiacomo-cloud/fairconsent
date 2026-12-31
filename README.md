@@ -26,6 +26,13 @@ I testi del pannello sono in inglese nel codice e in italiano in `fairconsent/la
 ## Versione per WordPress.org
 `node tools/lite.mjs` crea in `dist-lite/` lo stesso plugin senza gli aggiornamenti da GitHub e con `readme.txt`. Non pubblica nulla. La versione va aggiornata anche in `tools/lite/readme.txt`.
 
+Prima dell'invio:
+1. Prova la Lite come la versione completa: `node tests/browser.mjs dist-lite/fairconsent` e i test PHP montando `./dist-lite/fairconsent`.
+2. `node tools/lite/shots.mjs` rifà icona, copertina e schermate in `tools/lite/assets/`. Non vanno nello zip: dopo l'approvazione si caricano nella cartella `assets` dell'archivio SVN.
+3. Esegui Plugin Check sullo zip.
+
+L'invio si fa a mano da https://wordpress.org/plugins/developers/add/, con la verifica in due passaggi attiva. In `Contributors` va il nome utente WordPress.org di chi invia.
+
 ## Test
 Serve Node.js. Il risultato è in `tests/result-8.txt`; aggiungi `--php=7.4 --wp=6.2` per le versioni minime (`result-7.txt`).
 
