@@ -28,6 +28,18 @@ check( 'script locale intatto', false !== strpos( $out, '<script src="/local.js"
 check( 'JSON-LD intatto', false !== strpos( $out, '<script type="application/ld+json">{"embedUrl"' ) );
 check( 'guard primo in head', 1 === preg_match( '/<head><script [^>]*>window\.fairconsent=/', $out ) );
 check( 'guard inserito una volta', 1 === substr_count( $out, 'window.fairconsent={' ) );
+$js = "<script>w.write('<html><head></head>')</script>";
+foreach ( array(
+	'senza head'             => array( '<!doctype html><html lang="it">', "<title>x</title>$js<p>y</p>" ),
+	'senza head e html'      => array( "\n\t<!DOCTYPE html>", "<meta charset=utf-8>$js" ),
+	'solo body'              => array( '<title>x</title>', "<body class=a>$js" ),
+	'head nel commento'      => array( '<!doctype html><!-- <head> --><html>', '<title>x</title>' ),
+	'html per vecchi IE'     => array( '<!doctype html><!--[if IE]><html class=ie><![endif]--><!--[if !IE]><!--><html>', '<!--<![endif]--><title>x</title>' ),
+	'header non è head'      => array( '<!doctype html><html>', '<header>x</header>' ),
+) as $name => $p ) {
+	check( "pagina $name: script al posto giusto", 1 === preg_match( '~\A' . preg_quote( $p[0], '~' ) . '<script [^>]*>window\.fairconsent=.*' . preg_quote( $p[1], '~' ) . '\z~s', fairconsent_filter_html( $p[0] . $p[1] ) ) );
+}
+check( 'frammento intatto', '<p>x</p><script>1</script>' === fairconsent_filter_html( '<p>x</p><script>1</script>' ) );
 $found = get_option( 'fairconsent_detected' );
 sort( $found );
 check( 'servizi rilevati', array( 'ga4', 'meta_pixel', 'youtube' ) === $found );
@@ -404,6 +416,17 @@ update_option( 'fairconsent_site_colors', array( 'accent' => '#aa0000', 'bg' => 
 check( 'dati della 2.0 senza angoli', '6px' === fairconsent_style( $auto )['corners'] );
 
 wp_set_current_user( 1 );
+$_SERVER['REQUEST_URI'] = '/senza-testa/?x=1';
+fairconsent_filter_html( '<p>x</p>' );
+check( 'banner non inserito: segnalato con la pagina', false !== strpos( $titles(), 'todo: Pagine senza banner' ) && false !== strpos( $titles(), '/senza-testa/.' ) );
+$_SERVER['HTTP_SEC_FETCH_DEST'] = 'empty';
+$_SERVER['REQUEST_URI']         = '/frammento/';
+fairconsent_filter_html( '<p>x</p>' );
+check( 'frammento chiesto da JavaScript: non segnalato', false === strpos( $titles(), '/frammento/' ) );
+unset( $_SERVER['HTTP_SEC_FETCH_DEST'] );
+$_SERVER['REQUEST_URI'] = '/senza-testa/';
+fairconsent_filter_html( '<html><p>x</p>' );
+check( 'banner inserito: avviso sparito', false === strpos( $titles(), 'Pagine senza banner' ) );
 update_option( 'fairconsent_settings', fairconsent_sanitize( array( 'owner_name' => '<b>"X' ) ) );
 update_option( 'fairconsent_hosts', array( 'js.y.it' ) );
 ob_start();

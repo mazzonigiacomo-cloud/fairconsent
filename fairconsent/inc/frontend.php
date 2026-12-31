@@ -93,14 +93,32 @@ function fairconsent_filter_html( string $html ): string {
 	fairconsent_remember_detected( array_unique( array_filter( $found ) ) );
 	fairconsent_remember_hosts( array_map( 'fairconsent_external_host', $hosts ) );
 
-	return preg_replace_callback(
-		'/<head\b[^>]*>/i',
-		function ( $m ) {
-			return $m[0] . fairconsent_head_scripts();
-		},
-		$html,
-		1
-	) ?? $html;
+	return fairconsent_insert_scripts( $html );
+}
+
+/** Dopo <head>. In HTML quel tag è facoltativo: se manca, nel primo punto che il browser considera testa della pagina. */
+function fairconsent_insert_scripts( string $html ): string {
+	// Dal primo script in poi «<head>» può essere solo un testo dentro JavaScript.
+	$end = preg_match( '~<(?:script|body)\b~i', $html, $m, PREG_OFFSET_CAPTURE ) ? $m[0][1] : strlen( $html );
+	$at  = $m && 0 === stripos( $m[0][0], '<body' ) ? $end : null;
+	foreach ( array( 'head', 'html', '!doctype' ) as $name ) {
+		if ( preg_match( "~<!--.*?-->(*SKIP)(*F)|<$name\b[^>]*>~is", substr( $html, 0, $end ), $m, PREG_OFFSET_CAPTURE ) ) {
+			$at = $m[0][1] + strlen( $m[0][0] );
+			break;
+		}
+	}
+	// Un frammento chiesto da JavaScript non è una pagina: lì il banner non serve.
+	if ( current_user_can( 'manage_options' ) && in_array( $_SERVER['HTTP_SEC_FETCH_DEST'] ?? 'document', array( 'document', 'iframe' ), true ) ) {
+		fairconsent_remember_page( 'fairconsent_headless', fairconsent_current_path(), null === $at && false !== strpos( $html, '<' ) ? 1 : 0 );
+	}
+	return null === $at ? $html : substr_replace( $html, fairconsent_head_scripts(), $at, 0 );
+}
+
+function fairconsent_current_path(): string {
+	if ( ! get_option( 'permalink_structure' ) && is_singular() ) {
+		return '/?p=' . get_queried_object_id(); // Senza permalink ogni pagina ha lo stesso percorso.
+	}
+	return (string) strtok( esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ) ), '?' );
 }
 
 /**
@@ -226,10 +244,7 @@ function fairconsent_head_scripts(): string {
 	$scripts = array( 'banner' );
 	if ( $admin ) {
 		$config['nonce']   = wp_create_nonce( 'fairconsent_seen' );
-		$path              = (string) strtok( esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ) ), '?' );
-		if ( ! get_option( 'permalink_structure' ) && is_singular() ) {
-			$path = '/?p=' . get_queried_object_id(); // Senza permalink ogni pagina ha lo stesso percorso.
-		}
+		$path              = fairconsent_current_path();
 		$config['path']    = $path;
 		$config['forms']   = (int) ( get_option( 'fairconsent_forms', array() )[ $path ] ?? 0 );
 		$config['fields']  = get_option( 'fairconsent_fields', array() )[ $path ]['items'] ?? array();

@@ -146,6 +146,7 @@ function fairconsent_reset_detected(): void {
 	delete_option( 'fairconsent_hosts' );
 	delete_option( 'fairconsent_forms' );
 	delete_option( 'fairconsent_fields' );
+	delete_option( 'fairconsent_headless' );
 	wp_safe_redirect( admin_url( 'options-general.php?page=fairconsent' ) );
 	exit;
 }
@@ -173,6 +174,10 @@ function fairconsent_warnings(): array {
 		$out[] = array( 'todo', __( 'The privacy policy is missing', 'fairconsent' ), __( 'Create it here, or set it in Settings > Privacy.', 'fairconsent' ), 'documenti', 'fairconsent_create_privacy' );
 	} elseif ( ! has_shortcode( (string) get_post_field( 'post_content', (int) get_option( 'wp_page_for_privacy_policy' ) ), 'fairconsent_privacy_policy' ) ) {
 		$out[] = array( 'note', __( 'The privacy policy does not update itself', 'fairconsent' ), __( 'To make it automatic, replace the text of the page with [fairconsent_privacy_policy].', 'fairconsent' ), 'documenti', '' );
+	}
+	$headless = array_keys( (array) get_option( 'fairconsent_headless', array() ) );
+	if ( $headless ) {
+		$out[] = array( 'todo', __( 'Pages without the banner', 'fairconsent' ), sprintf( /* translators: %s: list of pages */ __( 'The banner could not be added to: %s. Services stay blocked there and nobody can consent. The theme must write at least the doctype, html or body tag.', 'fairconsent' ), fairconsent_page_list( $headless ) ), 'servizi', '' );
 	}
 	$forms = array_keys( (array) get_option( 'fairconsent_forms', array() ) );
 	if ( $forms ) {

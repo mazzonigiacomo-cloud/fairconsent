@@ -607,3 +607,9 @@ msgid "%d domain to review"
 msgid_plural "%d domains to review"
 msgstr[0] "%d dominio da valutare"
 msgstr[1] "%d domini da valutare"
+
+msgid "Pages without the banner"
+msgstr "Pagine senza banner"
+
+msgid "The banner could not be added to: %s. Services stay blocked there and nobody can consent. The theme must write at least the doctype, html or body tag."
+msgstr "Non è stato possibile inserire il banner in: %s. Lì i servizi restano bloccati e nessuno può dare il consenso. Il tema deve scrivere almeno il doctype, il tag html o il tag body."
