@@ -51,6 +51,10 @@ check( 'servizio tolto: stessa revisione', fairconsent_sync_revision() === $seco
 update_option( 'fairconsent_detected', array( 'ga4', 'youtube' ) );
 check( 'servizio tornato: stessa revisione', fairconsent_sync_revision() === $second );
 
+$all = fairconsent_services();
+check( 'riquadro creato dall\'SDK di Facebook riconosciuto', 'meta_embed' === fairconsent_match_service( 'https://www.facebook.com/v18.0/plugins/page.php?app_id=&channel=x', $all ) );
+check( 'pixel di Facebook resta marketing', 'meta_pixel' === fairconsent_match_service( 'https://www.facebook.com/tr?id=1&ev=PageView', $all ) );
+
 $recaptcha = '<html><head></head><body><script src="https://www.google.com/recaptcha/api.js"></script></body></html>';
 check( 'reCAPTCHA libero di default', false !== strpos( fairconsent_filter_html( $recaptcha ), '<script src="https://www.google.com/recaptcha/api.js">' ) );
 check( 'reCAPTCHA in policy, banner non riproposto', false !== strpos( fairconsent_policy(), 'reCAPTCHA' ) && fairconsent_sync_revision() === $second );

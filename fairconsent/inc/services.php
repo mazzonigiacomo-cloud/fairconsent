@@ -24,7 +24,7 @@ function fairconsent_catalogue(): array {
 		'adsense'     => array( 'Google AdSense', 'Google', 'marketing', array( 'googlesyndication.com' ), array(), array( '__gads' => 390, '__gpi' => 390 ), $google ),
 		'ga4'         => array( 'Google Analytics', 'Google', 'statistics', array( 'googletagmanager.com/gtag/js', 'google-analytics.com' ), array( 'google-analytics.com/analytics.js' ), $ga, $google ),
 		'meta_pixel'  => array( 'Meta Pixel', 'Meta', 'marketing', array( 'fbevents.js', 'facebook.com/tr' ), array( 'fbevents.js' ), array( '_fbp' => 90, '_fbc' => 90 ), $meta ),
-		'meta_embed'  => array( 'Facebook / Instagram', 'Meta', 'external', array( 'connect.facebook.net', 'facebook.com/plugins', 'instagram.com/embed', 'instagram.com/p/', 'instagram.com/reel/' ), array(), array(), $meta ),
+		'meta_embed'  => array( 'Facebook / Instagram', 'Meta', 'external', array( 'connect.facebook.net', 'facebook.com/plugins', '//www.facebook.com/v', 'instagram.com/embed', 'instagram.com/p/', 'instagram.com/reel/' ), array(), array(), $meta ),
 		'youtube'     => array( 'YouTube', 'Google', 'external', array( 'youtube.com/embed', 'youtube-nocookie.com', 'youtube.com/iframe_api', 'youtube.com/player_api' ), array( 'youtube_url&quot;:&quot;http' ), array( 'VISITOR_INFO1_LIVE' => 180, 'YSC' => 0 ), $google ),
 		'vimeo'       => array( 'Vimeo', 'Vimeo', 'external', array( 'player.vimeo.com' ), array( 'vimeo_url&quot;:&quot;http' ), array( 'vuid' => 400 ), 'https://vimeo.com/privacy' ),
 		'maps'        => array( 'Google Maps', 'Google', 'external', array( 'google.com/maps', 'maps.google.', 'maps.googleapis.com' ), array(), array( 'NID' => 180 ), $google ),
