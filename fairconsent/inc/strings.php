@@ -41,7 +41,7 @@ function fairconsent_strings( string $lang ): array {
 				'necessary'  => array( 'Necessari', 'Servono al funzionamento e alla sicurezza del sito e a ricordare le tue scelte. Non richiedono consenso.' ),
 				'external'   => array( 'Contenuti esterni', 'Video, mappe e social forniti da terze parti, che possono usare i dati anche per profilazione.' ),
 				'statistics' => array( 'Statistiche', 'Misurano come viene usato il sito.' ),
-				'marketing'  => array( 'Marketing', 'Misurano la pubblicità e mostrano annunci personalizzati, anche su altri siti.' ),
+				'marketing'  => array( 'Marketing', 'Misurano la pubblicità e mostrano annunci personalizzati, anche su altri siti. Possono usare anche l’indirizzo IP.' ),
 			),
 		),
 		'en' => array(
@@ -78,7 +78,7 @@ function fairconsent_strings( string $lang ): array {
 				'necessary'  => array( 'Necessary', 'Needed for the site to work, to keep it secure and to remember your choices. They do not require consent.' ),
 				'external'   => array( 'External content', 'Videos, maps and social media from third parties, which may also use the data for profiling.' ),
 				'statistics' => array( 'Statistics', 'Measure how the site is used.' ),
-				'marketing'  => array( 'Marketing', 'Measure advertising and show personalised ads, including on other sites.' ),
+				'marketing'  => array( 'Marketing', 'Measure advertising and show personalised ads, including on other sites. They may also use the IP address.' ),
 			),
 		),
 	);

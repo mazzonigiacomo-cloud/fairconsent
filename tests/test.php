@@ -44,6 +44,11 @@ $found = get_option( 'fairconsent_detected' );
 sort( $found );
 check( 'servizi rilevati', array( 'ga4', 'meta_pixel', 'youtube' ) === $found );
 
+check( 'policy con Google: link alla sua pagina sui dati', 1 === substr_count( fairconsent_policy(), 'href="https://business.safety.google/privacy/"' ) );
+update_option( 'fairconsent_detected', array( 'meta_pixel' ) );
+check( 'policy senza Google: nessun link', false === strpos( fairconsent_policy(), 'business.safety.google' ) );
+update_option( 'fairconsent_detected', $found );
+
 $second = fairconsent_sync_revision();
 check( 'servizi nuovi: nuova revisione', $second === $first + 1 && fairconsent_sync_revision() === $second );
 update_option( 'fairconsent_detected', array( 'ga4' ) );
@@ -226,6 +231,15 @@ if ( function_exists( 'fairconsent_parse_release' ) ) { // La Lite si aggiorna d
 	wp_update_plugins();
 	$offer = get_site_transient( 'update_plugins' )->response['fairconsent/fairconsent.php'] ?? null;
 	check( 'WordPress propone l\'aggiornamento', $offer && '9.0.0' === $offer->new_version );
+	check( 'avviso nel pannello: chi non può aggiornare non ha il pulsante', false !== strpos( fairconsent_update_notice(), '9.0.0' ) && false === strpos( fairconsent_update_notice(), 'href' ) );
+	wp_set_current_user( 1 );
+	check( 'avviso nel pannello: pulsante per l\'amministratore', 1 === preg_match( '~<a class="button[^>]+href="[^"]+action=upgrade-plugin[^"]+_wpnonce=~', wp_kses( fairconsent_update_notice(), FAIRCONSENT_PANEL_HTML ) ) );
+	wp_set_current_user( 0 );
+	$offer->new_version = FAIRCONSENT_VERSION;
+	set_site_transient( 'update_plugins', (object) array( 'response' => array( 'fairconsent/fairconsent.php' => $offer ) ) );
+	check( 'già aggiornato: nessun avviso', '' === fairconsent_update_notice() );
+	delete_site_transient( 'update_plugins' );
+	check( 'nessun controllo fatto: nessun avviso', '' === fairconsent_update_notice() );
 	check( 'icona negli aggiornamenti', $offer && is_file( str_replace( plugins_url(), WP_PLUGIN_DIR, $offer->icons['svg'] ) ) );
 	require_once ABSPATH . 'wp-admin/includes/plugin-install.php';
 	$info = plugins_api( 'plugin_information', array( 'slug' => 'fairconsent' ) );

@@ -1,5 +1,12 @@
 # Storico delle versioni
 
+## 2.8.0 - 2027-01-01
+- In Servizi, «Altri servizi riconosciuti» ha una casella di ricerca: filtra per nome o fornitore mentre scrivi.
+- Nella Panoramica, accanto alla versione del plugin, un avviso colorato segnala se ce n'è una più nuova, con il pulsante per aggiornare.
+- Durante la scansione il pulsante mostra una rotellina e a che pagina è arrivata.
+- Se il sito usa Google Ads, AdSense, Tag Manager o Analytics, la cookie policy spiega che Google può usare l'indirizzo IP per gli annunci e rimanda alla sua pagina sul trattamento dei dati, come chiede Google.
+- Nelle preferenze, la descrizione di «Marketing» cita anche l'indirizzo IP. Il banner non ricompare a chi ha già scelto.
+
 ## 2.7.0 - 2026-12-31
 - Siti con Google AdSense: in Servizi, «Consenso per gli annunci», si può far chiedere il consenso al messaggio di Google, che è certificato TCF. I visitatori vedono un solo avviso e gli annunci partono solo se accettano lì. L'opzione è spenta finché non la scegli.
 - Con quell'opzione gli altri servizi restano bloccati finché il visitatore non li attiva dalle preferenze, dove può anche rivedere o revocare la scelta sugli annunci. Se il messaggio non arriva torna il banner di FairConsent e gli annunci restano fermi.

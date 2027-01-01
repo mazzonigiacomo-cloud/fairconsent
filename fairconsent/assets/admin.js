@@ -90,6 +90,22 @@
 	window.addEventListener( 'hashchange', open );
 	window.addEventListener( 'resize', fit );
 
+	/* Ricerca tra i servizi: l'elenco è già nella pagina, quindi si filtra senza chiamare il server. */
+	var search = d.getElementById( 'fc-search' );
+	function plain( text ) { return text.normalize( 'NFD' ).replace( /[\u0300-\u036f]/g, '' ).toLowerCase().trim(); }
+	search.addEventListener( 'input', function ( e ) {
+		e.stopPropagation(); // Cercare non è una modifica da salvare.
+		var found = 0;
+		search.closest( 'details' ).querySelectorAll( 'tbody tr' ).forEach( function ( row ) {
+			row.hidden = ! plain( row.cells[ 0 ].textContent ).includes( plain( search.value ) );
+			if ( ! row.hidden ) found++;
+		} );
+		var status = search.nextElementSibling;
+		status.textContent = found ? '' : status.dataset.none;
+	} );
+	/* Invio salverebbe le impostazioni. */
+	search.addEventListener( 'keydown', function ( e ) { if ( e.key === 'Enter' ) e.preventDefault(); } );
+
 	/* Scansione: apre le pagine nascoste e raccoglie ciò che banner.js vi trova. */
 	var scan = d.querySelector( '.fc-scan' );
 	var report = scan.querySelector( '[role=status]' );
@@ -130,12 +146,16 @@
 	start.disabled = false;
 	start.addEventListener( 'click', async function () {
 		var urls = JSON.parse( scan.dataset.urls ), next = 0, done = 0, failed = [];
-		this.disabled = true;
+		var label = start.textContent;
+		start.disabled = true;
+		start.classList.add( 'fc-busy' );
+		start.textContent = put( T.scanning, 0, urls.length );
 		async function worker() {
 			while ( next < urls.length ) {
 				var url = urls[ next++ ];
 				if ( ! await read( url ) ) failed.push( url.replace( /^https?:\/\/[^/]+/, '' ) );
 				report.textContent = put( T.progress, ++done, urls.length );
+				start.textContent = put( T.scanning, done, urls.length );
 			}
 		}
 		report.textContent = put( T.started, urls.length );
@@ -143,6 +163,9 @@
 		var text = put( T.done, urls.length - failed.length, urls.length ) + ( failed.length ? ' ' + put( T.failed, failed.join( ', ' ) ) : '' );
 		if ( dirty ) {
 			report.textContent = text + ' ' + T.save;
+			start.textContent = label;
+			start.classList.remove( 'fc-busy' );
+			start.disabled = false;
 			return;
 		}
 		sessionStorage.setItem( 'fairconsent_scan', text );

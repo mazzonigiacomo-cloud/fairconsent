@@ -84,6 +84,16 @@ function fairconsent_policy(): string {
 		? 'I cookie tecnici si basano sulla necessità di fornire il servizio. Tutti gli altri si attivano solo con il tuo consenso (art. 6, par. 1, lett. a GDPR e art. 122 del Codice privacy).'
 		: 'Technical cookies are based on the need to provide the service. All others are activated only with your consent (Art. 6(1)(a) GDPR and Art. 122 of the Italian Privacy Code).' );
 
+	$active = fairconsent_active_services();
+	// Google chiede un link ben visibile a questa pagina: https://www.google.com/about/company/user-consent-policy-help/
+	if ( array_intersect_key( $active, array_flip( array( 'gtm', 'google_ads', 'adsense', 'ga4' ) ) ) ) {
+		$html .= fairconsent_h( $it ? 'Come Google usa i dati' : 'How Google uses data' );
+		$html .= fairconsent_p( $it
+			? 'Questo sito usa servizi di Google. Quando servono alla pubblicità, Google può usare i dati ricevuti, compreso l’indirizzo IP, per misurare e personalizzare gli annunci.'
+			: 'This site uses Google services. When they are used for advertising, Google may use the data it receives, including the IP address, to measure and personalise ads.' );
+		$html .= '<p><a href="https://business.safety.google/privacy/" rel="noopener">' . esc_html( $it ? 'Come Google tratta i dati personali' : 'How Google processes personal data' ) . '</a></p>';
+	}
+
 	$technical = array(
 		array( FAIRCONSENT_COOKIE . ', fairconsent_choice', fairconsent_duration( FAIRCONSENT_DAYS, $it ), $it ? 'Ricorda le tue scelte sui cookie' : 'Remembers your cookie choices' ),
 		array( 'fairconsent_pending', $it ? 'fino alla registrazione della scelta' : 'until your choice is recorded', $it ? 'Riprova a registrare la scelta se il primo invio non riesce' : 'Retries recording your choice if the first attempt fails' ),
@@ -98,7 +108,6 @@ function fairconsent_policy(): string {
 	}
 	$html .= fairconsent_h( $str['cats']['necessary'][0] ) . fairconsent_p( $str['cats']['necessary'][1] ) . $table( $technical );
 
-	$active = fairconsent_active_services();
 	foreach ( array_merge( array( 'necessary' ), FAIRCONSENT_CATEGORIES ) as $category ) {
 		$group = array_filter(
 			$active,

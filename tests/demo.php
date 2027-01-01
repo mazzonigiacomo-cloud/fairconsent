@@ -7,6 +7,8 @@ file_put_contents( WPMU_PLUGIN_DIR . '/demo.php', <<<'PHP'
 <?php
 add_filter( 'locale', function ( $l ) { return isset( $_GET['en'] ) ? $l : 'it_IT'; } );
 add_action( 'wp_head', function () { echo '<script async src="https://www.googletagmanager.com/gtag/js?id=G-DEMO"></script><script async src="https://www.clarity.ms/tag/demo"></script><link id="stile" rel="stylesheet" href="https://stile.example/a.css">'; } );
+// Con ?aggiorna nel pannello: finge una versione più nuova.
+add_filter( 'site_transient_update_plugins', function ( $t ) { return isset( $_GET['aggiorna'] ) ? (object) array( 'response' => array( 'fairconsent/fairconsent.php' => (object) array( 'slug' => 'fairconsent', 'new_version' => '9.0.0', 'package' => '', 'url' => '' ) ) ) : $t; } );
 // AdSense compare solo nella prova degli annunci, dopo che l'amministratore lo ha acceso.
 add_action( 'init', function () { if ( isset( $_GET['annunci'] ) && current_user_can( 'manage_options' ) ) { update_option( 'demo_annunci', 1 ); } } );
 add_action( 'wp_head', function () { if ( get_option( 'demo_annunci' ) ) { echo '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js" data-ad-client="ca-pub-1234567890123456"></script>'; } } );

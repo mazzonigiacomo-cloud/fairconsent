@@ -151,6 +151,12 @@ msgstr "Servizi presenti sul sito"
 msgid "Other recognised services"
 msgstr "Altri servizi riconosciuti"
 
+msgid "Search for a service"
+msgstr "Cerca un servizio"
+
+msgid "No service found here. Check “On this site” too, or add it under “Services not in the list”."
+msgstr "Nessun servizio trovato qui. Controlla anche in «Presenti sul sito» o aggiungilo in «Servizi non in elenco»."
+
 msgid "Reset detected services"
 msgstr "Azzera servizi rilevati"
 
@@ -336,6 +342,12 @@ msgstr "Revisione del consenso"
 
 msgid "Rules last checked on"
 msgstr "Norme verificate il"
+
+msgid "Version %s is available"
+msgstr "È disponibile la versione %s"
+
+msgid "Update now"
+msgstr "Aggiorna ora"
 
 msgid "Plugin version"
 msgstr "Versione del plugin"
@@ -528,6 +540,9 @@ msgstr "Pagine lette: %1$d di %2$d."
 
 msgid "Scan started: %d pages."
 msgstr "Scansione avviata: %d pagine."
+
+msgid "Scanning: %1$d of %2$d"
+msgstr "Scansione in corso: %1$d di %2$d"
 
 msgid "Scan complete: %1$d pages read out of %2$d."
 msgstr "Scansione completata: %1$d pagine lette su %2$d."

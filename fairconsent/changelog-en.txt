@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.8.0 - 2027-01-01
+- Under Services, “Other recognised services” has a search box: it filters by name or provider as you type.
+- In the Overview, next to the plugin version, a coloured notice tells you when a newer one is available, with a button to update.
+- During the scan the button shows a spinner and how many pages are done.
+- If the site uses Google Ads, AdSense, Tag Manager or Analytics, the cookie policy explains that Google may use the IP address for ads and links to its page on data processing, as Google requires.
+- In the preferences, the “Marketing” description also mentions the IP address. The banner does not come back for visitors who have already chosen.
+
 ## 2.7.0 - 2026-12-31
 - Sites with Google AdSense: under Services, “Consent for ads”, you can let Google's message, which is TCF certified, ask for consent. Visitors see one notice only, and ads start only if they accept there. The option is off until you choose it.
 - With that option the other services stay blocked until visitors turn them on in the preferences, where they can also review or withdraw the choice on ads. If the message does not arrive, the FairConsent banner comes back and ads stay off.

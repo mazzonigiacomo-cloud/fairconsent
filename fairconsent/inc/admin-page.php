@@ -105,6 +105,21 @@ function fairconsent_admin_page(): void {
 	<?php
 }
 
+/** Avviso se WordPress ha già trovato una versione più nuova: nessuna richiesta in più a GitHub. */
+function fairconsent_update_notice(): string {
+	$file    = plugin_basename( FAIRCONSENT_FILE );
+	$version = get_site_transient( 'update_plugins' )->response[ $file ]->new_version ?? '';
+	if ( ! version_compare( $version, FAIRCONSENT_VERSION, '>' ) ) {
+		return '';
+	}
+	$html = '<strong>' . esc_html( sprintf( /* translators: %s: version number */ __( 'Version %s is available', 'fairconsent' ), $version ) ) . '</strong>';
+	if ( current_user_can( 'update_plugins' ) ) {
+		$url   = wp_nonce_url( self_admin_url( 'update.php?action=upgrade-plugin&plugin=' . rawurlencode( $file ) ), 'upgrade-plugin_' . $file );
+		$html .= '<a class="button button-primary" href="' . esc_url( $url ) . '">' . esc_html__( 'Update now', 'fairconsent' ) . '</a>';
+	}
+	return '<span class="fc-update">' . $html . '</span>';
+}
+
 function fairconsent_tab_overview( array $warnings, int $todo ): void {
 	$services = fairconsent_active_services();
 	$forms    = (array) get_option( 'fairconsent_fields', array() );
@@ -121,7 +136,7 @@ function fairconsent_tab_overview( array $warnings, int $todo ): void {
 		__( 'Consent revision', 'fairconsent' ) => (string) fairconsent_sync_revision(),
 		'Cache'                   => __( 'Cleared automatically with WP Rocket, LiteSpeed, W3 Total Cache, WP Super Cache and WP Fastest Cache. Clear hosting or CDN caches yourself.', 'fairconsent' ),
 		__( 'Rules last checked on', 'fairconsent' ) => esc_html( $date ),
-		__( 'Plugin version', 'fairconsent' ) => esc_html( FAIRCONSENT_VERSION ),
+		__( 'Plugin version', 'fairconsent' ) => esc_html( FAIRCONSENT_VERSION ) . fairconsent_update_notice(),
 	);
 	?>
 	<section data-tab="panoramica" class="fc-overview">
@@ -251,6 +266,11 @@ function fairconsent_tab_services(): void {
 		<details>
 			<summary><?php esc_html_e( 'Other recognised services', 'fairconsent' ); ?> (<?php echo count( $catalogue ) - count( $present ); ?>)</summary>
 			<p><?php esc_html_e( 'Tick “Marked by hand” for the ones you use that are not listed as detected, for example inside Tag Manager. A new service that needs consent shows the banner again to everyone.', 'fairconsent' ); ?></p>
+			<p class="fc-search">
+				<label for="fc-search"><?php esc_html_e( 'Search for a service', 'fairconsent' ); ?></label>
+				<input type="search" id="fc-search" autocomplete="off">
+				<span role="status" data-none="<?php esc_attr_e( 'No service found here. Check “On this site” too, or add it under “Services not in the list”.', 'fairconsent' ); ?>"></span>
+			</p>
 			<?php fairconsent_services_table( array_diff_key( $catalogue, $present ), __( 'Other recognised services', 'fairconsent' ) ); ?>
 		</details>
 		<?php fairconsent_ads_fields(); ?>

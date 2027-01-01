@@ -422,6 +422,19 @@ const scenarios = {
 		const select = v.page.locator('select[name="fairconsent_settings[hosts][ignoto.example]"]');
 		check('amministratore: dominio nel pannello', await select.isVisible());
 		check('amministratore: foglio di stile da testo HTML nel pannello', await v.page.locator('select[name="fairconsent_settings[hosts][testo.example]"]').isVisible());
+		await v.page.locator('summary', { hasText: 'Altri servizi riconosciuti' }).click();
+		const search = v.page.getByLabel('Cerca un servizio');
+		const rows = v.page.locator('details:has(#fc-search) tbody tr:visible');
+		const all = await rows.count();
+		await search.fill('BOKUN');
+		check('ricerca servizi: senza maiuscole e accenti', await rows.count() === 1 && (await rows.innerText()).includes('Bókun'));
+		await search.fill('intuit');
+		check('ricerca servizi: per fornitore', (await rows.allInnerTexts()).join().includes('Mailchimp'));
+		await search.fill('zzz');
+		await search.press('Enter');
+		check('ricerca servizi: nessun risultato, niente salvataggio', await rows.count() === 0 && await v.page.getByText('Nessun servizio trovato qui').isVisible() && await v.page.locator('.fc-save [role=status]').innerText() === '');
+		await search.fill('');
+		check('ricerca servizi: vuota, elenco intero', all > 10 && await rows.count() === all);
 		for (const host of ['cambio.example', 'posizione.example']) {
 			const data = v.page.locator(`select[name="fairconsent_settings[hosts][${host}]"]`);
 			check(`amministratore: ${host} chiamato da JavaScript nel pannello`, await data.count() === 1);
@@ -474,8 +487,11 @@ const scenarios = {
 		let sentForms = 0;
 		v.page.on('request', (r) => { if (r.isNavigationRequest() && r.method() === 'POST') sentForms++; });
 		await v.click('Scansiona il sito');
+		const busy = v.page.locator('.fc-scan button.fc-busy');
+		check('scansione: pulsante con rotellina e pagine', /^Scansione in corso: \d di 4$/.test(await busy.innerText()) && await busy.isDisabled());
 		await v.page.locator('.fc-scan [role=status]', { hasText: 'Scansione completata' }).waitFor({ timeout: 60000 });
 		const result = await v.page.locator('.fc-scan [role=status]').innerText();
+		check('scansione: alla fine il pulsante torna normale', await v.page.getByRole('button', { name: 'Scansiona il sito' }).isEnabled() && await busy.count() === 0);
 		check('scansione: esito con la pagina non letta', /non lett/.test(result) && result.includes('/sample-page/') && /3 pagine lette su 4/.test(result), result);
 		check('scansione: servizi e moduli trovati', /Google Analytics/.test(await facts()) && /YouTube/.test(await facts()) && !(await facts()).includes('Nessuno trovato'), await facts());
 		check('scansione: nessun modulo inviato', sentForms === 0, sentForms);

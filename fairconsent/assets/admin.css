@@ -27,6 +27,12 @@
 .fc-facts div + div { border-top: 1px solid var(--line); }
 .fc-facts dt { color: var(--soft); font-size: 12px; }
 .fc-facts dd { margin: 2px 0 0; font-size: 14px; }
+.fc-update { display: grid; gap: 10px; justify-items: start; margin-top: 8px; padding: 12px; border-left: 4px solid #dba617; background: #fcf3d7; }
+/* WordPress rende grigi i pulsanti fermi, ma questo sta lavorando. */
+.fc-scan .fc-busy.button-primary:disabled { border-color: var(--accent) !important; background: var(--accent) !important; color: #fff !important; cursor: progress; }
+.fc-busy::before { content: ""; display: inline-block; width: 1em; height: 1em; margin-right: 8px; border: 2px solid; border-right-color: transparent; border-radius: 50%; box-sizing: border-box; vertical-align: -.125em; animation: fc-spin .8s linear infinite; }
+@keyframes fc-spin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .fc-busy::before { animation: none; } }
 
 .fc-row { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 16px; align-items: start; padding: 10px 0; }
 .fc-row > label, .fc-row > span { padding-top: 6px; font-weight: 600; }
@@ -54,6 +60,9 @@
 .fc-table th[scope=row] { font-weight: 600; }
 .fc-table small { display: block; color: var(--soft); font-weight: 400; }
 .fc-table td { vertical-align: middle; }
+.fc-search { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.fc-search label { font-weight: 600; }
+.fc-search input { width: 280px; max-width: 100%; }
 .fc summary { padding: 10px 0; font-size: 14px; font-weight: 600; cursor: pointer; }
 .fc-numbers { display: flex; flex-wrap: wrap; gap: 12px 48px; margin: 0; }
 .fc-numbers dt { color: var(--soft); }

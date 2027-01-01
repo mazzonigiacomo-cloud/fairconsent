@@ -21,6 +21,7 @@ Un solo plugin WordPress per i siti dei clienti: banner cookie, blocco preventiv
 | Link nel footer per policy e revisione | Link automatici in ogni pagina, più pulsante fisso |
 | Scelte documentabili | Registro con ID casuale, data UTC, azione, categorie, revisione, lingua, versione. Mai l'IP |
 | Informativa con destinatari, tempi, diritti e criteri di codifica | Shortcode della cookie policy |
+| Google: link alla sua pagina sui dati e uso degli IP per gli annunci (dalla 2.8.0) | Nella cookie policy se c'è Ads, AdSense, Tag Manager o Analytics; IP citato anche in «Marketing» |
 | Accessibilità | Tastiera, etichette, `<dialog>` nativo, contrasto calcolato |
 
 ## Approcci

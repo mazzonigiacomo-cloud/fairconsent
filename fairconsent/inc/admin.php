@@ -14,6 +14,8 @@ add_action( 'admin_enqueue_scripts', function ( $hook ) {
 		wp_localize_script( 'fairconsent-admin', 'fairconsentAdmin', array(
 			'unsaved' => __( 'There are unsaved changes.', 'fairconsent' ),
 			/* translators: numbers of pages, or list of pages */
+			'scanning' => __( 'Scanning: %1$d of %2$d', 'fairconsent' ),
+			/* translators: numbers of pages, or list of pages */
 			'progress' => __( 'Pages read: %1$d of %2$d.', 'fairconsent' ),
 			/* translators: numbers of pages, or list of pages */
 			'started' => __( 'Scan started: %d pages.', 'fairconsent' ),
