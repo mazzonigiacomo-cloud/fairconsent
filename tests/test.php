@@ -428,6 +428,9 @@ update_option( 'wp_page_for_privacy_policy', $privacy_id );
 
 $auto = fairconsent_sanitize( array() );
 update_option( 'fairconsent_site_colors', array( 'accent' => '#aa0000', 'bg' => '#ffffff', 'fg' => '#222222', 'corners' => '0px 20px 0px 20px' ) );
+$privacy = fairconsent_privacy();
+check( 'privacy: una tabella, una riga per trattamento', 1 === substr_count( $privacy, '<table' ) && substr_count( $privacy, '<tr' ) === 2 + count( fairconsent_activities() ) && substr_count( $privacy, '<td' ) === substr_count( $privacy, 'data-label="' ) );
+check( 'tabelle: bordo e angoli del sito, non oltre 12px', false !== strpos( $privacy, 'border:1px solid rgba(170,0,0,.5);border-radius:0px 12px 0px 12px' ) );
 check( 'angoli del sito', '0px 20px 0px 20px' === fairconsent_style( $auto )['corners'] );
 check( 'angoli scelti a mano', '9px' === fairconsent_style( array( 'corners' => 'manual', 'radius' => 9 ) + $auto )['corners'] );
 update_option( 'fairconsent_site_colors', array( 'accent' => '#aa0000', 'bg' => '#ffffff', 'fg' => '#222222' ) );

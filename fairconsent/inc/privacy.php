@@ -190,7 +190,8 @@ function fairconsent_privacy(): string {
 	$activities = array( 'browsing' => array( 'tools' => array(), 'providers' => array_filter( array( $settings['hosting'] ) ) ) ) + fairconsent_activities();
 	$services   = fairconsent_active_services();
 	$texts      = fairconsent_activity_texts( $it );
-	$labels     = $it ? array( 'Dati', 'Finalità', 'Base giuridica', 'Conservazione' ) : array( 'Data', 'Purpose', 'Legal basis', 'Retention' );
+	$head       = $it ? array( 'Trattamento', 'Dati', 'Finalità e base giuridica', 'Conservazione' ) : array( 'Processing', 'Data', 'Purpose and legal basis', 'Retention' );
+	$rows       = array();
 
 	$html  = fairconsent_owner_html( $it );
 	$html .= fairconsent_h( $it ? 'Quali dati trattiamo e perché' : 'What data we process and why' );
@@ -199,15 +200,12 @@ function fairconsent_privacy(): string {
 		if ( isset( $activity['data'] ) ) {
 			$text[1] = fairconsent_fields_text( $activity['data'], $it );
 		}
-		$html .= '<h3>' . esc_html( array_shift( $text ) ) . '</h3><ul>';
-		foreach ( $text as $i => $line ) {
-			$html .= '<li><strong>' . esc_html( $labels[ $i ] ) . ':</strong> ' . esc_html( $line ) . '</li>';
-		}
 		if ( $activity['tools'] ) {
-			$html .= '<li><strong>' . ( $it ? 'Strumenti' : 'Tools' ) . ':</strong> ' . esc_html( implode( ', ', $activity['tools'] ) ) . '</li>';
+			$text[1] .= "\n" . ( $it ? 'Strumenti: ' : 'Tools: ' ) . implode( ', ', $activity['tools'] );
 		}
-		$html .= '</ul>';
+		$rows[] = array( $text[0], $text[1], $text[2] . "\n" . ( $it ? 'Base giuridica: ' : 'Legal basis: ' ) . $text[3], $text[4] );
 	}
+	$html .= fairconsent_table_html( $head, $rows );
 	if ( $settings['privacy_extra'] ) {
 		$html .= fairconsent_h( $it ? 'Altri trattamenti' : 'Other processing' ) . wpautop( esc_html( $settings['privacy_extra'] ) );
 	}
@@ -247,7 +245,7 @@ function fairconsent_privacy(): string {
 
 	$html .= fairconsent_rights_html( $it );
 	$html .= fairconsent_p( ( $it ? 'Ultimo aggiornamento: ' : 'Last updated: ' ) . fairconsent_privacy_date( $activities, $services, $settings ) );
-	return '<div class="fairconsent-policy">' . $html . '</div>';
+	return '<div class="fairconsent-policy">' . fairconsent_table_css() . $html . '</div>';
 }
 
 /** Data dell'ultimo cambiamento reale del contenuto, non della visita. */

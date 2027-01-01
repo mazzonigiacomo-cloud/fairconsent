@@ -1,5 +1,9 @@
 # Storico delle versioni
 
+## 2.9.0 - 2027-01-01
+- La privacy policy raccoglie i trattamenti in una tabella come quella della cookie policy: dati, finalità, base giuridica e conservazione, una riga per trattamento. Compare da sola in tutti i siti.
+- Le tabelle delle due policy hanno bordi e angoli come i pulsanti del sito, oppure come scelto in Banner.
+
 ## 2.8.0 - 2027-01-01
 - In Servizi, «Altri servizi riconosciuti» ha una casella di ricerca: filtra per nome o fornitore mentre scrivi.
 - Nella Panoramica, accanto alla versione del plugin, un avviso colorato segnala se ce n'è una più nuova, con il pulsante per aggiornare.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.9.0 - 2027-01-01
+- The privacy policy lists processing activities in a table like the one in the cookie policy: data, purpose, legal basis and retention, one row per activity. It appears on every site automatically.
+- The tables in both policies have borders and corners matching the site's buttons, or the ones chosen under Banner.
+
 ## 2.8.0 - 2027-01-01
 - Under Services, “Other recognised services” has a search box: it filters by name or provider as you type.
 - In the Overview, next to the plugin version, a coloured notice tells you when a newer one is available, with a button to update.

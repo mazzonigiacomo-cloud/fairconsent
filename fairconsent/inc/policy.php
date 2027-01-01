@@ -41,39 +41,52 @@ function fairconsent_rights_html( bool $it ): string {
 }
 
 /**
- * Stile delle tabelle: uguale con ogni tema, con i colori del testo della pagina.
+ * Stile delle tabelle: bordi e angoli come i pulsanti del sito, testo con i colori della pagina.
  * Sul telefono ogni riga diventa una scheda; i ruoli nell'HTML la fanno restare una tabella per i lettori di schermo.
  */
 function fairconsent_table_css(): string {
-	$t = '.fairconsent-policy .fairconsent-table';
-	return "<style>$t{display:table;width:100%;table-layout:fixed;border-collapse:collapse;border:0;margin:16px 0 28px;font-size:15px;line-height:1.5}"
+	$t     = '.fairconsent-policy .fairconsent-table';
+	$style = fairconsent_style( fairconsent_settings() );
+	$rgb   = implode( ',', sscanf( $style['accent'], '#%2x%2x%2x' ) );
+	// I pulsanti a pillola darebbero angoli enormi alla tabella.
+	$round = preg_replace_callback( '/\d+/', function ( $m ) {
+		return min( 12, (int) $m[0] );
+	}, $style['corners'] );
+	$edge  = "1px solid rgba($rgb,.5);border-radius:$round";
+	return "<style>$t{display:table;width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;overflow:hidden;border:$edge;margin:16px 0 28px;font-size:15px;line-height:1.5}"
 		. "$t tr{background:none;border:0}"
-		. "$t th,$t td{padding:10px 14px;border:0;border-bottom:1px solid rgba(128,128,128,.35);background:none;color:inherit;font-size:inherit;text-align:left;vertical-align:top;white-space:normal;overflow-wrap:anywhere}"
-		. "$t thead th{background:rgba(128,128,128,.14);font-weight:600}"
+		. "$t th,$t td{box-sizing:border-box;padding:10px 14px;border:0;border-bottom:1px solid rgba(128,128,128,.35);background:none;color:inherit;font-size:inherit;text-align:left;vertical-align:top;white-space:normal;overflow-wrap:anywhere}"
+		. "$t thead th{background:rgba($rgb,.1);border-bottom:2px solid rgb($rgb);font-weight:600}"
+		. "$t tbody tr:last-child td{border-bottom:0}"
+		. "$t td:first-child{font-weight:600}"
 		. "$t th:first-child{width:36%}$t th:nth-child(2){width:26%}"
+		. "$t th:first-child:nth-last-child(4){width:21%}$t th:nth-child(2):nth-last-child(3){width:25%}$t th:nth-child(3):nth-last-child(2){width:30%}"
 		. "@media(max-width:600px){{$t},$t tbody,$t tr,$t td{display:block;width:auto}"
+		. "{$t}{border:0;border-radius:0;overflow:visible}"
 		. "$t thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}"
-		. "$t tr{margin:0 0 12px;padding:10px 14px;border:1px solid rgba(128,128,128,.35);border-radius:6px}"
+		. "$t tr{margin:0 0 12px;padding:10px 14px;border:$edge}"
 		. "$t td{padding:3px 0;border:0}$t td::before{content:attr(data-label) ': ';font-weight:600}}</style>";
+}
+
+/** Le celle sono testo semplice: un a capo resta un a capo. */
+function fairconsent_table_html( array $head, array $rows ): string {
+	$cell = '<th scope="col" role="columnheader">';
+	$html = '<table class="fairconsent-table" role="table"><thead role="rowgroup"><tr role="row">' . $cell . implode( "</th>$cell", $head ) . '</th></tr></thead><tbody role="rowgroup">';
+	foreach ( $rows as $row ) {
+		$html .= '<tr role="row">';
+		foreach ( $row as $i => $text ) {
+			$html .= '<td role="cell" data-label="' . esc_attr( $head[ $i ] ) . '">' . nl2br( esc_html( $text ) ) . '</td>';
+		}
+		$html .= '</tr>';
+	}
+	return $html . '</tbody></table>';
 }
 
 function fairconsent_policy(): string {
 	$it       = 'it' === fairconsent_lang();
 	$str      = fairconsent_strings( fairconsent_lang() );
 	$settings = fairconsent_settings();
-	$table    = function ( array $rows ) use ( $it ) {
-		$head = $it ? array( 'Cookie o altro dato', 'Durata indicativa', 'Finalità' ) : array( 'Cookie or other data', 'Indicative duration', 'Purpose' );
-		$cell = '<th scope="col" role="columnheader">';
-		$html = '<table class="fairconsent-table" role="table"><thead role="rowgroup"><tr role="row">' . $cell . implode( "</th>$cell", $head ) . '</th></tr></thead><tbody role="rowgroup">';
-		foreach ( $rows as $row ) {
-			$html .= '<tr role="row">';
-			foreach ( $row as $i => $text ) {
-				$html .= '<td role="cell" data-label="' . esc_attr( $head[ $i ] ) . '">' . esc_html( $text ) . '</td>';
-			}
-			$html .= '</tr>';
-		}
-		return $html . '</tbody></table>';
-	};
+	$head     = $it ? array( 'Cookie o altro dato', 'Durata indicativa', 'Finalità' ) : array( 'Cookie or other data', 'Indicative duration', 'Purpose' );
 
 	$html  = fairconsent_owner_html( $it );
 	$html .= fairconsent_h( $it ? 'Cosa sono i cookie e come li classifichiamo' : 'What cookies are and how we classify them' );
@@ -106,7 +119,7 @@ function fairconsent_policy(): string {
 	if ( class_exists( 'WooCommerce' ) ) {
 		$technical[] = array( 'woocommerce_*, wp_woocommerce_session_*', fairconsent_duration( 2, $it ), $it ? 'Carrello e acquisto' : 'Cart and checkout' );
 	}
-	$html .= fairconsent_h( $str['cats']['necessary'][0] ) . fairconsent_p( $str['cats']['necessary'][1] ) . $table( $technical );
+	$html .= fairconsent_h( $str['cats']['necessary'][0] ) . fairconsent_p( $str['cats']['necessary'][1] ) . fairconsent_table_html( $head, $technical );
 
 	foreach ( array_merge( array( 'necessary' ), FAIRCONSENT_CATEGORIES ) as $category ) {
 		$group = array_filter(
@@ -135,7 +148,7 @@ function fairconsent_policy(): string {
 			foreach ( $s['cookies'] as $name => $days ) {
 				$rows[] = array( (string) $name, fairconsent_duration( $days, $it ), $str['cats'][ $category ][0] );
 			}
-			$html .= $rows ? $table( $rows ) : '';
+			$html .= $rows ? fairconsent_table_html( $head, $rows ) : '';
 		}
 	}
 
