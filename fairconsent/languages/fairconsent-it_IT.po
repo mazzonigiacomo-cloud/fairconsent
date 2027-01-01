@@ -712,3 +712,18 @@ msgstr "Il messaggio pubblicato ha «Non acconsento», evidente quanto il pulsan
 
 msgid "google_tcf_purposes"
 msgstr "scopi_tcf_google"
+
+msgid "Guide"
+msgstr "Guida"
+
+msgid "Recognised services"
+msgstr "Servizi riconosciuti"
+
+msgid "Starting category"
+msgstr "Categoria iniziale"
+
+msgid "Cookies or other data"
+msgstr "Cookie o altri dati"
+
+msgid "This guide describes version %1$s, the one installed on this site. The latest changes are in <a href=\"%2$s\">Versions</a>."
+msgstr "Questa guida descrive la versione %1$s, quella installata su questo sito. Le ultime novità sono in <a href=\"%2$s\">Versioni</a>."

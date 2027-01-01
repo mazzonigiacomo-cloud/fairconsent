@@ -67,8 +67,12 @@
 .fc-numbers { display: flex; flex-wrap: wrap; gap: 12px 48px; margin: 0; }
 .fc-numbers dt { color: var(--soft); }
 .fc-numbers dd { margin: 2px 0 0; font-size: 24px; font-variant-numeric: tabular-nums; line-height: 1.3; }
-[data-tab=versioni] ul { margin-left: 18px; list-style: disc; }
-[data-tab=versioni] li { max-width: 72ch; }
+[data-tab=versioni] ul, [data-tab=guida] ul { margin-left: 18px; list-style: disc; }
+[data-tab=versioni] li, [data-tab=guida] li { max-width: 72ch; }
+[data-tab=guida] details { border-top: 1px solid var(--line); }
+[data-tab=guida] details[open] { padding-bottom: 16px; }
+[data-tab=guida] td { overflow-wrap: anywhere; }
+[data-tab=guida] h3 { margin: 20px 0 4px; }
 
 .fc-save { position: sticky; bottom: 0; z-index: 2; display: flex; align-items: center; gap: 14px; padding: 14px 32px; border-top: 1px solid var(--line); background: #fff; }
 

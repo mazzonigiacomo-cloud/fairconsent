@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.10.0 - 2027-01-01
+- FairConsent has its own item in the WordPress menu, with the cookie icon. It is no longer under Settings.
+- New “Guide” tab: it explains how to use the plugin, in English and Italian. It always describes the installed version, with the current list of recognised services and their cookies.
+- The tables in the privacy and cookie policies use the same text size, slightly smaller than the page's, even if the theme sets another one for cells.
+
 ## 2.9.0 - 2027-01-01
 - The privacy policy lists processing activities in a table like the one in the cookie policy: data, purpose, legal basis and retention, one row per activity. It appears on every site automatically.
 - The tables in both policies have borders and corners matching the site's buttons, or the ones chosen under Banner.

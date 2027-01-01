@@ -2,13 +2,17 @@
 defined( 'ABSPATH' ) || exit;
 
 add_action( 'admin_menu', function () {
-	add_options_page( 'FairConsent', 'FairConsent', 'manage_options', 'fairconsent', 'fairconsent_admin_page' );
+	// Il biscotto di assets/icon.svg in una sola tinta: WordPress lo ricolora come le altre icone del menu.
+	$icon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="38 44 176 176"><clipPath id="m"><path clip-rule="evenodd" d="M0 0h256v256H0zM244 62a40 40 0 1 0-80 0a40 40 0 1 0 80 0"/></clipPath>'
+		. '<path clip-path="url(#m)" fill="#a7aaad" fill-rule="evenodd" d="M214 132a88 88 0 1 0-176 0a88 88 0 1 0 176 0M73.5 144.5l17-17 23.2 23.2 49.5-52.9 17.6 16.4-66.5 71.1zM106 84a10 10 0 1 0-20 0a10 10 0 1 0 20 0M72 118a8 8 0 1 0-16 0a8 8 0 1 0 16 0M87 184a9 9 0 1 0-18 0a9 9 0 1 0 18 0M164 188a10 10 0 1 0-20 0a10 10 0 1 0 20 0M198 140a8 8 0 1 0-16 0a8 8 0 1 0 16 0"/></svg>';
+	// 81: subito dopo Impostazioni.
+	add_menu_page( 'FairConsent', 'FairConsent', 'manage_options', 'fairconsent', 'fairconsent_admin_page', 'data:image/svg+xml;base64,' . base64_encode( $icon ), 81 );
 } );
 add_action( 'admin_init', function () {
 	register_setting( 'fairconsent', 'fairconsent_settings', array( 'type' => 'array', 'sanitize_callback' => 'fairconsent_sanitize' ) );
 } );
 add_action( 'admin_enqueue_scripts', function ( $hook ) {
-	if ( 'settings_page_fairconsent' === $hook ) {
+	if ( 'toplevel_page_fairconsent' === $hook ) {
 		wp_enqueue_style( 'fairconsent-admin', plugins_url( 'assets/admin.css', FAIRCONSENT_FILE ), array(), FAIRCONSENT_VERSION );
 		wp_enqueue_script( 'fairconsent-admin', plugins_url( 'assets/admin.js', FAIRCONSENT_FILE ), array(), FAIRCONSENT_VERSION, true );
 		wp_localize_script( 'fairconsent-admin', 'fairconsentAdmin', array(
@@ -28,7 +32,7 @@ add_action( 'admin_enqueue_scripts', function ( $hook ) {
 	}
 } );
 add_filter( 'plugin_action_links_' . plugin_basename( FAIRCONSENT_FILE ), function ( $links ) {
-	return array_merge( array( '<a href="' . esc_url( admin_url( 'options-general.php?page=fairconsent' ) ) . '">' . esc_html__( 'Settings', 'fairconsent' ) . '</a>' ), $links );
+	return array_merge( array( '<a href="' . esc_url( admin_url( 'admin.php?page=fairconsent' ) ) . '">' . esc_html__( 'Settings', 'fairconsent' ) . '</a>' ), $links );
 } );
 add_action( 'admin_post_fairconsent_create_policy', 'fairconsent_create_policy' );
 add_action( 'admin_post_fairconsent_create_privacy', 'fairconsent_create_privacy' );
@@ -109,7 +113,7 @@ function fairconsent_create_page( string $title, string $shortcode ): int {
 function fairconsent_create_policy(): void {
 	fairconsent_admin_guard( 'fairconsent_create_policy' );
 	update_option( 'fairconsent_settings', array( 'policy_page' => fairconsent_create_page( 'Cookie policy', '[fairconsent_cookie_policy]' ) ) + fairconsent_settings() );
-	wp_safe_redirect( admin_url( 'options-general.php?page=fairconsent' ) );
+	wp_safe_redirect( admin_url( 'admin.php?page=fairconsent' ) );
 	exit;
 }
 
@@ -123,7 +127,7 @@ function fairconsent_create_privacy(): void {
 	} else {
 		update_option( 'wp_page_for_privacy_policy', fairconsent_create_page( 'Privacy policy', '[fairconsent_privacy_policy]' ) );
 	}
-	wp_safe_redirect( admin_url( 'options-general.php?page=fairconsent' ) );
+	wp_safe_redirect( admin_url( 'admin.php?page=fairconsent' ) );
 	exit;
 }
 
@@ -152,7 +156,7 @@ function fairconsent_reset_detected(): void {
 	delete_option( 'fairconsent_forms' );
 	delete_option( 'fairconsent_fields' );
 	delete_option( 'fairconsent_headless' );
-	wp_safe_redirect( admin_url( 'options-general.php?page=fairconsent' ) );
+	wp_safe_redirect( admin_url( 'admin.php?page=fairconsent' ) );
 	exit;
 }
 

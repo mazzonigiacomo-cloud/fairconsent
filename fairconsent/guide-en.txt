@@ -1,0 +1,113 @@
+## What FairConsent does
+
+FairConsent shows visitors the cookie notice and keeps services that need consent switched off until they get it. It stores proof of the choices and writes the cookie policy and the privacy policy, which update themselves.
+
+The texts are a starting draft: read them through and, for sensitive cases, have a privacy adviser check them. The plugin alone does not guarantee that the site complies with the law.
+
+## First steps
+
+1. In “Documents” fill in the “Data controller” details.
+2. In the “Overview” create the cookie policy and the privacy policy with “Create and publish”.
+3. Press “Scan the site” and keep the page open until it finishes. This finds services, external domains and forms.
+4. Look at the list of things to complete, also in the “Overview”. Each item has a button that takes you to the right place.
+5. If the site has another cookie banner, turn it off: two notices together contradict each other.
+
+Scan again whenever you add a video, a map, a form or a new tool to the site.
+
+## What visitors see
+
+On the first visit the banner appears with “Accept”, “Reject” and “Customise”. Closing it with the X is the same as rejecting.
+
+- “Customise” lets people choose by category: “External content”, “Statistics” and “Marketing”. “Necessary” ones are always active.
+- In place of a blocked video or map there is a box with “Allow and show”. Consent given there applies to the whole category.
+- After the choice, a button with a cookie icon stays on the edge of the screen, to change one's mind at any time.
+
+The choice lasts about six months. The banner comes back earlier only if a new service that needs consent is added to the site, or if you change its category.
+
+If the site uses only necessary tools the banner stays hidden, because there is nothing to ask. To show it anyway, in “Banner” set “Show the banner” to “Always, on the first visit”.
+
+## Look of the banner
+
+The “Banner” tab has a preview that changes before you save, for desktop and phone.
+
+- “Position” and “Side” decide where it appears. The side also applies to the cookie icon button.
+- “Colours” and “Button corners” follow those of the site. They are read when you visit the home page as an administrator: if you have changed the design, open it once. Or select “Chosen by me”.
+- Colours and corners also apply to the tables in the cookie policy and the privacy policy.
+
+The buttons to accept and to reject always share the same style: the Italian data protection authority asks for it, so they cannot be made different.
+
+## Services and external domains
+
+The “Services” tab lists what was found on the site, with its category. The category decides whether the service starts at once or waits for consent.
+
+- If you use a service that is not listed, for example inside Google Tag Manager, look for it in “Other recognised services” and tick “Marked by hand”.
+- “External domains” shows the addresses FairConsent does not know. Until you choose, they run without consent. Use “It is necessary” only for what the service requested by the visitor needs, such as a payment.
+- In “Services not in the list” you can add a tool that is missing.
+- If you have removed a service from the site, press “Reset detected services” and scan again.
+
+Setting a service as necessary makes it start for everyone, including people who reject. Do it only if you can justify it.
+
+## Recognised services
+
+These services are already known: FairConsent finds them, puts them in the category shown and lists their cookies in the cookie policy. You can change the category in the “Services” tab.
+
+{services}
+
+## Cookie policy and privacy policy
+
+The two pages are built from the details in the “Documents” tab, the active plugins and the services found. When something changes they update themselves, as long as the pages contain these codes:
+
+- `[fairconsent_cookie_policy]` for the cookie policy
+- `[fairconsent_privacy_policy]` for the privacy policy
+- `[fairconsent_preferences]` for a link that reopens the preferences. In page builders a link to `#fairconsent` is enough.
+
+Under “Activities described in the privacy policy” you can correct what was not detected properly, by choosing “Present” or “Absent”. Processing that the plugin cannot know about goes in “Other processing”.
+
+“Keep requests for (months)” is a promise to visitors: enter the time you actually respect, because the plugin does not delete the emails you receive.
+
+## Privacy checkbox in forms
+
+FairConsent can add the “I have read the privacy policy” checkbox, required to submit, to forms that ask for an email, a phone number or a message. You decide in “Documents”, with “Add where missing” or “Only report it”.
+
+- The checkbox confirms the policy was read and is not consent. Newsletters and marketing need a separate one.
+- The tick does not appear in the messages you receive. To have it there too, put the checkbox directly in the form.
+
+## Consent log
+
+The “Consent log” holds proof of the choices: a random code, the date and the choice made, never the IP address. It also shows the totals for the last 30 days.
+
+- “Export log (CSV)” downloads everything, for example if it is needed for an inspection.
+- “Keep consents for (months)” sets when they are deleted automatically.
+- If you uninstall the plugin the log stays, unless you have ticked “Also delete the log and the settings”.
+
+## Google AdSense ads
+
+This part is needed only if the site shows AdSense ads. Google requires a certified banner, and FairConsent is not certified. It can however let Google's message ask for that consent.
+
+1. In the “Services” tab, under “Consent for ads”, choose “Google’s message”.
+2. Follow the steps that appear there to create the message in AdSense, with the “Do not consent” button.
+3. Save and visit the site without an ad blocker. The notice in the “Overview” disappears when the message has really worked.
+
+With this choice visitors see Google's message only. The other services stay off until people turn them on in the preferences.
+
+## Frequently asked questions
+
+### I cannot see the banner
+
+You have probably chosen already: try a private window. If it does not appear there either, look at the “Overview”: maybe no service needs consent, or there is a notice explaining what stops it from appearing.
+
+### I changed a setting but the site looks the same
+
+The cache of the most common plugins is cleared automatically. Hosting or CDN caches must be cleared by hand.
+
+### A video or a map is no longer visible
+
+It is blocked until the visitor consents, which is the correct behaviour. People who want to see it press “Allow and show”.
+
+### Statistics count fewer visits than before
+
+This comes from the blocking: people who reject are not measured. Actual visits have not dropped.
+
+### How do I update the plugin?
+
+Like any other, from the Plugins page in WordPress. When there is a new version the “Overview” says so with “Update now”. Settings and log are kept.

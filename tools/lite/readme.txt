@@ -43,7 +43,7 @@ After a choice the plugin saves the first-party cookie `fairconsent_consent` for
 == Installation ==
 
 1. Install and activate the plugin.
-2. In Settings > FairConsent fill in the data controller details and create the policy pages.
+2. In the FairConsent menu fill in the data controller details and create the policy pages.
 3. Press "Scan the site" in the Overview.
 4. Review the notices and the external domains, then remove any other cookie banner.
 

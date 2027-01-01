@@ -63,12 +63,14 @@ function fairconsent_admin_page(): void {
 		'servizi'    => array( __( 'Services', 'fairconsent' ), 'dashicons-admin-plugins' ),
 		'documenti'  => array( __( 'Documents', 'fairconsent' ), 'dashicons-media-text' ),
 		'registro'   => array( __( 'Consent log', 'fairconsent' ), 'dashicons-list-view' ),
+		'guida'      => array( __( 'Guide', 'fairconsent' ), 'dashicons-book' ),
 		'versioni'   => array( __( 'Versions', 'fairconsent' ), 'dashicons-backup' ),
 	);
 	?>
 	<div class="wrap fc">
 		<h1><img src="<?php echo esc_url( plugins_url( 'assets/icon.svg', FAIRCONSENT_FILE ) ); ?>" alt="" width="32" height="32"> FairConsent</h1>
 		<hr class="wp-header-end">
+		<?php settings_errors(); // Fuori da Impostazioni WordPress non mostra da solo l'esito del salvataggio. ?>
 		<div class="fc-shell">
 			<nav class="fc-nav" aria-label="<?php esc_attr_e( 'FairConsent sections', 'fairconsent' ); ?>">
 				<?php foreach ( $tabs as $id => $tab ) : ?>
@@ -91,7 +93,10 @@ function fairconsent_admin_page(): void {
 					?>
 					<div class="fc-save"><button class="button button-primary button-large"><?php esc_html_e( 'Save changes', 'fairconsent' ); ?></button><span role="status"></span></div>
 				</form>
-				<?php fairconsent_tab_versions(); ?>
+				<?php
+				fairconsent_tab_guide();
+				fairconsent_tab_versions();
+				?>
 			</div>
 		</div>
 		<?php
@@ -360,6 +365,45 @@ function fairconsent_tab_log(): void {
 		<div class="fc-row"><span><?php esc_html_e( 'Uninstall', 'fairconsent' ); ?></span><div><label class="fc-check"><input type="checkbox" name="fairconsent_settings[purge]" value="1" <?php checked( fairconsent_settings()['purge'] ); ?>> <?php esc_html_e( 'Also delete the log and the settings', 'fairconsent' ); ?></label><p class="fc-help"><?php esc_html_e( 'You would lose the record of consents: export the log first.', 'fairconsent' ); ?></p></div></div>
 	</section>
 	<?php
+}
+
+/** I servizi del catalogo con categoria iniziale e cookie: la guida li mostra senza doverli riscrivere. */
+function fairconsent_guide_services(): string {
+	$cats = array_map( 'current', fairconsent_strings( fairconsent_lang() )['cats'] ) + array( 'statistics marketing' => __( 'Statistics + Marketing', 'fairconsent' ) );
+	$html = '<table class="widefat striped fc-table"><caption class="screen-reader-text">' . esc_html__( 'Recognised services', 'fairconsent' ) . '</caption><thead><tr><th scope="col">' . esc_html__( 'Service', 'fairconsent' ) . '</th><th scope="col">' . esc_html__( 'Starting category', 'fairconsent' ) . '</th><th scope="col">' . esc_html__( 'Cookies or other data', 'fairconsent' ) . '</th></tr></thead><tbody>';
+	foreach ( fairconsent_catalogue() as $row ) {
+		$html .= '<tr><th scope="row">' . esc_html( $row[0] ) . '</th><td>' . esc_html( $cats[ $row[2] ] ) . '</td><td>' . esc_html( implode( ', ', array_keys( $row[5] ) ) ?: '–' ) . '</td></tr>';
+	}
+	return $html . '</tbody></table>';
+}
+
+/** La guida in HTML: una sezione apribile per ogni «##». Conosce solo ###, elenchi, `codice` e {services}. */
+function fairconsent_guide_html( string $text ): string {
+	$html = '';
+	foreach ( array_slice( preg_split( '/^## /m', str_replace( "\r", '', $text ) ), 1 ) as $i => $section ) {
+		$blocks = preg_split( '/\n{2,}/', trim( $section ) );
+		$html  .= '<details' . ( $i ? '' : ' open' ) . '><summary>' . esc_html( array_shift( $blocks ) ) . '</summary>';
+		foreach ( $blocks as $block ) {
+			$safe = preg_replace( '/`([^`]+)`/', '<code>$1</code>', esc_html( $block ) );
+			if ( '{services}' === $block ) {
+				$html .= fairconsent_guide_services();
+			} elseif ( 0 === strpos( $block, '### ' ) ) {
+				$html .= '<h3>' . substr( $safe, 4 ) . '</h3>';
+			} elseif ( preg_match( '/^(-|\d+\.) /', $block, $m ) ) {
+				$tag   = '-' === $m[1] ? 'ul' : 'ol';
+				$html .= "<$tag>" . preg_replace( '/^(?:-|\d+\.) (.+)$/m', '<li>$1</li>', $safe ) . "</$tag>";
+			} else {
+				$html .= "<p>$safe</p>";
+			}
+		}
+		$html .= '</details>';
+	}
+	return $html;
+}
+
+function fairconsent_tab_guide(): void {
+	$intro = sprintf( /* translators: 1: version number, 2: address of the Versions tab */ __( 'This guide describes version %1$s, the one installed on this site. The latest changes are in <a href="%2$s">Versions</a>.', 'fairconsent' ), FAIRCONSENT_VERSION, '#fc-versioni' );
+	echo '<section data-tab="guida"><h2>' . esc_html__( 'Guide', 'fairconsent' ) . '</h2><p>' . wp_kses( $intro, FAIRCONSENT_PANEL_HTML ) . '</p>' . wp_kses_post( fairconsent_guide_html( file_get_contents( dirname( FAIRCONSENT_FILE ) . '/guide-' . fairconsent_lang() . '.txt' ) ) ) . '</section>';
 }
 
 /** Il changelog in HTML: un titolo per versione e un elenco delle novità. Il titolo generale si salta. */

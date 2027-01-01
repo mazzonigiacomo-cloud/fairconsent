@@ -24,7 +24,7 @@
 			if ( a.hash === '#fc-' + tab ) a.setAttribute( 'aria-current', 'page' );
 			else a.removeAttribute( 'aria-current' );
 		} );
-		save.hidden = tab === 'panoramica' || tab === 'versioni';
+		save.hidden = [ 'panoramica', 'guida', 'versioni' ].indexOf( tab ) > -1;
 		d.querySelectorAll( '#fairconsent-form, .fc-action' ).forEach( function ( f ) {
 			f.setAttribute( 'action', f.getAttribute( 'action' ).split( '#' )[ 0 ] + '#fc-' + tab );
 		} );

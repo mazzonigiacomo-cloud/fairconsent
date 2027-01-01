@@ -1,5 +1,5 @@
 // Crea dist/ con zip, update.json e note. Con --publish crea anche la release su GitHub.
-// Uso: node tools/release.mjs [--publish]
+// Uso: node tools/release.mjs [--publish] [--guida-ok]
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 
@@ -8,6 +8,11 @@ const fail = (message) => { console.error(message); process.exit(1); };
 
 // Si legge dal commit, non dai file: lo zip contiene esattamente ciò che si verifica qui.
 if (run('git', 'status', '--porcelain')) fail('Ci sono modifiche non salvate in un commit.');
+// Anche la guida del pannello deve essere al passo: si confronta con l'ultima versione pubblicata.
+run('git', 'fetch', '--tags', '--quiet', 'origin');
+try {
+	execFileSync('node', ['tools/guide.mjs', ...process.argv.slice(2)], { stdio: 'inherit' });
+} catch { process.exit(1); }
 const main = readFileSync('fairconsent/fairconsent.php', 'utf8');
 const changelog = readFileSync('fairconsent/CHANGELOG.md', 'utf8');
 const header = (name) => main.match(new RegExp(`^ \\* ${name}: (.+?)\\r?$`, 'm'))[1];

@@ -1,5 +1,10 @@
 # Storico delle versioni
 
+## 2.10.0 - 2027-01-01
+- FairConsent ha una voce propria nel menu di WordPress, con l'icona del biscotto. Non è più dentro Impostazioni.
+- Nuova scheda «Guida»: spiega come usare il plugin, in italiano e in inglese. Descrive sempre la versione installata, con l'elenco aggiornato dei servizi riconosciuti e dei loro cookie.
+- Le tabelle di privacy e cookie policy hanno la stessa grandezza del testo, un po' più piccola di quella della pagina, anche se il tema ne impone un'altra alle celle.
+
 ## 2.9.0 - 2027-01-01
 - La privacy policy raccoglie i trattamenti in una tabella come quella della cookie policy: dati, finalità, base giuridica e conservazione, una riga per trattamento. Compare da sola in tutti i siti.
 - Le tabelle delle due policy hanno bordi e angoli come i pulsanti del sito, oppure come scelto in Banner.

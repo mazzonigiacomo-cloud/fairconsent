@@ -1,0 +1,113 @@
+## Cosa fa FairConsent
+
+FairConsent mostra ai visitatori l'avviso sui cookie e tiene fermi i servizi che richiedono il consenso finché non lo ricevono. Conserva la prova delle scelte e scrive cookie policy e privacy policy, che si aggiornano da sole.
+
+I testi sono una bozza di partenza: rileggili e, per i casi delicati, falli controllare da un consulente privacy. Il plugin da solo non garantisce che il sito sia in regola.
+
+## Primi passi
+
+1. In «Documenti» completa i dati del «Titolare del trattamento».
+2. Nella «Panoramica» crea cookie policy e privacy policy con «Crea e pubblica».
+3. Premi «Scansiona il sito» e tieni aperta la pagina fino alla fine. Così si trovano servizi, domini esterni e moduli.
+4. Guarda l'elenco delle cose da completare, sempre nella «Panoramica». Ogni voce ha un pulsante che porta al punto giusto.
+5. Se il sito ha un altro banner dei cookie, disattivalo: due avvisi insieme si contraddicono.
+
+Ripeti la scansione quando aggiungi al sito un video, una mappa, un modulo o un nuovo strumento.
+
+## Cosa vede chi visita il sito
+
+Alla prima visita compare il banner con «Accetta», «Rifiuta» e «Personalizza». Chiuderlo con la X equivale a rifiutare.
+
+- Con «Personalizza» si sceglie per categoria: «Contenuti esterni», «Statistiche» e «Marketing». I «Necessari» sono sempre attivi.
+- Al posto di un video o di una mappa bloccati compare un riquadro con «Consenti e mostra». Il consenso dato lì vale per tutta la categoria.
+- Dopo la scelta resta sul bordo dello schermo un pulsante con il biscotto, per cambiare idea quando si vuole.
+
+La scelta vale circa sei mesi. Il banner torna prima solo se sul sito arriva un servizio nuovo che richiede il consenso, o se ne cambi la categoria.
+
+Se il sito usa solo strumenti necessari il banner resta nascosto, perché non c'è nulla da chiedere. Per mostrarlo comunque, in «Banner» imposta «Mostra il banner» su «Sempre, alla prima visita».
+
+## Aspetto del banner
+
+La scheda «Banner» ha un'anteprima che cambia prima di salvare, per computer e telefono.
+
+- «Posizione» e «Lato» decidono dove appare. Il lato vale anche per il pulsante con il biscotto.
+- «Colori» e «Angoli dei pulsanti» riprendono quelli del sito. Si leggono quando visiti la home da amministratore: se hai cambiato grafica, aprila una volta. Oppure scegli «Scelti da me».
+- I colori e gli angoli valgono anche per le tabelle di cookie policy e privacy policy.
+
+I pulsanti per accettare e rifiutare hanno sempre lo stesso stile: lo chiede il Garante, quindi non si possono rendere diversi.
+
+## Servizi e domini esterni
+
+La scheda «Servizi» elenca ciò che è stato trovato sul sito, con la sua categoria. La categoria decide se il servizio parte subito o aspetta il consenso.
+
+- Se usi un servizio che non risulta, per esempio dentro Google Tag Manager, cercalo in «Altri servizi riconosciuti» e spunta «Segnato a mano».
+- In «Domini esterni» ci sono gli indirizzi che FairConsent non conosce. Finché non scegli, partono senza consenso. Usa «È necessario» solo per ciò che serve al servizio chiesto dal visitatore, come un pagamento.
+- In «Servizi non in elenco» puoi aggiungere uno strumento che manca.
+- Se hai tolto un servizio dal sito, premi «Azzera servizi rilevati» e ripeti la scansione.
+
+Impostare un servizio come necessario lo fa partire per tutti, anche per chi rifiuta. Fallo solo se puoi giustificarlo.
+
+## Servizi riconosciuti
+
+Questi servizi sono già conosciuti: FairConsent li trova, li mette nella categoria indicata e ne elenca i cookie nella cookie policy. La categoria si può cambiare nella scheda «Servizi».
+
+{services}
+
+## Cookie policy e privacy policy
+
+Le due pagine si compongono con i dati della scheda «Documenti», i plugin attivi e i servizi trovati. Quando qualcosa cambia si aggiornano da sole, purché le pagine contengano questi codici:
+
+- `[fairconsent_cookie_policy]` per la cookie policy
+- `[fairconsent_privacy_policy]` per la privacy policy
+- `[fairconsent_preferences]` per un link che riapre le preferenze. Nei page builder basta un link all'indirizzo `#fairconsent`.
+
+In «Attività descritte nella privacy policy» puoi correggere ciò che non è stato rilevato bene, scegliendo «Presente» o «Assente». I trattamenti che il plugin non può conoscere vanno scritti in «Altri trattamenti».
+
+«Conserva le richieste per (mesi)» è una promessa ai visitatori: indica il tempo che rispetti davvero, perché il plugin non cancella le email che ricevi.
+
+## Casella privacy nei moduli
+
+Ai moduli che chiedono email, telefono o un messaggio FairConsent può aggiungere la casella «Ho letto la privacy policy», obbligatoria per inviare. Si decide in «Documenti», con «Aggiungi dove manca» o «Segnala soltanto».
+
+- La casella conferma la lettura, non è un consenso. Per newsletter e marketing ne serve una a parte.
+- La spunta non compare nei messaggi che ricevi. Per averla anche lì, inserisci la casella direttamente nel modulo.
+
+## Registro consensi
+
+Nel «Registro consensi» c'è la prova delle scelte: un codice casuale, la data e la scelta fatta, mai l'indirizzo IP. Trovi anche i totali degli ultimi 30 giorni.
+
+- «Esporta registro (CSV)» scarica tutto, per esempio se serve a un controllo.
+- «Conserva i consensi per (mesi)» stabilisce dopo quanto si cancellano da soli.
+- Se disinstalli il plugin il registro resta, a meno che tu non abbia spuntato «Elimina anche registro e impostazioni».
+
+## Annunci Google AdSense
+
+Questa parte serve solo se il sito mostra annunci AdSense. Google chiede un banner certificato, e FairConsent non lo è. Può però far chiedere quel consenso al messaggio di Google.
+
+1. Nella scheda «Servizi», in «Consenso per gli annunci», scegli «Messaggio di Google».
+2. Segui i passaggi che compaiono lì per creare il messaggio in AdSense, con il pulsante «Non acconsento».
+3. Salva e visita il sito senza blocco degli annunci. L'avviso nella «Panoramica» sparisce quando il messaggio ha funzionato davvero.
+
+Con questa scelta i visitatori vedono solo il messaggio di Google. Gli altri servizi restano fermi finché non li attivano dalle preferenze.
+
+## Domande frequenti
+
+### Non vedo il banner
+
+Probabilmente hai già scelto: prova in una finestra anonima. Se non compare nemmeno lì, guarda la «Panoramica»: forse nessun servizio richiede il consenso, oppure c'è un avviso che spiega cosa gli impedisce di comparire.
+
+### Ho cambiato un'impostazione ma il sito è uguale
+
+La cache dei plugin più diffusi si svuota da sola. Quella dell'hosting o di una CDN va svuotata a mano.
+
+### Un video o una mappa non si vede più
+
+È bloccato finché il visitatore non dà il consenso, ed è il comportamento corretto. Chi vuole vederlo preme «Consenti e mostra».
+
+### Le statistiche contano meno visite di prima
+
+Dipende dal blocco: chi rifiuta non viene misurato. Le visite reali non sono diminuite.
+
+### Come si aggiorna il plugin?
+
+Come gli altri, dalla pagina Plugin di WordPress. Quando c'è una versione nuova la «Panoramica» lo segnala con «Aggiorna ora». Impostazioni e registro restano.

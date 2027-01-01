@@ -51,7 +51,7 @@ try {
 	if (await page.locator('#user_login').count()) { await page.fill('#user_login', 'admin'); await page.fill('#user_pass', 'password'); await page.click('#wp-submit'); await page.waitForURL('**/wp-admin/**'); }
 	for (const [n, tab] of [[5, 'panoramica'], [6, 'banner'], [7, 'servizi'], [8, 'registro']]) {
 		await page.goto('about:blank');
-		await page.goto(`${HOME}/wp-admin/options-general.php?page=fairconsent#fc-${tab}`);
+		await page.goto(`${HOME}/wp-admin/admin.php?page=fairconsent#fc-${tab}`);
 		if (tab === 'banner') await page.waitForTimeout(4000);
 		await shot(n);
 	}

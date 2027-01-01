@@ -6,7 +6,7 @@ Non garantisce da solo la conformità di un sito e non è un CMP certificato Goo
 
 ## Installazione
 1. Scarica `fairconsent.zip` dall'ultima release e caricalo in Plugin > Aggiungi.
-2. In Impostazioni > FairConsent completa i dati del titolare, crea cookie policy e privacy policy e controlla l'aspetto del banner.
+2. Nel menu FairConsent completa i dati del titolare, crea cookie policy e privacy policy e controlla l'aspetto del banner.
 3. Premi «Scansiona il sito» nella Panoramica (o visita da amministratore le pagine principali), così vengono rilevati i servizi, i moduli e i dati che questi chiedono. La cache dei plugin più diffusi si svuota da sola; quella di hosting o CDN va svuotata a mano.
 4. Controlla gli avvisi nel pannello, valuta i domini esterni segnalati e togli eventuali altri banner.
 
@@ -18,7 +18,8 @@ Se il sito usa solo strumenti necessari il banner resta nascosto: il pannello lo
 
 ## Nuova versione
 1. Aggiorna `Version` e `FAIRCONSENT_VERSION`, `CHANGELOG.md` e, se hai ricontrollato le norme, `FAIRCONSENT_LAW_CHECKED`.
-2. Esegui i test, fai il commit, poi `node tools/release.mjs --publish`. I siti vedono l'aggiornamento entro circa 12 ore.
+2. Aggiorna la guida del pannello, `guide-it.txt` e `guide-en.txt`. `node tools/guide.mjs` controlla che segua il plugin; lo fa anche la pubblicazione, che si ferma se il pannello è cambiato e la guida no. Se la modifica non la riguarda, aggiungi `--guida-ok`.
+3. Esegui i test, fai il commit, poi `node tools/release.mjs --publish`. I siti vedono l'aggiornamento entro circa 12 ore.
 
 ## Traduzioni
 I testi del pannello sono in inglese nel codice e in italiano in `fairconsent/languages/fairconsent-it_IT.po`. Dopo ogni modifica esegui `node tools/mo.mjs`: compila il file e segnala i testi senza traduzione.

@@ -42,6 +42,7 @@ function fairconsent_rights_html( bool $it ): string {
 
 /**
  * Stile delle tabelle: bordi e angoli come i pulsanti del sito, testo con i colori della pagina.
+ * Il testo è un po' più piccolo di quello della pagina; !important perché molti temi danno una misura alle celle.
  * Sul telefono ogni riga diventa una scheda; i ruoli nell'HTML la fanno restare una tabella per i lettori di schermo.
  */
 function fairconsent_table_css(): string {
@@ -53,9 +54,9 @@ function fairconsent_table_css(): string {
 		return min( 12, (int) $m[0] );
 	}, $style['corners'] );
 	$edge  = "1px solid rgba($rgb,.5);border-radius:$round";
-	return "<style>$t{display:table;width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;overflow:hidden;border:$edge;margin:16px 0 28px;font-size:15px;line-height:1.5}"
+	return "<style>$t{display:table;width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;overflow:hidden;border:$edge;margin:16px 0 28px;font-size:max(14px,.9em)!important;line-height:1.5!important}"
 		. "$t tr{background:none;border:0}"
-		. "$t th,$t td{box-sizing:border-box;padding:10px 14px;border:0;border-bottom:1px solid rgba(128,128,128,.35);background:none;color:inherit;font-size:inherit;text-align:left;vertical-align:top;white-space:normal;overflow-wrap:anywhere}"
+		. "$t th,$t td{box-sizing:border-box;padding:10px 14px;border:0;border-bottom:1px solid rgba(128,128,128,.35);background:none;color:inherit;font-size:inherit!important;line-height:inherit!important;text-align:left;vertical-align:top;white-space:normal;overflow-wrap:anywhere}"
 		. "$t thead th{background:rgba($rgb,.1);border-bottom:2px solid rgb($rgb);font-weight:600}"
 		. "$t tbody tr:last-child td{border-bottom:0}"
 		. "$t td:first-child{font-weight:600}"

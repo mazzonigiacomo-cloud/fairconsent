@@ -430,6 +430,7 @@ $auto = fairconsent_sanitize( array() );
 update_option( 'fairconsent_site_colors', array( 'accent' => '#aa0000', 'bg' => '#ffffff', 'fg' => '#222222', 'corners' => '0px 20px 0px 20px' ) );
 $privacy = fairconsent_privacy();
 check( 'privacy: una tabella, una riga per trattamento', 1 === substr_count( $privacy, '<table' ) && substr_count( $privacy, '<tr' ) === 2 + count( fairconsent_activities() ) && substr_count( $privacy, '<td' ) === substr_count( $privacy, 'data-label="' ) );
+check( 'tabelle: testo più piccolo della pagina, anche se il tema ne impone un altro', 2 === substr_count( $privacy . fairconsent_policy(), 'font-size:max(14px,.9em)!important' ) && 2 === substr_count( $privacy . fairconsent_policy(), 'font-size:inherit!important' ) );
 check( 'tabelle: bordo e angoli del sito, non oltre 12px', false !== strpos( $privacy, 'border:1px solid rgba(170,0,0,.5);border-radius:0px 12px 0px 12px' ) );
 check( 'angoli del sito', '0px 20px 0px 20px' === fairconsent_style( $auto )['corners'] );
 check( 'angoli scelti a mano', '9px' === fairconsent_style( array( 'corners' => 'manual', 'radius' => 9 ) + $auto )['corners'] );
@@ -515,11 +516,20 @@ foreach ( array( 'data-when="corners=manual"', 'min="6"', 'max="120"', 'form="fa
 }
 check( 'il filtro del pannello conserva la scelta attuale', 1 === preg_match( '/<option [^>]*selected[^>]*>Solo quando serve/', $panel ) );
 
+$guide = substr( $panel, strpos( $panel, 'data-tab="guida"' ), strpos( $panel, 'data-tab="versioni"' ) - strpos( $panel, 'data-tab="guida"' ) );
+check( 'guida: versione installata', false !== strpos( $guide, FAIRCONSENT_VERSION ) );
+foreach ( array( 'it' => 'Primi passi', 'en' => 'First steps' ) as $lang => $title ) {
+	$text = fairconsent_guide_html( file_get_contents( dirname( FAIRCONSENT_FILE ) . "/guide-$lang.txt" ) );
+	check( "guida $lang: sezioni ed elenchi", 11 === substr_count( $text, '<details' ) && false !== strpos( $text, "<summary>$title</summary><ol><li>" ) && ! preg_match( '/`|\{services\}|##|^- /m', $text ) );
+}
+check( 'guida: tutti i servizi del catalogo', count( fairconsent_catalogue() ) === substr_count( $guide, '<th scope="row">' ) && false !== strpos( $guide, '__paypal_storage__' ) );
+check( 'guida: codici ed elenchi resi, nessun segno rimasto', false !== strpos( $guide, '<code>[fairconsent_cookie_policy]</code>' ) && false !== strpos( $guide, '<ol><li>' ) && ! preg_match( '/`|\{services\}|##|>- /', $guide ) );
+
 unload_textdomain( 'fairconsent', true );
 ob_start();
 fairconsent_admin_page();
 $panel = wp_strip_all_tags( ob_get_clean() );
-check( 'pannello in inglese', false !== strpos( $panel, 'Scan the site' ) && false !== strpos( $panel, 'The cookie policy is missing' ) );
+check( 'pannello in inglese', false !== strpos( $panel, 'First steps' ) && false !== strpos( $panel, 'Scan the site' ) && false !== strpos( $panel, 'The cookie policy is missing' ) );
 preg_match_all( '/[^.\n]*(?:[àèéìòù«»]|\b(?:il|della|del|che|con|una|sito|senza)\b)[^.\n]*/u', $panel, $left );
 check( 'pannello in inglese senza testi italiani: ' . implode( ' | ', array_map( 'trim', $left[0] ) ), ! $left[0] );
 
