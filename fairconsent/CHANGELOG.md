@@ -1,5 +1,8 @@
 # Storico delle versioni
 
+## 2.12.0 - 2027-01-01
+- In Documenti, «Riga di link in fondo alla pagina» ha la scelta «Nel footer del sito»: se il footer ha già i link alle policy, quelli mancanti si aggiungono lì accanto con lo stesso aspetto e la riga sparisce. Se non li ha, la riga resta. È spenta finché non la scegli, e il pannello dice cosa ha trovato.
+
 ## 2.11.0 - 2027-01-01
 - In Banner, con «Scelti da me», si può cambiare il colore di ogni parte: titolo, link, bordo e linee, testo e bordo dei pulsanti, linguetta, biscotto e caselle, oltre a sfondo, testo e pulsanti. Ogni colore nuovo parte da «Automatico».
 - Chi non cambia nulla tiene l'aspetto di prima. Passando a «Scelti da me» si parte dai colori che il banner ha già.

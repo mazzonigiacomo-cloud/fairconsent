@@ -63,6 +63,8 @@ The two pages are built from the details in the “Documents” tab, the active 
 - `[fairconsent_privacy_policy]` for the privacy policy
 - `[fairconsent_preferences]` for a link that reopens the preferences. In page builders a link to `#fairconsent` is enough.
 
+At the bottom of every page a row links to the policies and the preferences. If the site footer already links to the policies, under “Row of links at the bottom of the page” choose “In the site footer”: the missing links are added next to them and the row disappears. Then visit the home page as an administrator and check the result.
+
 Under “Activities described in the privacy policy” you can correct what was not detected properly, by choosing “Present” or “Absent”. Processing that the plugin cannot know about goes in “Other processing”.
 
 “Keep requests for (months)” is a promise to visitors: enter the time you actually respect, because the plugin does not delete the emails you receive.

@@ -509,6 +509,43 @@ const scenarios = {
 			await f.click('Accetta tutto');
 			check(`footer ${value}: scelta modificabile`, (await f.choice())?.length === 3 && await f.fab() === 1);
 		}
+		// Link nel footer del sito: footer finti di tipo diverso messi prima della riga del plugin.
+		await v.page.goto(base + 'wp-admin/admin.php?page=fairconsent#fc-documenti');
+		await v.page.selectOption('[name="fairconsent_settings[footer_links]"]', 'site');
+		await v.click('Salva modifiche');
+		await v.page.waitForURL('**settings-updated=true**');
+		const withFooter = async (html, options) => {
+			const f = await visitor(b, 'ok', options);
+			const privacy = await f.page.evaluate(() => window.fairconsent.privacy);
+			await f.page.route(URL_HOME, async (r) => { const x = await r.fetch(); await r.fulfill({ response: x, body: (await x.text()).replace('<div class="fairconsent-footer"', html.replaceAll('@@', privacy) + '$&') }); });
+			await f.open();
+			f.text = () => f.page.locator('#prova').evaluate((e) => e.innerText.replace(/\s+/g, ' ').trim());
+			return f;
+		};
+		const list = await withFooter('<footer id="prova"><style>#prova li{display:inline-block}#uno{color:rgb(1,2,3);font-size:13px}</style><ul><li class="current-menu-item"><a id="uno" href="@@" target="_blank" aria-current="page"><i>★</i></a></li></ul></footer>'.replace('<i>★</i>', '<svg width="9" height="9"></svg><span>Privacy</span>'));
+		check('footer site: voce aggiunta all\'elenco, riga tolta', await list.text() === 'Privacy Preferenze sui cookie' && await list.page.locator('#prova li').count() === 2 && (await list.footer()).length === 0, await list.text());
+		const added = list.page.locator('#prova li:last-child a');
+		check('footer site: stesso aspetto, senza copiare id e stato', await added.evaluate((e) => { const s = getComputedStyle(e); return s.color + s.fontSize + !!e.querySelector('svg') + e.id + e.target + e.parentNode.className + e.hasAttribute('aria-current'); }) === 'rgb(1, 2, 3)13pxtruefalse');
+		await list.click('Rifiuta');
+		await added.click();
+		check('footer site: il link apre le preferenze', await list.dialog() === 1);
+		const inline = await withFooter('<div class="site-footer" id="prova"><p>© Prova | <a href="/note/">Note</a> | <a href="@@">Privacy</a></p></div>');
+		check('footer site: separatore ripetuto', await inline.text() === '© Prova | Note | Privacy | Preferenze sui cookie', await inline.text());
+		const alone = await withFooter('<footer id="prova"><div class="c">© Prova</div><div class="c"><a href="@@">Privacy</a></div></footer>');
+		check('footer site: link da solo nel blocco, non si ripete il blocco', await alone.page.locator('#prova .c').count() === 2 && await alone.text() === '© Prova Privacy · Preferenze sui cookie', await alone.text());
+		const blocks = await withFooter('<footer id="prova"><div class="c"><a href="/note/">Note</a></div><div class="c"><a href="@@">Privacy</a></div></footer>');
+		check('footer site: blocchi uguali, se ne aggiunge uno', await blocks.page.locator('#prova .c').count() === 3, await blocks.text());
+		const ready = await withFooter('<footer id="prova"><a href="@@">Privacy</a> <a href="#fairconsent">Cookie</a></footer>');
+		check('footer site: link già presenti, nessun doppione', await ready.text() === 'Privacy Cookie' && (await ready.footer()).length === 0, await ready.text());
+		for (const [name, html] of [['senza link', '<footer id="prova"><a href="/note/">Note</a></footer>'], ['link nascosto', '<footer id="prova">x<a style="display:none" href="@@">Privacy</a></footer>'], ['link solo nel testo', '<main><footer id="prova"><a href="@@">Privacy</a></footer></main>']]) {
+			const f = await withFooter(html);
+			check(`footer site: ${name}, la riga resta`, (await f.footer()).length === 2, await f.footer());
+		}
+		const saw = v.page.waitForResponse((r) => (r.request().postData() || '').includes('action=fairconsent_footer'));
+		await v.page.goto(base);
+		await saw;
+		await v.page.goto(base + 'wp-admin/admin.php?page=fairconsent#fc-documenti');
+		check('footer site: il pannello dice cosa ha trovato', (await v.page.locator('[data-when="footer_links=site"]').innerText()).includes('quindi la riga resta'));
 		check('amministratore: casella disattivabile', await n.page.locator('.fairconsent-privacy').count() === 0);
 		// Azzera tutto, poi la scansione deve ritrovarlo da sola. Una pagina non risponde.
 		await v.page.goto(base + 'wp-admin/admin.php?page=fairconsent#fc-servizi');

@@ -63,6 +63,8 @@ Le due pagine si compongono con i dati della scheda «Documenti», i plugin atti
 - `[fairconsent_privacy_policy]` per la privacy policy
 - `[fairconsent_preferences]` per un link che riapre le preferenze. Nei page builder basta un link all'indirizzo `#fairconsent`.
 
+In fondo a ogni pagina una riga porta alle policy e alle preferenze. Se il footer del sito ha già i link alle policy, in «Riga di link in fondo alla pagina» scegli «Nel footer del sito»: i link mancanti si aggiungono lì accanto e la riga sparisce. Poi visita la home da amministratore e controlla il risultato.
+
 In «Attività descritte nella privacy policy» puoi correggere ciò che non è stato rilevato bene, scegliendo «Presente» o «Assente». I trattamenti che il plugin non può conoscere vanno scritti in «Altri trattamenti».
 
 «Conserva le richieste per (mesi)» è una promessa ai visitatori: indica il tempo che rispetti davvero, perché il plugin non cancella le email che ricevi.

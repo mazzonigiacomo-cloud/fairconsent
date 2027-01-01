@@ -422,6 +422,93 @@
 		}
 	}, true);
 
+	/* «Nel footer del sito»: i link mancanti vanno accanto a quelli delle policy che il footer ha già. Se non ce ne sono resta la riga in fondo. */
+	function address(href) {
+		try {
+			var u = new URL(href, location.href);
+			return u.hostname.replace(/^www\./, '') + u.pathname.replace(/\/+$/, '') + u.search;
+		} catch (e) { return ''; }
+	}
+	function siteFooter(a) {
+		var f = a.closest('footer,[role=contentinfo],[class*=footer i],[id*=footer i]');
+		return f && f !== d.body && !f.querySelector('main') && !a.closest('main,article,#wpadminbar,.fairconsent-footer') && a.getClientRects().length ? f : null;
+	}
+	/* L'elemento da ripetere: il link, oppure la voce di elenco o il blocco che contiene solo lui e ha accanto altri blocchi uguali con un link. */
+	function entry(a) {
+		var n = a, best = a, top = siteFooter(a);
+		while (best.tagName !== 'LI' && n.parentNode !== top && n.parentNode.children.length === 1 && n.parentNode.textContent.trim() === n.textContent.trim()) {
+			n = n.parentNode;
+			if (n.tagName === 'LI' || Array.from(n.parentNode.children).some(function (s) { return s !== n && s.tagName === n.tagName && s.className === n.className && s.querySelector('a[href]'); })) best = n;
+		}
+		return best;
+	}
+	/* Molti page builder danno lo stile con l'id, che in una copia non si può ripetere: si riportano i valori. */
+	var LOOKS = ['color', 'fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'lineHeight', 'letterSpacing', 'textTransform', 'textDecorationLine', 'display', 'opacity', 'backgroundColor', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'marginTop', 'marginRight', 'marginBottom', 'marginLeft'];
+	function family(n) { return [n].concat(Array.from(n.querySelectorAll('*'))); }
+	function addLink(like, after, href, text) {
+		var item = entry(like), copy = item.cloneNode(true), before = item.previousSibling, sign = item.previousElementSibling;
+		var old = family(item), now = family(copy), link = now[old.indexOf(like)];
+		now.forEach(function (n) {
+			n.removeAttribute('id');
+			n.removeAttribute('aria-current');
+			n.removeAttribute('onclick');
+			Array.from(n.classList).forEach(function (c) { if (/current|active/i.test(c)) n.classList.remove(c); });
+		});
+		['target', 'title', 'aria-label', 'rel'].forEach(function (k) { link.removeAttribute(k); });
+		link.setAttribute('href', href);
+		if (href === '#fairconsent') link.setAttribute('data-fairconsent-open', '');
+		/* Il testo nuovo va nel primo pezzo di testo, così icone e contenitori restano. */
+		var texts = d.createTreeWalker(link, NodeFilter.SHOW_TEXT), t, done = false;
+		while ((t = texts.nextNode())) {
+			if (!t.nodeValue.trim()) continue;
+			t.nodeValue = done ? '' : text;
+			done = true;
+		}
+		if (!done) link.textContent = text;
+		/* Ripete anche il separatore: testo tra i link, oppure un elemento con un solo segno. */
+		var gap = before && before.nodeType === 3 && before.previousSibling ? before.nodeValue : '';
+		var mark = sign && !sign.querySelector('a') && sign.tagName !== 'A' && /^\S{1,2}$/.test(sign.textContent.trim()) ? sign.cloneNode(true) : null;
+		/* Link in linea senza un modello da seguire: un punto li tiene distinti. Flex e grid li distanziano da soli. */
+		var beside = Array.from(item.parentNode.childNodes).some(function (n) { return n.nodeType === 3 && n.nodeValue.trim(); });
+		if (item.tagName === 'A' && !gap.trim() && !mark && (beside || (item.parentNode.children.length === 1 && !/flex|grid/.test(getComputedStyle(item.parentNode).display)))) gap = ' · ';
+		[d.createTextNode(gap || ' '), mark, mark && d.createTextNode(' '), copy].forEach(function (n) {
+			if (!n) return;
+			after.parentNode.insertBefore(n, after.nextSibling);
+			after = n;
+		});
+		old.forEach(function (n, i) {
+			if (!n.id) return;
+			var a = getComputedStyle(n), b = getComputedStyle(now[i]);
+			LOOKS.forEach(function (k) {
+				/* shortcut: un margine auto si legge già in pixel; oltre 40 si considera tale, da rivedere se un footer usa davvero margini così ampi. */
+				if (a[k] !== b[k] && !(/^margin/.test(k) && parseFloat(a[k]) > 40)) now[i].style[k] = a[k];
+			});
+		});
+		return copy;
+	}
+	function useSiteFooter() {
+		var row = d.querySelector('.fairconsent-footer');
+		if (!row) return;
+		var all = Array.from(d.querySelectorAll('a[href]')).filter(siteFooter);
+		var wanted = [[C.policy, T.policy], [C.privacy, T.privacy]].filter(function (l) { return l[0]; });
+		var has = function (href) { return all.filter(function (a) { return address(a.href) === address(href); }); };
+		var found = wanted.reduce(function (list, l) { return list.concat(has(l[0])); }, []);
+		var state = 'missing';
+		if (found.length) {
+			var missing = wanted.filter(function (l) { return !has(l[0]).length; });
+			if (!all.some(function (a) { return a.matches('[data-fairconsent-open],a[href$="#fairconsent"]'); })) missing.push(['#fairconsent', T.prefs]);
+			/* Si parte dall'ultimo della riga; come modello va meglio un link che non sia quello della pagina aperta. */
+			var last = all.filter(function (a) { return found.indexOf(a) > -1; }).pop();
+			var like = has(last.href).concat(found).filter(function (a) { return entry(a).parentNode === entry(last).parentNode && address(a.href) !== address(location.href); })[0] || last;
+			var after = entry(last);
+			missing.forEach(function (l) { after = addLink(like, after, l[0], l[1]); });
+			row.remove();
+			state = missing.length ? 'added' : 'complete';
+		}
+		/* Il pannello racconta cosa ha visto l'amministratore nella home. */
+		if (C.nonce && C.footer.state !== undefined && C.footer.state !== state) fetch(C.ajax, { method: 'POST', credentials: 'same-origin', body: new URLSearchParams({ action: 'fairconsent_footer', _wpnonce: C.nonce, state: state }) }).catch(function () {});
+	}
+
 	/* Moduli che raccolgono dati senza una casella sulla privacy. */
 	var DATA = 'input[type=email],input[type=tel],textarea';
 	var SKIP = '[role=search],#commentform,.woocommerce-checkout,.woocommerce-cart-form,.woocommerce-form,.cart,#wpadminbar form';
@@ -548,6 +635,7 @@
 	if (!C.preview && pending()) send(pending(), true);
 	release();
 	boxes();
+	if (C.footer) useSiteFooter();
 	idle();
 	if (A) {
 		var early = A.news;

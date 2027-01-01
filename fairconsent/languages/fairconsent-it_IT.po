@@ -760,3 +760,24 @@ msgstr "Si legge male: %s. Scegli un colore che stacchi di più da quello che ha
 
 msgid "Too similar to the colour behind it, so the automatic colour is used: %s."
 msgstr "Troppo simile al colore che ha dietro, quindi si usa quello automatico: %s."
+
+msgid "In the site footer"
+msgstr "Nel footer del sito"
+
+msgid "Site footer"
+msgstr "Footer del sito"
+
+msgid "The missing links are added next to the policy links already in the footer, with the same look, and the row disappears. If the footer does not link to these policies the row stays."
+msgstr "I link mancanti si aggiungono accanto a quelli delle policy già presenti nel footer, con lo stesso aspetto, e la riga sparisce. Se il footer non ha link a queste policy la riga resta."
+
+msgid "On the last visit the links were added to the footer: check how they look."
+msgstr "All'ultima visita i link sono stati aggiunti nel footer: controlla come si vedono."
+
+msgid "On the last visit the footer already had all the links."
+msgstr "All'ultima visita il footer aveva già tutti i link."
+
+msgid "On the last visit the footer had no visible link to these policies, so the row stays."
+msgstr "All'ultima visita il footer non aveva link visibili a queste policy, quindi la riga resta."
+
+msgid "Not checked yet: save, then visit the home page as an administrator."
+msgstr "Non ancora verificato: salva, poi visita la home da amministratore."

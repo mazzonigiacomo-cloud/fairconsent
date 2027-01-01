@@ -5,6 +5,7 @@ add_action( 'template_redirect', 'fairconsent_start_buffer', 0 );
 add_action( 'wp_footer', 'fairconsent_footer_links' );
 add_action( 'wp_ajax_fairconsent_seen', 'fairconsent_receive_seen' );
 add_action( 'wp_ajax_fairconsent_colors', 'fairconsent_receive_colors' );
+add_action( 'wp_ajax_fairconsent_footer', 'fairconsent_receive_footer' );
 
 function fairconsent_start_buffer(): void {
 	if ( is_feed() || is_robots() || is_customize_preview() ) {
@@ -211,8 +212,8 @@ function fairconsent_head_scripts(): string {
 	}
 	$lang     = fairconsent_lang();
 	$str      = fairconsent_strings( $lang );
-	// Senza la riga in fondo il banner deve indicare il pulsante, che c'è sempre dopo la scelta.
-	$str['text'] .= ' ' . $str[ 'off' === $settings['footer_links'] ? 'change_off' : 'change' ];
+	// Senza la riga in fondo, o con un link dal nome diverso, il banner deve indicare il pulsante, che c'è sempre dopo la scelta.
+	$str['text'] .= ' ' . $str[ in_array( $settings['footer_links'], array( 'off', 'site' ), true ) ? 'change_off' : 'change' ];
 	$active   = fairconsent_active_services();
 	$services = array();
 	foreach ( fairconsent_services() as $key => $s ) {
@@ -246,6 +247,10 @@ function fairconsent_head_scripts(): string {
 		$config['ads'] = array( 'pub' => fairconsent_publisher() ) + ( $admin ? array( 'state' => fairconsent_ads_state() ) : array() );
 	} else {
 		$config['str'] = array_diff_key( $str, array_flip( array( 'ads', 'ads_text', 'ads_yes', 'ads_no', 'ads_off', 'ads_review' ) ) );
+	}
+	if ( 'site' === $settings['footer_links'] ) {
+		// Lo stato serve solo nella home, dove l'amministratore fa la verifica.
+		$config['footer'] = $admin && is_front_page() ? array( 'state' => (string) get_option( 'fairconsent_footer', '' ) ) : 1;
 	}
 	$scripts = array( 'banner' );
 	if ( $admin ) {
@@ -309,6 +314,19 @@ function fairconsent_receive_colors(): void {
 	$corners           = sanitize_text_field( wp_unslash( $_POST['corners'] ?? '' ) );
 	$colors['corners'] = preg_match( '/^\d{1,2}px( \d{1,2}px){3}\z/', $corners ) ? $corners : '';
 	update_option( 'fairconsent_site_colors', $colors );
+	wp_send_json_success();
+}
+
+function fairconsent_receive_footer(): void {
+	check_ajax_referer( 'fairconsent_seen' );
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_send_json_error( null, 403 );
+	}
+	$state = sanitize_key( wp_unslash( $_POST['state'] ?? '' ) );
+	if ( ! in_array( $state, array( 'added', 'complete', 'missing' ), true ) ) {
+		wp_send_json_error( null, 400 );
+	}
+	update_option( 'fairconsent_footer', $state );
 	wp_send_json_success();
 }
 

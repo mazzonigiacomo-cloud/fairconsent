@@ -373,9 +373,9 @@ $privacy_id = get_option( 'wp_page_for_privacy_policy' );
 $page_id    = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Policy' ) );
 update_option( 'wp_page_for_privacy_policy', $page_id );
 $with = array( 'policy_page' => $page_id );
-check( 'footer: valori ammessi', array( 'all', 'review', 'off' ) === array_map( function ( $v ) {
+check( 'footer: valori ammessi', array( 'all', 'review', 'site', 'off' ) === array_map( function ( $v ) {
 	return fairconsent_sanitize( array( 'footer_links' => $v ) )['footer_links'];
-}, array( 'all', 'review', 'off' ) ) );
+}, array( 'all', 'review', 'site', 'off' ) ) );
 check( 'footer: mancante o non valido vale all', 'all' === fairconsent_sanitize( array() )['footer_links'] && 'all' === fairconsent_sanitize( array( 'footer_links' => 'x' ) )['footer_links'] && 'all' === fairconsent_sanitize( array( 'footer_links' => array( 'off' ) ) )['footer_links'] );
 check( 'footer: siti gia attivi, tre link', 3 === substr_count( $footer( $with ), '<a ' ) );
 check( 'footer: all, tre link', 3 === substr_count( $footer( fairconsent_sanitize( array( 'footer_links' => 'all' ) + $with ) ), '<a ' ) );
@@ -383,6 +383,7 @@ $html = $footer( fairconsent_sanitize( array( 'footer_links' => 'review' ) + $wi
 check( 'footer: review, solo le preferenze', 1 === substr_count( $html, '<a ' ) && false !== strpos( $html, 'data-fairconsent-open' ) );
 $revision = fairconsent_sync_revision();
 purge_due();
+check( 'footer: site, la riga resta nel codice per chi non ha link nel footer', 3 === substr_count( $footer( fairconsent_sanitize( array( 'footer_links' => 'site' ) + $with ) ), '<a ' ) );
 check( 'footer: off, nessuna riga', '' === $footer( fairconsent_sanitize( array( 'footer_links' => 'off' ) + $with ) ) );
 check( 'footer: cache da svuotare, stessa revisione', purge_due() && fairconsent_sync_revision() === $revision );
 $text = function () {
