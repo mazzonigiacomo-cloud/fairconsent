@@ -425,6 +425,21 @@ update_option( 'fairconsent_settings', fairconsent_sanitize( array( 'privacy_box
 check( 'casella non aggiunta: da completare', false !== strpos( $titles(), 'todo: Manca la casella privacy nei moduli' ) && false !== strpos( fairconsent_head_scripts(), '"box":false' ) );
 delete_option( 'fairconsent_forms' );
 check( 'nessun modulo: nessun avviso', false === strpos( $titles(), 'casella privacy' ) );
+$by_hand = function () use ( $titles ) {
+	return false !== strpos( $titles(), 'La privacy policy non si aggiorna da sola' );
+};
+$builder_id = (int) get_option( 'wp_page_for_privacy_policy' );
+check( 'privacy scritta a mano: avviso', $by_hand() );
+update_post_meta( $builder_id, '_bricks_page_content_2', array( array( 'id' => 'a', 'name' => 'text', 'settings' => array( 'text' => '<p>Testo à mano</p>' ) ) ) );
+check( 'privacy scritta a mano in Bricks: avviso', $by_hand() );
+update_post_meta( $builder_id, '_bricks_page_content_2', array( array( 'id' => 'a', 'name' => 'text', 'settings' => array( 'text' => '<p>[fairconsent_privacy_policy]</p>' ) ) ) );
+check( 'privacy con shortcode in Bricks: nessun avviso', ! $by_hand() );
+delete_post_meta( $builder_id, '_bricks_page_content_2' );
+update_post_meta( $builder_id, '_elementor_data', wp_slash( '[{"id":"a","elType":"widget","settings":{"shortcode":"[fairconsent_privacy_policy]"}}]' ) );
+check( 'privacy con shortcode in Elementor: nessun avviso', ! $by_hand() );
+delete_post_meta( $builder_id, '_elementor_data' );
+wp_update_post( array( 'ID' => $builder_id, 'post_content' => '[fairconsent_privacy_policy]' ) );
+check( 'privacy con shortcode nella pagina: nessun avviso', ! $by_hand() );
 update_option( 'wp_page_for_privacy_policy', $privacy_id );
 
 $auto = fairconsent_sanitize( array() );

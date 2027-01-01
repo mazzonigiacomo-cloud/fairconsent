@@ -1,5 +1,8 @@
 # Storico delle versioni
 
+## 2.12.1 - 2027-01-01
+- Il pannello non dice più che la privacy policy non si aggiorna da sola quando lo shortcode è in una pagina fatta con Bricks, Elementor o un altro page builder.
+
 ## 2.12.0 - 2027-01-01
 - In Documenti, «Riga di link in fondo alla pagina» ha la scelta «Nel footer del sito»: se il footer ha già i link alle policy, quelli mancanti si aggiungono lì accanto con lo stesso aspetto e la riga sparisce. Se non li ha, la riga resta. È spenta finché non la scegli, e il pannello dice cosa ha trovato.
 

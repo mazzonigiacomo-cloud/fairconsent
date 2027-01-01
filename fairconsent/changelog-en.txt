@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.12.1 - 2027-01-01
+- The panel no longer says that the privacy policy does not update itself when the shortcode is in a page made with Bricks, Elementor or another page builder.
+
 ## 2.12.0 - 2027-01-01
 - Under Documents, “Row of links at the bottom of the page” has a new choice, “In the site footer”: if the footer already links to the policies, the missing links are added next to them with the same look and the row disappears. If it does not, the row stays. It is off until you choose it, and the panel tells you what it found.
 

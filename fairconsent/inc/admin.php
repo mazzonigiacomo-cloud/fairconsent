@@ -174,6 +174,15 @@ function fairconsent_banner_hidden(): bool {
 }
 
 /**
+ * Vero se la pagina della privacy contiene lo shortcode, anche nei campi dove lo salvano Bricks, Elementor e simili.
+ * shortcut: non vede lo shortcode messo in un template del builder, da estendere se qualche sito lo usa così.
+ */
+function fairconsent_privacy_is_automatic(): bool {
+	$id = (int) get_option( 'wp_page_for_privacy_policy' );
+	return has_shortcode( get_post_field( 'post_content', $id ) . serialize( get_post_meta( $id ) ), 'fairconsent_privacy_policy' );
+}
+
+/**
  * Cosa manca (todo) o merita una valutazione (note) su questo sito.
  * Ogni voce: tipo, titolo, spiegazione, scheda in cui si risolve, eventuale azione immediata.
  */
@@ -189,7 +198,7 @@ function fairconsent_warnings(): array {
 	}
 	if ( ! get_privacy_policy_url() ) {
 		$out[] = array( 'todo', __( 'The privacy policy is missing', 'fairconsent' ), __( 'Create it here, or set it in Settings > Privacy.', 'fairconsent' ), 'documenti', 'fairconsent_create_privacy' );
-	} elseif ( ! has_shortcode( (string) get_post_field( 'post_content', (int) get_option( 'wp_page_for_privacy_policy' ) ), 'fairconsent_privacy_policy' ) ) {
+	} elseif ( ! fairconsent_privacy_is_automatic() ) {
 		$out[] = array( 'note', __( 'The privacy policy does not update itself', 'fairconsent' ), __( 'To make it automatic, replace the text of the page with [fairconsent_privacy_policy].', 'fairconsent' ), 'documenti', '' );
 	}
 	$headless = array_keys( (array) get_option( 'fairconsent_headless', array() ) );
