@@ -286,6 +286,8 @@ function fairconsent_style( array $settings ): array {
 	$site  = (array) get_option( 'fairconsent_site_colors', array() );
 	if ( 'auto' === $settings['colors'] ) {
 		$style = array_merge( $style, array_intersect_key( $site, array_flip( array( 'accent', 'bg', 'fg' ) ) ) );
+	} else {
+		$style += array_filter( array_intersect_key( $settings, array_flip( FAIRCONSENT_PARTS ) ) );
 	}
 	$style['corners'] = 'auto' === $settings['corners'] && ! empty( $site['corners'] ) ? $site['corners'] : $settings['radius'] . 'px';
 	return $style;

@@ -1,5 +1,10 @@
 # Storico delle versioni
 
+## 2.11.0 - 2027-01-01
+- In Banner, con «Scelti da me», si può cambiare il colore di ogni parte: titolo, link, bordo e linee, testo e bordo dei pulsanti, linguetta, biscotto e caselle, oltre a sfondo, testo e pulsanti. Ogni colore nuovo parte da «Automatico».
+- Chi non cambia nulla tiene l'aspetto di prima. Passando a «Scelti da me» si parte dai colori che il banner ha già.
+- L'anteprima mostra anche la linguetta con il biscotto e avvisa se un colore si legge male.
+
 ## 2.10.0 - 2027-01-01
 - FairConsent ha una voce propria nel menu di WordPress, con l'icona del biscotto. Non è più dentro Impostazioni.
 - Nuova scheda «Guida»: spiega come usare il plugin, in italiano e in inglese. Descrive sempre la versione installata, con l'elenco aggiornato dei servizi riconosciuti e dei loro cookie.

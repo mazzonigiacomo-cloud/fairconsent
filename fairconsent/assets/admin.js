@@ -35,14 +35,38 @@
 	}
 
 	var LOOK = [ 'colors', 'accent', 'bg', 'fg', 'layout', 'position', 'corners', 'radius', 'font' ];
+	var autos = d.querySelectorAll( '[data-auto]' );
+	autos.forEach( function ( a ) { LOOK.push( a.dataset.auto ); } );
 	function show() {
 		var url = new URL( preview.dataset.home );
 		url.searchParams.set( 'fairconsent_preview', '1' );
 		LOOK.forEach( function ( n ) {
 			var f = field( n );
-			url.searchParams.set( 'fairconsent_settings[' + n + ']', f.type === 'checkbox' ? + f.checked : f.value );
+			url.searchParams.set( 'fairconsent_settings[' + n + ']', f.type === 'checkbox' ? + f.checked : f.disabled ? '' : f.value );
 		} );
 		frame.src = url;
+	}
+	/* L'anteprima dice quali colori ha calcolato e quali si leggono male. */
+	function peek() {
+		try { return frame.contentWindow.fairconsent.look; } catch ( e ) { return null; }
+	}
+	frame.addEventListener( 'load', function () {
+		var look = peek();
+		if ( ! look ) return;
+		autos.forEach( function ( a ) { if ( a.checked ) field( a.dataset.auto ).value = look.colors[ a.dataset.auto ]; } );
+		d.querySelector( '.fc-colors' ).textContent = field( 'colors' ).value !== 'manual' ? '' : [ 'ignored', 'faint' ].map( function ( type ) {
+			var names = look[ type ].map( function ( n ) { return d.querySelector( 'label[for="cc-' + n + '"]' ).textContent; } );
+			return names.length ? T[ type ].replace( '%s', names.join( ', ' ) ) : '';
+		} ).join( ' ' ).trim();
+	} );
+	autos.forEach( function ( a ) { field( a.dataset.auto ).disabled = a.checked; } );
+	/* La prima volta che si passa ai colori scelti si parte da quelli che il banner ha già. */
+	function seed() {
+		var basic = { accent: '#1f2937', bg: '#ffffff', fg: '#1a1a1a' };
+		/* Se l'anteprima non è ancora pronta bastano i colori letti l'ultima volta dal sito. */
+		var look = peek(), now = look ? look.colors : JSON.parse( preview.dataset.site );
+		if ( ! now.accent || Object.keys( basic ).some( function ( n ) { return field( n ).value !== basic[ n ]; } ) ) return;
+		Object.keys( basic ).forEach( function ( n ) { field( n ).value = now[ n ]; } );
 	}
 	/* La home si vede alla larghezza reale del dispositivo, rimpicciolita quanto basta. */
 	function fit() {
@@ -75,7 +99,10 @@
 		dirty = true;
 		save.querySelector( '[role=status]' ).textContent = T.unsaved;
 		conditions();
-		if ( LOOK.some( function ( n ) { return field( n ) === e.target; } ) ) {
+		var auto = e.target.dataset.auto;
+		if ( auto ) field( auto ).disabled = e.target.checked;
+		if ( e.target === field( 'colors' ) && e.target.value === 'manual' ) seed();
+		if ( auto || LOOK.some( function ( n ) { return field( n ) === e.target; } ) ) {
 			clearTimeout( timer );
 			timer = setTimeout( show, 500 );
 		}

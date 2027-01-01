@@ -253,8 +253,8 @@ msgstr "Apre da sola la home, le pagine e gli ultimi contenuti, e cerca servizi,
 msgid "Nothing to report. Check here again when you add a new service to the site."
 msgstr "Non c'è nulla da segnalare. Ricontrolla qui quando aggiungi al sito un nuovo servizio."
 
-msgid "Accept, Reject, Customise and the X always share the same style, and the text stays readable with any colour, as the Italian data protection authority asks."
-msgstr "Accetta, Rifiuta, Personalizza e la X hanno sempre lo stesso stile, e il testo resta leggibile con qualunque colore: lo chiede il Garante."
+msgid "Accept, Reject, Customise and the X always share the same style, as the Italian data protection authority asks. If a colour you choose makes something hard to read, a notice tells you."
+msgstr "Accetta, Rifiuta, Personalizza e la X hanno sempre lo stesso stile: lo chiede il Garante. Se con un colore scelto da te qualcosa si legge male, compare un avviso."
 
 msgid "Colours read from the site"
 msgstr "Colori letti dal sito"
@@ -727,3 +727,36 @@ msgstr "Cookie o altri dati"
 
 msgid "This guide describes version %1$s, the one installed on this site. The latest changes are in <a href=\"%2$s\">Versions</a>."
 msgstr "Questa guida descrive la versione %1$s, quella installata su questo sito. Le ultime novità sono in <a href=\"%2$s\">Versioni</a>."
+
+msgid "Title"
+msgstr "Titolo"
+
+msgid "Links"
+msgstr "Link"
+
+msgid "Border and lines"
+msgstr "Bordo e linee"
+
+msgid "Button text"
+msgstr "Testo dei pulsanti"
+
+msgid "Button border"
+msgstr "Bordo dei pulsanti"
+
+msgid "Cookie tab"
+msgstr "Linguetta con il biscotto"
+
+msgid "Cookie icon"
+msgstr "Biscotto"
+
+msgid "Preference checkboxes"
+msgstr "Caselle delle preferenze"
+
+msgid "%s: automatic"
+msgstr "%s: automatico"
+
+msgid "Hard to read: %s. Choose a colour that stands out more from the one behind it."
+msgstr "Si legge male: %s. Scegli un colore che stacchi di più da quello che ha dietro."
+
+msgid "Too similar to the colour behind it, so the automatic colour is used: %s."
+msgstr "Troppo simile al colore che ha dietro, quindi si usa quello automatico: %s."

@@ -33,8 +33,25 @@
 
 	/* Qualunque colore si scelga, il testo resta leggibile e i pulsanti visibili. */
 	var fg = contrast(S.bg, S.fg) >= 4.5 ? S.fg : onto(S.bg);
-	var ink = onto(S.accent);
-	var edge = contrast(S.accent, S.bg) >= 3 ? S.accent : fg;
+	/* Colori scelti nel pannello per le singole parti; senza, si calcolano. Un testo quasi invisibile non si accetta: nasconderebbe anche il rifiuto. */
+	var faint = [], ignored = fg === S.fg ? [] : ['fg'];
+	function pick(part, bg, auto) {
+		var c = S[part];
+		if (!c) return auto;
+		if (contrast(c, bg) < 2) { ignored.push(part); return auto; }
+		if (contrast(c, bg) < (part === 'c_icon' ? 3 : 4.5)) faint.push(part);
+		return c;
+	}
+	var heading = pick('c_title', S.bg, fg);
+	var link = pick('c_link', S.bg, fg);
+	var line = S.c_line || fg;
+	var ink = pick('c_ink', S.accent, onto(S.accent));
+	var edge = S.c_edge || (contrast(S.accent, S.bg) >= 3 ? S.accent : fg);
+	var tab = S.c_tab || S.accent;
+	var icon = pick('c_icon', tab, S.c_tab ? onto(tab) : ink);
+	var check = S.c_check || S.accent;
+	/* Il pannello mostra i colori calcolati e avvisa se qualcosa si legge male. */
+	if (C.preview) C.look = { faint: faint, ignored: ignored, colors: { accent: S.accent, bg: S.bg, fg: fg, c_title: heading, c_link: link, c_line: line, c_ink: ink, c_edge: edge, c_tab: tab, c_icon: icon, c_check: check } };
 	var font = (+S.font ? getComputedStyle(d.body).fontFamily + ',' : '') + 'system-ui,sans-serif';
 	var side = C.side === 'right' ? 'right' : 'left';
 	var PLACE = {
@@ -45,17 +62,17 @@
 	};
 
 	var CSS = ':host{all:initial}*{box-sizing:border-box;font-family:' + font + '}' +
-		'.box{background:' + S.bg + ';color:' + fg + ';font-size:16px;line-height:1.5;border:1px solid ' + fg + ';border-radius:' + round + '}' +
-		'h2{font-size:20px;margin:0 56px 8px 0}h3{font-size:16px;margin:0 0 4px}p{margin:0 0 12px}a{color:inherit}' +
+		'.box{background:' + S.bg + ';color:' + fg + ';font-size:16px;line-height:1.5;border:1px solid ' + line + ';border-radius:' + round + '}' +
+		'h2,h3{color:' + heading + '}h2{font-size:20px;margin:0 56px 8px 0}h3{font-size:16px;margin:0 0 4px}p{margin:0 0 12px}a{color:' + link + '}' +
 		'button{min-height:44px;min-width:44px;padding:10px 18px;border:2px solid ' + edge + ';border-radius:' + S.corners + ';background:' + S.accent + ';color:' + ink + ';font-size:16px;font-weight:600;cursor:pointer}' +
 		'button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid ' + fg + ';outline-offset:3px}' +
 		'.x{position:absolute;top:12px;right:12px;padding:0;line-height:1}' +
 		'.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.row button{flex:1 1 150px}' +
 		'.banner{position:fixed;z-index:2147483000;max-height:85vh;overflow:auto;padding:20px;box-shadow:0 8px 32px rgba(0,0,0,.3);' + (PLACE[S.layout] || PLACE.box) + '}' +
 		'dialog{width:min(680px,calc(100vw - 24px));max-height:90vh;overflow:auto;padding:20px}dialog::backdrop{background:rgba(0,0,0,.6)}' +
-		'.cat{border-top:1px solid ' + fg + ';padding:12px 0}.cat label{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600;min-height:32px}.cat p{font-size:14px;margin:4px 0}.cat ul{font-size:14px;margin:4px 0;padding-left:20px}input{width:24px;height:24px;flex:none;accent-color:' + S.accent + '}' +
+		'.cat{border-top:1px solid ' + line + ';padding:12px 0}.cat label{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600;min-height:32px}.cat p{font-size:14px;margin:4px 0}.cat ul{font-size:14px;margin:4px 0;padding-left:20px}input{width:24px;height:24px;flex:none;accent-color:' + check + '}' +
 		/* Linguetta sul bordo dello schermo, più in alto delle chat che di solito stanno nell'angolo. */
-		'.fab{position:fixed;z-index:2147482999;bottom:var(--fairconsent-bottom,96px);display:flex;align-items:center;width:30px;min-width:0;height:44px;box-shadow:0 1px 6px rgba(0,0,0,.2);transition:width .2s;' +
+		'.fab{position:fixed;z-index:2147482999;bottom:var(--fairconsent-bottom,96px);display:flex;align-items:center;width:30px;min-width:0;height:44px;box-shadow:0 1px 6px rgba(0,0,0,.2);transition:width .2s;background:' + tab + ';color:' + icon + ';border-color:' + (S.c_tab || edge) + ';' +
 		(side === 'left' ? 'left:0;justify-content:flex-end;padding:0 4px 0 0;border-width:1px 1px 1px 0;border-radius:0 10px 10px 0}' : 'right:0;padding:0 0 0 4px;border-width:1px 0 1px 1px;border-radius:10px 0 0 10px}') +
 		'.fab:hover,.fab:focus-visible{width:42px}.fab:focus-visible{outline-offset:-4px;outline-color:currentColor}.fab svg{flex:none;width:22px;height:22px}@media(prefers-reduced-motion:reduce){.fab{transition:none}}' +
 		'.ph{padding:20px;text-align:center}' +
@@ -112,13 +129,14 @@
 		]));
 	}
 
-	/* Il logo di assets/icon.svg, con i colori dei pulsanti del sito. */
-	var LOGO = '<svg viewBox="38 44 176 176" aria-hidden="true" fill="' + S.accent + '"><circle cx="126" cy="132" r="88" fill="' + ink + '"/><circle cx="204" cy="62" r="40"/><path d="M82 136l32 32 58-62" fill="none" stroke="' + S.accent + '" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/><circle cx="96" cy="84" r="10"/><circle cx="64" cy="118" r="8"/><circle cx="78" cy="184" r="9"/><circle cx="154" cy="188" r="10"/><circle cx="190" cy="140" r="8"/></svg>';
-	function fab() {
+	/* Il logo di assets/icon.svg, con i colori della linguetta. */
+	var LOGO = '<svg viewBox="38 44 176 176" aria-hidden="true" fill="' + tab + '"><circle cx="126" cy="132" r="88" fill="' + icon + '"/><circle cx="204" cy="62" r="40"/><path d="M82 136l32 32 58-62" fill="none" stroke="' + tab + '" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/><circle cx="96" cy="84" r="10"/><circle cx="64" cy="118" r="8"/><circle cx="78" cy="184" r="9"/><circle cx="154" cy="188" r="10"/><circle cx="190" cy="140" r="8"/></svg>';
+	function tabButton() {
 		var button = el('button', { type: 'button', 'class': 'fab', 'aria-label': T.review, title: T.review, click: preferences });
 		button.innerHTML = LOGO;
-		show(button);
+		return button;
 	}
+	function fab() { show(tabButton()); }
 
 	/* Annunci di Google con il suo messaggio: A resta anche quando guard.js azzera C.ads perché il visitatore è fuori dalle aree previste. */
 	var A = C.ads;
@@ -131,7 +149,11 @@
 			if (!C.tc) show(null);
 			else if (!root.querySelector('.fab')) fab();
 		}
-		else if (C.preview || needed()) banner();
+		else if (C.preview || needed()) {
+			banner();
+			/* Nell'anteprima si vede anche la linguetta, che di solito compare dopo la scelta. */
+			if (C.preview) root.appendChild(tabButton());
+		}
 		else show(null);
 	}
 
@@ -264,7 +286,7 @@
 	/* google: solo per la scelta fatta nel suo messaggio. */
 	function save(categories, action, google) {
 		if (C.preview) {
-			banner();
+			idle();
 			return;
 		}
 		var before = C.choice ? C.choice.c : [];

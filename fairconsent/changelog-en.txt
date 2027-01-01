@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.11.0 - 2027-01-01
+- Under Banner, with “Chosen by me”, you can change the colour of every part: title, links, border and lines, button text and border, cookie tab, cookie icon and checkboxes, as well as background, text and buttons. Each new colour starts from “Automatic”.
+- If you change nothing the look stays the same. Switching to “Chosen by me” starts from the colours the banner already has.
+- The preview also shows the cookie tab and tells you if a colour is hard to read.
+
 ## 2.10.0 - 2027-01-01
 - FairConsent has its own item in the WordPress menu, with the cookie icon. It is no longer under Settings.
 - New “Guide” tab: it explains how to use the plugin, in English and Italian. It always describes the installed version, with the current list of recognised services and their cookies.

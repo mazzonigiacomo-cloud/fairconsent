@@ -8,8 +8,8 @@ const FAIRCONSENT_PANEL_HTML = array(
 	'code'     => array(),
 	'div'      => array( 'class' => true, 'data-*' => true ),
 	'i'        => array( 'style' => true ),
-	'input'    => array( 'id' => true, 'name' => true, 'type' => true, 'value' => true, 'min' => true, 'max' => true ),
-	'label'    => array( 'for' => true ),
+	'input'    => array( 'id' => true, 'name' => true, 'type' => true, 'value' => true, 'min' => true, 'max' => true, 'checked' => true, 'disabled' => true, 'aria-label' => true, 'data-*' => true ),
+	'label'    => array( 'for' => true, 'class' => true ),
 	'option'   => array( 'class' => true, 'value' => true, 'selected' => true ),
 	'p'        => array( 'class' => true ),
 	'select'   => array( 'id' => true, 'name' => true, 'class' => true ),
@@ -33,6 +33,26 @@ function fairconsent_row( string $id, string $label, string $control, string $he
 
 function fairconsent_field( string $name, string $label, string $type = 'text', string $attrs = '', string $help = '', string $row = '' ): void {
 	fairconsent_row( "cc-$name", $label, sprintf( '<input id="cc-%1$s" name="fairconsent_settings[%1$s]" type="%2$s" value="%3$s" %4$s>', esc_attr( $name ), esc_attr( $type ), esc_attr( fairconsent_settings()[ $name ] ), $attrs ), $help, $row );
+}
+
+/** Colore di una parte del banner. In automatico il campo è spento, quindi non viene inviato e resta vuoto. */
+function fairconsent_part( string $name, string $label ): void {
+	$value = fairconsent_settings()[ $name ];
+	fairconsent_row(
+		"cc-$name",
+		$label,
+		sprintf(
+			'<input id="cc-%1$s" name="fairconsent_settings[%1$s]" type="color" value="%2$s" %3$s> <label class="fc-check"><input type="checkbox" data-auto="%1$s" aria-label="%4$s" %5$s> %6$s</label>',
+			esc_attr( $name ),
+			esc_attr( $value ? $value : '#000000' ),
+			disabled( $value, '', false ),
+			esc_attr( sprintf( /* translators: %s: part of the banner */ __( '%s: automatic', 'fairconsent' ), $label ) ),
+			checked( $value, '', false ),
+			esc_html__( 'Automatic', 'fairconsent' )
+		),
+		'',
+		'data-when="colors=manual"'
+	);
 }
 
 function fairconsent_options( array $options, string $selected ): string {
@@ -186,7 +206,7 @@ function fairconsent_tab_banner(): void {
 	?>
 	<section data-tab="banner">
 		<h2>Banner</h2>
-		<p><?php esc_html_e( 'Accept, Reject, Customise and the X always share the same style, and the text stays readable with any colour, as the Italian data protection authority asks.', 'fairconsent' ); ?></p>
+		<p><?php esc_html_e( 'Accept, Reject, Customise and the X always share the same style, as the Italian data protection authority asks. If a colour you choose makes something hard to read, a notice tells you.', 'fairconsent' ); ?></p>
 		<div class="fc-design">
 			<div>
 				<?php
@@ -200,15 +220,24 @@ function fairconsent_tab_banner(): void {
 				fairconsent_field( 'accent', __( 'Buttons', 'fairconsent' ), 'color', '', '', 'data-when="colors=manual"' );
 				fairconsent_field( 'bg', __( 'Background', 'fairconsent' ), 'color', '', '', 'data-when="colors=manual"' );
 				fairconsent_field( 'fg', __( 'Text', 'fairconsent' ), 'color', '', '', 'data-when="colors=manual"' );
+				fairconsent_part( 'c_title', __( 'Title', 'fairconsent' ) );
+				fairconsent_part( 'c_link', __( 'Links', 'fairconsent' ) );
+				fairconsent_part( 'c_line', __( 'Border and lines', 'fairconsent' ) );
+				fairconsent_part( 'c_ink', __( 'Button text', 'fairconsent' ) );
+				fairconsent_part( 'c_edge', __( 'Button border', 'fairconsent' ) );
+				fairconsent_part( 'c_tab', __( 'Cookie tab', 'fairconsent' ) );
+				fairconsent_part( 'c_icon', __( 'Cookie icon', 'fairconsent' ) );
+				fairconsent_part( 'c_check', __( 'Preference checkboxes', 'fairconsent' ) );
 				fairconsent_choose( 'corners', __( 'Button corners', 'fairconsent' ), array( 'auto' => __( 'Same as the site buttons', 'fairconsent' ), 'manual' => __( 'Chosen by me', 'fairconsent' ) ) );
 				fairconsent_field( 'radius', __( 'Rounding (px)', 'fairconsent' ), 'number', 'min="0" max="50"', '', 'data-when="corners=manual"' );
 				?>
 				<div class="fc-row"><span><?php esc_html_e( 'Font', 'fairconsent' ); ?></span><div><label class="fc-check"><input type="checkbox" name="fairconsent_settings[font]" value="1" <?php checked( $s['font'] ); ?>> <?php esc_html_e( 'Use the site font', 'fairconsent' ); ?></label></div></div>
 			</div>
-			<div class="fc-preview" data-home="<?php echo esc_url( home_url( '/' ) ); ?>">
+			<div class="fc-preview" data-home="<?php echo esc_url( home_url( '/' ) ); ?>" data-site="<?php echo esc_attr( wp_json_encode( $site ) ); ?>">
 				<div class="fc-preview-bar"><strong><?php esc_html_e( 'Preview, before saving', 'fairconsent' ); ?></strong>
 					<span class="button-group"><button type="button" class="button active" data-width="1200" aria-pressed="true"><?php esc_html_e( 'Desktop', 'fairconsent' ); ?></button><button type="button" class="button" data-width="375" aria-pressed="false"><?php esc_html_e( 'Phone', 'fairconsent' ); ?></button></span></div>
 				<div class="fc-stage"><iframe title="<?php esc_attr_e( 'Banner preview on the home page', 'fairconsent' ); ?>"></iframe></div>
+				<p class="fc-colors" role="status"></p>
 			</div>
 		</div>
 	</section>

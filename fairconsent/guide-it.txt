@@ -32,7 +32,9 @@ La scheda «Banner» ha un'anteprima che cambia prima di salvare, per computer e
 
 - «Posizione» e «Lato» decidono dove appare. Il lato vale anche per il pulsante con il biscotto.
 - «Colori» e «Angoli dei pulsanti» riprendono quelli del sito. Si leggono quando visiti la home da amministratore: se hai cambiato grafica, aprila una volta. Oppure scegli «Scelti da me».
-- I colori e gli angoli valgono anche per le tabelle di cookie policy e privacy policy.
+- Con «Scelti da me» puoi cambiare il colore di ogni parte: sfondo, testo, titolo, link, bordo, pulsanti, linguetta e caselle. Si parte dai colori attuali. Le parti lasciate su «Automatico» si adattano alle altre.
+- Se un colore si legge male compare un avviso. Se è quasi invisibile, il banner usa quello automatico. Per tornare all'aspetto iniziale scegli «Come il sito».
+- Il colore dei pulsanti e gli angoli valgono anche per le tabelle di cookie policy e privacy policy.
 
 I pulsanti per accettare e rifiutare hanno sempre lo stesso stile: lo chiede il Garante, quindi non si possono rendere diversi.
 

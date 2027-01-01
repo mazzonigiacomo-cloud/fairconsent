@@ -28,6 +28,10 @@ add_action( 'admin_enqueue_scripts', function ( $hook ) {
 			/* translators: numbers of pages, or list of pages */
 			'failed' => __( 'Pages not read, to be visited by hand: %s.', 'fairconsent' ),
 			'save' => __( 'Save the changes to see the results.', 'fairconsent' ),
+			/* translators: list of parts of the banner */
+			'faint' => __( 'Hard to read: %s. Choose a colour that stands out more from the one behind it.', 'fairconsent' ),
+			/* translators: list of parts of the banner */
+			'ignored' => __( 'Too similar to the colour behind it, so the automatic colour is used: %s.', 'fairconsent' ),
 		) );
 	}
 } );
@@ -61,7 +65,11 @@ function fairconsent_sanitize( $in ): array {
 	$color      = function ( $name, $default ) use ( $in ) {
 		return is_string( $in[ $name ] ?? null ) && preg_match( '/^#[0-9a-f]{6}\z/i', $in[ $name ] ) ? strtolower( $in[ $name ] ) : $default;
 	};
-	return array(
+	$parts      = array();
+	foreach ( FAIRCONSENT_PARTS as $name ) {
+		$parts[ $name ] = $color( $name, '' );
+	}
+	return $parts + array(
 		'owner_name'    => $text( 'owner_name' ),
 		'owner_address' => $text( 'owner_address' ),
 		'owner_email'   => sanitize_email( $in['owner_email'] ?? '' ),

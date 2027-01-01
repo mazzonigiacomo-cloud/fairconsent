@@ -32,7 +32,9 @@ The “Banner” tab has a preview that changes before you save, for desktop and
 
 - “Position” and “Side” decide where it appears. The side also applies to the cookie icon button.
 - “Colours” and “Button corners” follow those of the site. They are read when you visit the home page as an administrator: if you have changed the design, open it once. Or select “Chosen by me”.
-- Colours and corners also apply to the tables in the cookie policy and the privacy policy.
+- With “Chosen by me” you can change the colour of every part: background, text, title, links, border, buttons, cookie tab and checkboxes. You start from the current colours. Parts left on “Automatic” adapt to the others.
+- If a colour is hard to read a notice appears. If it is almost invisible, the banner uses the automatic one. To go back to the initial look choose “Same as the site”.
+- The button colour and the corners also apply to the tables in the cookie policy and the privacy policy.
 
 The buttons to accept and to reject always share the same style: the Italian data protection authority asks for it, so they cannot be made different.
 

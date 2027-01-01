@@ -459,6 +459,34 @@ const scenarios = {
 		await v.page.waitForURL('**settings-updated=true**');
 		check('amministratore: salvataggio confermato una volta', await v.page.locator('.notice-success, .updated').count() === 1);
 		check('amministratore: voce propria nel menu, con icona', await v.page.locator('#adminmenu > li.current#toplevel_page_fairconsent .wp-menu-image.svg').count() === 1 && await v.page.locator('#menu-settings a[href*="page=fairconsent"]').count() === 0);
+		// Colori delle singole parti, nell'anteprima e poi per i visitatori.
+		await v.page.goto('about:blank');
+		await v.page.goto(base + 'wp-admin/admin.php?page=fairconsent#fc-banner');
+		const shown = () => v.page.frameLocator('.fc-stage iframe').locator('#fairconsent .banner');
+		const css = (l, name) => l.evaluate((e, n) => getComputedStyle(e)[n], name);
+		const color = (name) => v.page.locator(`input[name="fairconsent_settings[${name}]"]`);
+		await shown().waitFor();
+		const before = await css(shown().locator('button').first(), 'backgroundColor');
+		await v.page.selectOption('[name="fairconsent_settings[colors]"]', 'manual');
+		const rgb = (hex) => `rgb(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ')})`;
+		check('colori: si parte da quelli del banner', rgb(await color('accent').inputValue()) === before && await color('c_ink').isDisabled(), [await color('accent').inputValue(), before]);
+		const inside = () => v.page.frames().find((f) => f.url().includes('fairconsent_preview'));
+		check('colori: anteprima ricaricata', await until(async () => inside().url().includes('manual') && await inside().evaluate(() => !!window.fairconsent.look)));
+		check('colori: passando a mano il banner non cambia', await css(shown().locator('button').first(), 'backgroundColor') === before);
+		for (const [name, value] of [['c_title', '#aa0000'], ['c_ink', '#333399'], ['c_tab', '#000080']]) {
+			await v.page.locator(`[data-auto=${name}]`).uncheck();
+			await color(name).fill(value);
+		}
+		check('colori: anteprima aggiornata, con la linguetta', await until(async () => await css(shown().locator('h2'), 'color') === 'rgb(170, 0, 0)') && await css(v.page.frameLocator('.fc-stage iframe').locator('#fairconsent .fab'), 'backgroundColor') === 'rgb(0, 0, 128)');
+		await color('c_title').fill('#fff8ec');
+		check('colori: invisibile segnalato e sostituito', await until(async () => (await v.page.locator('.fc-colors').innerText()).includes('automatico: Titolo')) && await css(shown().locator('h2'), 'color') !== 'rgb(255, 248, 236)');
+		await color('c_title').fill('#aa0000');
+		await v.click('Salva modifiche');
+		await v.page.waitForURL('**settings-updated=true**');
+		const c = await visitor(b);
+		const buttons = await c.page.locator('#fairconsent .banner button').evaluateAll((l) => [...new Set(l.map((e) => { const s = getComputedStyle(e); return s.color + s.backgroundColor + s.borderColor; }))]);
+		check('colori: visti dai visitatori, uguali per tutti i pulsanti', buttons.length === 1 && buttons[0].startsWith('rgb(51, 51, 153)') && await css(c.page.locator('#fairconsent h2').first(), 'color') === 'rgb(170, 0, 0)', buttons);
+		check('colori: ciò che resta automatico non si salva', await c.page.evaluate(() => !('c_link' in window.fairconsent.style)));
 		await v.page.goto(base + 'wp-admin/admin.php?page=fairconsent#fc-guida');
 		await v.page.locator('[data-tab=guida] summary', { hasText: 'Primi passi' }).click();
 		check('amministratore: la guida si apre, senza Salva', await v.page.locator('[data-tab=guida] details[open] ol').first().isVisible() && !await v.page.locator('.fc-save').isVisible());

@@ -433,6 +433,10 @@ check( 'privacy: una tabella, una riga per trattamento', 1 === substr_count( $pr
 check( 'tabelle: testo più piccolo della pagina, anche se il tema ne impone un altro', 2 === substr_count( $privacy . fairconsent_policy(), 'font-size:max(14px,.9em)!important' ) && 2 === substr_count( $privacy . fairconsent_policy(), 'font-size:inherit!important' ) );
 check( 'tabelle: bordo e angoli del sito, non oltre 12px', false !== strpos( $privacy, 'border:1px solid rgba(170,0,0,.5);border-radius:0px 12px 0px 12px' ) );
 check( 'angoli del sito', '0px 20px 0px 20px' === fairconsent_style( $auto )['corners'] );
+$parts = fairconsent_sanitize( array( 'colors' => 'manual', 'c_ink' => '#FFFFFF', 'c_tab' => 'red;}' ) );
+check( 'colori delle parti: ripuliti, vuoti se automatici', '#ffffff' === $parts['c_ink'] && '' === $parts['c_tab'] && '' === $auto['c_ink'] );
+check( 'colori delle parti: solo quelli scelti', array( 'c_ink' ) === array_values( array_intersect( array_keys( fairconsent_style( $parts ) ), FAIRCONSENT_PARTS ) ) );
+check( 'colori come il sito: le parti non contano', ! array_intersect( array_keys( fairconsent_style( array( 'colors' => 'auto' ) + $parts ) ), FAIRCONSENT_PARTS ) );
 check( 'angoli scelti a mano', '9px' === fairconsent_style( array( 'corners' => 'manual', 'radius' => 9 ) + $auto )['corners'] );
 update_option( 'fairconsent_site_colors', array( 'accent' => '#aa0000', 'bg' => '#ffffff', 'fg' => '#222222' ) );
 check( 'dati della 2.0 senza angoli', '6px' === fairconsent_style( $auto )['corners'] );

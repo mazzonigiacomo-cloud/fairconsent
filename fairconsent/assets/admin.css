@@ -42,6 +42,10 @@
 .fc-row input[type=color] { width: 60px; height: 34px; padding: 2px; }
 .fc-help { margin: 6px 0 0; color: var(--soft); }
 .fc-check { display: inline-block; padding-top: 6px; }
+.fc-row input[type=color] { vertical-align: middle; }
+.fc-row input[type=color] + .fc-check { margin-left: 8px; padding: 0; }
+.fc-row input[type=color]:disabled { opacity: .55; }
+.fc-colors:not(:empty) { padding: 10px 12px; border-left: 4px solid #dba617; background: #fcf3d7; }
 .fc-status { margin-left: 8px; color: var(--soft); }
 .fc-swatch { display: inline-flex; align-items: center; gap: 6px; margin: 6px 16px 0 0; }
 .fc-swatch i { width: 20px; height: 20px; border: 1px solid #8c8f94; border-radius: 50%; }
