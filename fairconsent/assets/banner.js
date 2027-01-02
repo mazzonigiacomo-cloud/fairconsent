@@ -60,6 +60,12 @@
 		corner: side + ':16px;bottom:16px;width:min(420px,calc(100vw - 32px))',
 		center: 'left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,calc(100vw - 32px))'
 	};
+	var SMALL = {
+		box: 'left:8px;right:8px;bottom:8px',
+		bar: '',
+		corner: 'left:8px;right:8px;bottom:8px;width:auto',
+		center: 'width:calc(100vw - 16px)'
+	};
 
 	var CSS = ':host{all:initial}*{box-sizing:border-box;font-family:' + font + '}' +
 		'.box{background:' + S.bg + ';color:' + fg + ';font-size:16px;line-height:1.5;border:1px solid ' + line + ';border-radius:' + round + '}' +
@@ -76,7 +82,10 @@
 		(side === 'left' ? 'left:0;justify-content:flex-end;padding:0 4px 0 0;border-width:1px 1px 1px 0;border-radius:0 10px 10px 0}' : 'right:0;padding:0 0 0 4px;border-width:1px 0 1px 1px;border-radius:10px 0 0 10px}') +
 		'.fab:hover,.fab:focus-visible{width:42px}.fab:focus-visible{outline-offset:-4px;outline-color:currentColor}.fab svg{flex:none;width:22px;height:22px}@media(prefers-reduced-motion:reduce){.fab{transition:none}}' +
 		'.ph{padding:20px;text-align:center}' +
-		'@media(max-width:480px){.row button{flex-basis:100%}}';
+		/* Su telefono Accetta e Rifiuta stanno affiancati: impilati, sugli schermi bassi il rifiuto finiva fuori vista. Con caratteri molto grandi vanno a capo insieme. */
+		'@media(max-width:480px){.row button{flex-basis:100%}.banner{padding:14px 16px;' + (S.layout in SMALL ? SMALL[S.layout] : SMALL.box) + '}' +
+		'.banner h2{font-size:17px;line-height:1.3;margin:0 52px 12px 0}.banner p{font-size:14px;line-height:1.45;margin:0 0 8px}.banner .x{top:4px;right:4px}' +
+		'.banner .row{gap:8px;margin-top:8px}.banner .row button{flex-basis:calc(50% - 4px);min-width:min-content;padding:8px 12px}.banner .row button:nth-child(3){flex-basis:100%}}';
 
 	/* Crea un elemento; il testo passa sempre da textContent. */
 	function el(tag, props, children) {

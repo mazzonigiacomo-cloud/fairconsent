@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.13.0 - 2027-01-02
+- On phones the banner is shorter and “Reject” sits next to “Accept”, at the same size. Before, on the smallest screens, you had to scroll to see “Reject”.
+
 ## 2.12.1 - 2027-01-01
 - The panel no longer says that the privacy policy does not update itself when the shortcode is in a page made with Bricks, Elementor or another page builder.
 

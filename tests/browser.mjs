@@ -327,6 +327,26 @@ const scenarios = {
 		await p.waitForTimeout(400);
 		check('moduli: una sola casella', await count('f-tardi') === 1 && await count('f-contatti') === 1);
 	},
+	async telefono(b) {
+		const v = await visitor(b, 'ok', { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
+		for (const [width, height] of [[320, 568], [375, 667], [480, 800]]) {
+			await v.page.setViewportSize({ width, height });
+			const m = await v.page.locator('#fairconsent .banner').evaluate((n) => {
+				const [yes, no] = n.querySelectorAll('.row button'), a = yes.getBoundingClientRect(), r = no.getBoundingClientRect();
+				const style = (e) => ['backgroundColor', 'color', 'borderColor', 'fontSize', 'fontWeight'].map((k) => getComputedStyle(e)[k]).join();
+				const x = n.querySelector('.x').getBoundingClientRect(), range = document.createRange();
+				range.selectNodeContents(n.querySelector('#x'));
+				return {
+					fits: n.scrollHeight <= n.clientHeight && n.scrollWidth <= n.clientWidth,
+					equal: a.top === r.top && a.height === r.height && a.height >= 44 && Math.abs(a.width - r.width) < 1 && style(yes) === style(no),
+					covered: [...range.getClientRects()].some((t) => t.right > x.left && t.top < x.bottom),
+				};
+			});
+			check(`telefono ${width}: banner intero senza scorrere`, m.fits, m);
+			check(`telefono ${width}: Rifiuta accanto ad Accetta, uguale`, m.equal, m);
+			check(`telefono ${width}: la X non copre il testo`, !m.covered, m);
+		}
+	},
 	async pulsante(b) {
 		const v = await visitor(b);
 		await v.page.setViewportSize({ width: 375, height: 750 });

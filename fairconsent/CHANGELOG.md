@@ -1,5 +1,8 @@
 # Storico delle versioni
 
+## 2.13.0 - 2027-01-02
+- Su telefono il banner è più basso e «Rifiuta» sta accanto ad «Accetta», con la stessa grandezza. Prima, sugli schermi più piccoli, per vedere «Rifiuta» bisognava scorrere.
+
 ## 2.12.1 - 2027-01-01
 - Il pannello non dice più che la privacy policy non si aggiorna da sola quando lo shortcode è in una pagina fatta con Bricks, Elementor o un altro page builder.
 
